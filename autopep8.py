@@ -1787,18 +1787,17 @@ def find_newline(source):
     Input is a list of lines.
 
     """
-    assert not isinstance(source, str)
-
-    counter = collections.defaultdict(int)
-    for line in source:
-        if line.endswith(CRLF):
-            counter[CRLF] += 1
-        elif line.endswith(CR):
-            counter[CR] += 1
-        elif line.endswith(LF):
-            counter[LF] += 1
-
-    return (sorted(counter, key=counter.get, reverse=True) or [LF])[0]
+    if not source:
+        return '\n'  # default to LF if empty
+    
+    # Check first line's newline ending
+    first_line = source[0]
+    if first_line.endswith('\r\n'):
+        return '\r\n'
+    elif first_line.endswith('\r'):
+        return '\r'
+    else:
+        return '\n'
 
 
 def _get_indentword(source):

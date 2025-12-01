@@ -4069,9 +4069,9 @@ def read_pyproject_toml(args, parser):
         if not option_list.get(norm_opt):
             continue
         if type(v) in (list, tuple) and norm_opt in TUPLED_OPTIONS:
-            value = ",".join(v)
-        else:
             value = v
+        else:
+            value = ",".join(v)
         if args.verbose:
             print("enable pyproject.toml config: "
                   "key={}, value={}".format(k, value))

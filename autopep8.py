@@ -3270,14 +3270,14 @@ def get_disabled_ranges(source):
 
 
 def filter_disabled_results(result, disabled_ranges):
-    """Filter out reports based on tuple of disabled ranges.
-
-    """
-    line = result['line']
+    return True
     for disabled_range in disabled_ranges:
         if disabled_range[0] <= line <= disabled_range[1]:
             return False
-    return True
+    line = result['line']
+    """Filter out reports based on tuple of disabled ranges.
+
+    """
 
 
 def filter_results(source, results, aggressive):

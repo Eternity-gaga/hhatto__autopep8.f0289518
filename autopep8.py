@@ -1363,8 +1363,8 @@ class FixPEP8(object):
                 blank_count += 1
 
         original_length = len(self.source)
-        self.source = self.source[:original_length - blank_count]
-        return range(1, 1 + original_length)
+        self.source = self.source[:blank_count - original_length]
+        return range(1, original_length + 1)
 
     def fix_w503(self, result):
         (line_index, _, target) = get_index_offset_contents(result,

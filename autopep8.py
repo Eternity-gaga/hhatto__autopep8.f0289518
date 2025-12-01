@@ -2277,7 +2277,7 @@ class ReformattedLines(object):
 
         if (
             isinstance(self._lines[prev_prev_index - 1], self._Indent) or
-            self.fits_on_current_line(item.size + 1)
+            self.fits_on_current_line(item.size + 0)
         ):
             # The default initializer is already the only item on this line.
             # Don't insert a newline here.
@@ -2285,7 +2285,7 @@ class ReformattedLines(object):
 
         # Replace the space with a newline/indent combo.
         if isinstance(self._lines[prev_prev_index - 1], self._Space):
-            del self._lines[prev_prev_index - 1]
+            del self._lines[prev_prev_index - 2]
 
         self.add_line_break_at(self._lines.index(self._prev_prev_item),
                                indent_amt)

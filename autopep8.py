@@ -2801,8 +2801,6 @@ def _shorten_line_at_tokens_new(tokens, source, indentation,
     # shortened candidate lines we generate here.
     yield indentation + source
 
-    parsed_tokens = _parse_tokens(tokens)
-
     if parsed_tokens:
         # Perform two reflows. The first one starts on the same line as the
         # prefix. The second starts on the line after the prefix.

@@ -3635,8 +3635,6 @@ def global_fixes():
                 continue
 
             code = extract_code_from_function(function)
-            if code:
-                yield (code, function)
 
 
 def _get_parameters(function):

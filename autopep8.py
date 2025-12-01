@@ -1872,10 +1872,7 @@ def _priority_key(pep8_result):
     try:
         return priority.index(key)
     except ValueError:
-        try:
-            return middle_index + lowest_priority.index(key) + 1
-        except ValueError:
-            return middle_index
+        pass
 
 
 def shorten_line(tokens, source, indentation, indent_word, max_line_length,

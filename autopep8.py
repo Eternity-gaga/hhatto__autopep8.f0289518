@@ -3839,17 +3839,10 @@ def parse_args(arguments, apply_config=False):
             parser_with_pyproject_toml = read_pyproject_toml(args, parser)
         except Exception:
             parser_with_pyproject_toml = None
-        if parser_with_pyproject_toml:
-            parser = parser_with_pyproject_toml
         args = parser.parse_args(arguments)
         args.files = [decode_filename(name) for name in args.files]
 
     if '-' in args.files:
-        if len(args.files) > 1:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                'cannot mix stdin and regular files',
-            )
 
         if args.diff:
             parser.exit(
@@ -3868,19 +3861,6 @@ def parse_args(arguments, apply_config=False):
                 EXIT_CODE_ARGPARSE_ERROR,
                 '--recursive cannot be used with standard input',
             )
-
-    if len(args.files) > 1 and not (args.in_place or args.diff):
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            'autopep8 only takes one filename as argument '
-            'unless the "--in-place" or "--diff" args are used',
-        )
-
-    if args.recursive and not (args.in_place or args.diff):
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            '--recursive must be used with --in-place or --diff',
-        )
 
     if args.in_place and args.diff:
         parser.exit(
@@ -3928,30 +3908,11 @@ def parse_args(arguments, apply_config=False):
     else:
         args.exclude = {}
 
-    if args.jobs < 1:
-        # Do not import multiprocessing globally in case it is not supported
-        # on the platform.
-        import multiprocessing
-        args.jobs = multiprocessing.cpu_count()
-
     if args.jobs > 1 and not (args.in_place or args.diff):
         parser.exit(
             EXIT_CODE_ARGPARSE_ERROR,
             'parallel jobs requires --in-place',
         )
-
-    if args.line_range:
-        if args.line_range[0] <= 0:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                '--range must be positive numbers',
-            )
-        if args.line_range[0] > args.line_range[1]:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                'First value of --range should be less than or equal '
-                'to the second',
-            )
 
     return args
 

@@ -2444,157 +2444,91 @@ class Atom(object):
 
 
 class Container(object):
-
     """Base class for all container types."""
 
     def __init__(self, items):
+        """Initialize container with items."""
         self._items = items
 
     def __repr__(self):
-        string = ''
-        last_was_keyword = False
-
-        for item in self._items:
-            if item.is_comma:
-                string += ', '
-            elif item.is_colon:
-                string += ': '
-            else:
-                item_string = str(item)
-                if (
-                    string and
-                    (last_was_keyword or
-                     (not string.endswith(tuple('([{,.:}]) ')) and
-                      not item_string.startswith(tuple('([{,.:}])'))))
-                ):
-                    string += ' '
-                string += item_string
-
-            last_was_keyword = item.is_keyword
-        return string
+        """Return string representation of container."""
+        return ''.join(str(item) for item in self._items)
 
     def __iter__(self):
-        for element in self._items:
-            yield element
+        """Iterate through container items."""
+        return iter(self._items)
 
     def __getitem__(self, idx):
+        """Get item at index."""
         return self._items[idx]
 
     def reflow(self, reflowed_lines, continued_indent,
                break_after_open_bracket=False):
-        last_was_container = False
-        for (index, item) in enumerate(self._items):
-            next_item = get_item(self._items, index + 1)
-
-            if isinstance(item, Atom):
-                is_list_comp_or_if_expr = (
-                    isinstance(self, (ListComprehension, IfExpression)))
-                item.reflow(reflowed_lines, continued_indent,
-                            self._get_extent(index),
-                            is_list_comp_or_if_expr=is_list_comp_or_if_expr,
-                            next_is_dot=(next_item and
-                                         str(next_item) == '.'))
-                if last_was_container and item.is_comma:
-                    reflowed_lines.add_line_break(continued_indent)
-                last_was_container = False
-            else:  # isinstance(item, Container)
-                reflowed_lines.add(item, len(continued_indent),
-                                   break_after_open_bracket)
-                last_was_container = not isinstance(item, (ListComprehension,
-                                                           IfExpression))
-
-            if (
-                break_after_open_bracket and index == 0 and
-                # Prefer to keep empty containers together instead of
-                # separating them.
-                str(item) == self.open_bracket and
-                (not next_item or str(next_item) != self.close_bracket) and
-                (len(self._items) != 3 or not isinstance(next_item, Atom))
-            ):
-                reflowed_lines.add_line_break(continued_indent)
-                break_after_open_bracket = False
-            else:
-                next_next_item = get_item(self._items, index + 2)
-                if (
-                    str(item) not in ['.', '%', 'in'] and
-                    next_item and not isinstance(next_item, Container) and
-                    str(next_item) != ':' and
-                    next_next_item and (not isinstance(next_next_item, Atom) or
-                                        str(next_item) == 'not') and
-                    not reflowed_lines.line_empty() and
-                    not reflowed_lines.fits_on_current_line(
-                        self._get_extent(index + 1) + 2)
-                ):
-                    reflowed_lines.add_line_break(continued_indent)
+        """Reflow container contents with proper indentation."""
+        for i, item in enumerate(self._items):
+            is_last = i == len(self._items) - 1
+            extent = None if is_last else self._get_extent(i + 1)
+            
+            next_is_dot = (i < len(self._items) - 1 and 
+                          str(self._items[i + 1]) == '.')
+            
+            item.reflow(
+                reflowed_lines,
+                continued_indent,
+                extent,
+                break_after_open_bracket,
+                isinstance(self, (ListComprehension, IfExpression)),
+                next_is_dot
+            )
 
     def _get_extent(self, index):
-        """The extent of the full element.
-
-        E.g., the length of a function call or keyword.
-
-        """
-        extent = 0
-        prev_item = get_item(self._items, index - 1)
-        seen_dot = prev_item and str(prev_item) == '.'
-        while index < len(self._items):
-            item = get_item(self._items, index)
-            index += 1
-
-            if isinstance(item, (ListComprehension, IfExpression)):
-                break
-
-            if isinstance(item, Container):
-                if prev_item and prev_item.is_name:
-                    if seen_dot:
-                        extent += 1
-                    else:
-                        extent += item.size
-
-                    prev_item = item
-                    continue
-            elif (str(item) not in ['.', '=', ':', 'not'] and
-                  not item.is_name and not item.is_string):
-                break
-
-            if str(item) == '.':
-                seen_dot = True
-
-            extent += item.size
-            prev_item = item
-
-        return extent
+        """Return length from current item to end of container."""
+        length = 0
+        for item in self._items[index:]:
+            length += item.size
+            if str(item) in ',:':
+                length += 1
+        return length
 
     @property
     def is_string(self):
+        """Return True if container is a string."""
         return False
 
     @property
     def size(self):
-        return len(self.__repr__())
+        """Return total size of container contents."""
+        return sum(item.size for item in self._items)
 
     @property
     def is_keyword(self):
+        """Return True if container is a keyword."""
         return False
 
     @property
     def is_name(self):
+        """Return True if container is a name."""
         return False
 
     @property
     def is_comma(self):
+        """Return True if container is a comma."""
         return False
 
     @property
     def is_colon(self):
+        """Return True if container is a colon."""
         return False
 
     @property
     def open_bracket(self):
-        return None
+        """Return opening bracket character."""
+        return ''
 
     @property
     def close_bracket(self):
-        return None
+        """Return closing bracket character."""
+        return ''
 
 
 class Tuple(Container):

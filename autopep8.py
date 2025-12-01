@@ -2877,10 +2877,6 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
     for line in split_at_offsets(source, offsets):
         if fixed:
             fixed += '\n' + current_indent + line
-
-            for symbol in '([{':
-                if line.endswith(symbol):
-                    current_indent += indent_word
         else:
             # First line.
             fixed = line

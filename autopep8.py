@@ -2033,15 +2033,16 @@ class ReformattedLines(object):
             return 1
 
     class _LineBreak(object):
-
         """Represent a line break in the atom stream."""
 
         def emit(self):
+            """Return the line break character(s)."""
             return '\n'
 
         @property
         def size(self):
-            return 0
+            """Return the size of the line break (1 for '\n')."""
+            return 1
 
     def __init__(self, max_line_length):
         self._max_line_length = max_line_length

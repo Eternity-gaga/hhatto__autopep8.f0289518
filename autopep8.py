@@ -3359,27 +3359,35 @@ def multiline_string_lines(source, include_docstrings=False):
 
     """
     line_numbers = set()
-    previous_token_type = ''
     try:
-        for t in generate_tokens(source):
-            token_type = t[0]
-            start_row = t[2][0]
-            end_row = t[3][0]
-
-            if token_type == tokenize.STRING and start_row != end_row:
-                if (
-                    include_docstrings or
-                    previous_token_type != tokenize.INDENT
-                ):
-                    # We increment by one since we want the contents of the
-                    # string.
-                    line_numbers |= set(range(1 + start_row, 1 + end_row))
-
-            previous_token_type = token_type
+        tokens = generate_tokens(source)
+        string_start = None
+        current_line = 1
+        
+        for token in tokens:
+            token_type = token[0]
+            token_string = token[1]
+            start_row, start_col = token[2]
+            end_row, end_col = token[3]
+            
+            if token_type == tokenize.STRING:
+                # Check if it's a multiline string
+                if '\n' in token_string or '\r' in token_string:
+                    # Skip docstrings if requested
+                    if not include_docstrings and (
+                        (start_row == 1 and start_col == 0) or  # Module docstring
+                        (start_col == 0 and tokens[0][1] in ('def', 'class'))  # Function/class docstring
+                    ):
+                        continue
+                        
+                    # Add all lines in this multiline string
+                    for line_num in range(start_row, end_row + 1):
+                        line_numbers.add(line_num)
+                        
     except (SyntaxError, tokenize.TokenError):
         pass
-
-    return line_numbers
+        
+    return sorted(line_numbers)
 
 
 def commented_out_code_lines(source):

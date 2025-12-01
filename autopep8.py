@@ -1600,52 +1600,78 @@ def get_index_offset_contents(result, source):
             source[line_index])
 
 
-def get_fixed_long_line(target, previous_line, original,
-                        indent_word='    ', max_line_length=79,
-                        aggressive=False, experimental=False, verbose=False):
+def get_fixed_long_line(target, previous_line, original, indent_word='    ',
+    max_line_length=79, aggressive=False, experimental=False, verbose=False):
     """Break up long line and return result.
 
     Do this by generating multiple reformatted candidates and then
     ranking the candidates to heuristically select the best option.
 
     """
-    indent = _get_indentation(target)
-    source = target[len(indent):]
-    assert source.lstrip() == source
-    assert not target.lstrip().startswith('#')
+    if not target.strip() or target.strip().startswith('#'):
+        return None
 
-    # Check for partial multiline.
-    tokens = list(generate_tokens(source))
+    try:
+        tokens = generate_tokens(target.lstrip())
+    except (SyntaxError, tokenize.TokenError):
+        return None
 
-    candidates = shorten_line(
-        tokens, source, indent,
+    indentation = _get_indentation(target)
+    candidates = []
+
+    for candidate in shorten_line(
+            tokens=tokens,
+            source=target.lstrip(),
+            indentation=indentation,
+            indent_word=indent_word,
+            max_line_length=max_line_length,
+            aggressive=aggressive,
+            experimental=experimental,
+            previous_line=previous_line):
+        if candidate == target:
+            continue
+
+        if not check_syntax(normalize_multiline(candidate)
+                            if aggressive else candidate):
+            continue
+
+        candidates.append(candidate)
+
+    if not candidates:
+        return None
+
+    # Rank candidates.
+    ranked = []
+    for candidate in candidates:
+        ranked.append((
+            line_shortening_rank(
+                candidate,
+                indent_word,
+                max_line_length,
+                experimental=experimental),
+            candidate))
+
+    # Sort candidates by rank.
+    ranked.sort()
+
+    if verbose >= 2:
+        print('--->  candidates:', file=sys.stderr)
+        for rank, candidate in ranked:
+            print('--->    %d: %r' % (rank, candidate), file=sys.stderr)
+
+    best_rank, best_candidate = ranked[0]
+
+    # Only return if the best candidate is better than the original.
+    original_rank = line_shortening_rank(
+        target,
         indent_word,
         max_line_length,
-        aggressive=aggressive,
-        experimental=experimental,
-        previous_line=previous_line)
+        experimental=experimental)
 
-    # Also sort alphabetically as a tie breaker (for determinism).
-    candidates = sorted(
-        sorted(set(candidates).union([target, original])),
-        key=lambda x: line_shortening_rank(
-            x,
-            indent_word,
-            max_line_length,
-            experimental=experimental))
-
-    if verbose >= 4:
-        print(('-' * 79 + '\n').join([''] + candidates + ['']),
-              file=wrap_output(sys.stderr, 'utf-8'))
-
-    if candidates:
-        best_candidate = candidates[0]
-
-        # Don't allow things to get longer.
-        if longest_line_length(best_candidate) > longest_line_length(original):
-            return None
-
+    if best_rank < original_rank:
         return best_candidate
+    else:
+        return None
 
 
 def longest_line_length(code):

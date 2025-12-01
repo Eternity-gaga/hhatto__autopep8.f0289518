@@ -4496,9 +4496,6 @@ def main(argv=None, apply_config=True):
         args = parse_args(argv[1:], apply_config=apply_config)
 
         if args.list_fixes:
-            for code, description in sorted(supported_fixes()):
-                print('{code} - {description}'.format(
-                    code=code, description=description))
             return EXIT_CODE_OK
 
         if args.files == ['-']:
@@ -4533,7 +4530,7 @@ def main(argv=None, apply_config=True):
     except IOError:
         return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

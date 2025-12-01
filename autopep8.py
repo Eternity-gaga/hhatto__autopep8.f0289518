@@ -3713,74 +3713,67 @@ def _get_package_version():
 
 def create_parser():
     """Return command-line parser."""
-    parser = argparse.ArgumentParser(description=docstring_summary(__doc__),
-                                     prog='autopep8')
+    parser = argparse.ArgumentParser(
+        description='A tool that automatically formats Python code to conform '
+                    'to the PEP 8 style guide.',
+        epilog='Please report bugs at https://github.com/hhatto/autopep8/')
+    
     parser.add_argument('--version', action='version',
-                        version='%(prog)s {} ({})'.format(
-                            __version__, _get_package_version()))
-    parser.add_argument('-v', '--verbose', action='count',
-                        default=0,
-                        help='print verbose messages; '
-                             'multiple -v result in more verbose messages')
+                       version='%(prog)s ' + __version__)
+    parser.add_argument('-v', '--verbose', action='count', default=0,
+                       help='print verbose messages; multiple -v result in '
+                            'more verbose messages')
     parser.add_argument('-d', '--diff', action='store_true',
-                        help='print the diff for the fixed source')
+                       help='print the diff for the fixed source')
     parser.add_argument('-i', '--in-place', action='store_true',
-                        help='make changes to files in place')
-    parser.add_argument('--global-config', metavar='filename',
-                        default=DEFAULT_CONFIG,
-                        help='path to a global pep8 config file; if this file '
-                             'does not exist then this is ignored '
-                             '(default: {})'.format(DEFAULT_CONFIG))
-    parser.add_argument('--ignore-local-config', action='store_true',
-                        help="don't look for and apply local config files; "
-                             'if not passed, defaults are updated with any '
-                             "config files in the project's root directory")
+                       help='make changes to files in place')
     parser.add_argument('-r', '--recursive', action='store_true',
-                        help='run recursively over directories; '
-                             'must be used with --in-place or --diff')
-    parser.add_argument('-j', '--jobs', type=int, metavar='n', default=1,
-                        help='number of parallel jobs; '
-                             'match CPU count if value is less than 1')
-    parser.add_argument('-p', '--pep8-passes', metavar='n',
-                        default=-1, type=int,
-                        help='maximum number of additional pep8 passes '
-                             '(default: infinite)')
+                       help='run recursively; must be used with --in-place '
+                            'or --diff')
+    parser.add_argument('-j', '--jobs', type=int, default=1,
+                       help='number of parallel jobs; match CPU count if '
+                            'value is less than 1')
+    parser.add_argument('-p', '--pep8-passes', type=int, default=-1,
+                       help='maximum number of additional pep8 passes '
+                            '(default: infinite)')
     parser.add_argument('-a', '--aggressive', action='count', default=0,
-                        help='enable non-whitespace changes; '
-                             'multiple -a result in more aggressive changes')
+                       help='enable non-whitespace changes; multiple -a '
+                            'result in more aggressive changes')
     parser.add_argument('--experimental', action='store_true',
-                        help='enable experimental fixes')
+                       help='enable experimental fixes')
     parser.add_argument('--exclude', metavar='globs',
-                        help='exclude file/directory names that match these '
-                             'comma-separated globs')
+                       help='exclude file/directory names that match these '
+                            'comma-separated globs')
     parser.add_argument('--list-fixes', action='store_true',
-                        help='list codes for fixes; '
-                        'used by --ignore and --select')
-    parser.add_argument('--ignore', metavar='errors', default='',
-                        help='do not fix these errors/warnings '
-                             '(default: {})'.format(DEFAULT_IGNORE))
-    parser.add_argument('--select', metavar='errors', default='',
-                        help='fix only these errors/warnings (e.g. E4,W)')
-    parser.add_argument('--max-line-length', metavar='n', default=79, type=int,
-                        help='set maximum allowed line length '
-                             '(default: %(default)s)')
-    parser.add_argument('--line-range', '--range', metavar='line',
-                        default=None, type=int, nargs=2,
-                        help='only fix errors found within this inclusive '
-                             'range of line numbers (e.g. 1 99); '
-                             'line numbers are indexed at 1')
-    parser.add_argument('--indent-size', default=DEFAULT_INDENT_SIZE,
-                        type=int, help=argparse.SUPPRESS)
+                       help='list codes for fixes; used by --ignore and '
+                            '--select')
+    parser.add_argument('--ignore', metavar='errors',
+                       help='skip errors and warnings (e.g. E4,W)')
+    parser.add_argument('--select', metavar='errors',
+                       help='fix only errors and warnings (e.g. E4,W)')
+    parser.add_argument('--max-line-length', type=int, default=79,
+                       help='set maximum allowed line length (default: %(default)s)')
+    parser.add_argument('--indent-size', type=int, default=4,
+                       help='number of spaces per indent level (default: %(default)s)')
+    parser.add_argument('--line-range', metavar='LINE', type=int, nargs=2,
+                       help='only fix lines in given line number range '
+                            '(e.g. 1 99)')
     parser.add_argument('--hang-closing', action='store_true',
-                        help='hang-closing option passed to pycodestyle')
+                       help='hang-closing option passed to pycodestyle')
     parser.add_argument('--exit-code', action='store_true',
-                        help='change to behavior of exit code.'
-                             ' default behavior of return value, 0 is no '
-                             'differences, 1 is error exit. return 2 when'
-                             ' add this option. 2 is exists differences.')
+                       help='change to exit code 2 when diff is not empty')
+    parser.add_argument('--global-config', metavar='filename',
+                       default=DEFAULT_CONFIG,
+                       help='path to global config file; if this file does '
+                            'not exist then this is ignored '
+                            '(default: %(default)s)')
+    parser.add_argument('--ignore-local-config', action='store_true',
+                       help='don\'t look for and apply local config files; '
+                            'if not passed, defaults are updated with any '
+                            'config files in the project\'s root directory')
     parser.add_argument('files', nargs='*',
-                        help="files to format or '-' for standard in")
-
+                       help='files to format or "-" for standard in')
+    
     return parser
 
 

@@ -4483,57 +4483,51 @@ def get_encoding():
 def main(argv=None, apply_config=True):
     """Command-line entry."""
     if argv is None:
-        argv = sys.argv
+        argv = sys.argv[1:]
 
     try:
-        # Exit on broken pipe.
-        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    except AttributeError:  # pragma: no cover
-        # SIGPIPE is not available on Windows.
-        pass
+        # Parse command line arguments
+        options = parse_args(argv, apply_config=apply_config)
 
-    try:
-        args = parse_args(argv[1:], apply_config=apply_config)
-
-        if args.list_fixes:
+        if options.list_fixes:
+            # Print supported fixes and exit
             for code, description in sorted(supported_fixes()):
-                print('{code} - {description}'.format(
-                    code=code, description=description))
+                print('{}  {}'.format(code, description))
             return EXIT_CODE_OK
 
-        if args.files == ['-']:
-            assert not args.in_place
+        if not options.files:
+            # Read from stdin
+            if sys.platform == 'win32':
+                # Work around incorrect newlines on Windows
+                stdin = sys.stdin
+                if sys.version_info >= (3, 0):
+                    stdin = io.TextIOWrapper(sys.stdin.buffer, 
+                                           encoding=get_encoding())
+                source = stdin.read()
+            else:
+                source = sys.stdin.read()
+            
+            fixed_source = fix_code(source, options=options, 
+                                  apply_config=apply_config)
+            sys.stdout.write(fixed_source)
+            return EXIT_CODE_OK
 
-            encoding = sys.stdin.encoding or get_encoding()
-            read_stdin = sys.stdin.read()
-            fixed_stdin = fix_code(read_stdin, args, encoding=encoding)
+        # Process files
+        results = fix_multiple_files(options.files, options)
 
-            # LineEndingWrapper is unnecessary here due to the symmetry between
-            # standard in and standard out.
-            wrap_output(sys.stdout, encoding=encoding).write(fixed_stdin)
-
-            if hash(read_stdin) != hash(fixed_stdin):
-                if args.exit_code:
-                    return EXIT_CODE_EXISTS_DIFF
+        if options.exit_code:
+            # Return 2 if there were changes, 0 otherwise
+            return EXIT_CODE_EXISTS_DIFF if results else EXIT_CODE_OK
         else:
-            if args.in_place or args.diff:
-                args.files = list(set(args.files))
-            else:
-                assert len(args.files) == 1
-                assert not args.recursive
+            # Original behavior - return 0 if no errors, 1 if errors
+            return EXIT_CODE_OK if results else EXIT_CODE_ERROR
 
-            results = fix_multiple_files(args.files, args, sys.stdout)
-            if args.diff:
-                ret = any([len(ret) != 0 for ret in results])
-            else:
-                # with in-place option
-                ret = any([ret is not None for ret in results])
-            if args.exit_code and ret:
-                return EXIT_CODE_EXISTS_DIFF
-    except IOError:
-        return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        print('Interrupted!', file=sys.stderr)
+        return EXIT_CODE_ERROR
+    except IOError as err:
+        print(err, file=sys.stderr)
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

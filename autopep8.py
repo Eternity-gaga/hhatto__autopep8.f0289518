@@ -2582,7 +2582,8 @@ class Container(object):
 
     @property
     def is_comma(self):
-        return False
+        """Return True if token is a comma."""
+        return self._atom.token_string == ','
 
     @property
     def is_colon(self):

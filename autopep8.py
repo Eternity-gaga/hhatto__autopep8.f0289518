@@ -4399,36 +4399,19 @@ def fix_multiple_files(filenames, options, output=None):
     Optionally fix files recursively.
 
     """
-    results = []
-    filenames = find_files(filenames, options.recursive, options.exclude)
     if options.jobs > 1:
         import multiprocessing
         pool = multiprocessing.Pool(options.jobs)
-        rets = []
-        for name in filenames:
-            ret = pool.apply_async(_fix_file, ((name, options),))
-            rets.append(ret)
+        parameters = [(name, options, output) for name in
+                      find_files(filenames, options.recursive, options.exclude)]
+        results = pool.map(_fix_file, parameters)
         pool.close()
         pool.join()
-        if options.diff:
-            for r in rets:
-                sys.stdout.write(r.get().decode())
-                sys.stdout.flush()
-        results.extend([x.get() for x in rets if x is not None])
     else:
-        for name in filenames:
-            ret = _fix_file((name, options, output))
-            if ret is None:
-                continue
-            if options.diff:
-                if ret != '':
-                    results.append(ret)
-            elif options.in_place:
-                results.append(ret)
-            else:
-                original_source = readlines_from_file(name)
-                if "".join(original_source).splitlines() != ret.splitlines():
-                    results.append(ret)
+        results = []
+        for filename in find_files(filenames, options.recursive, options.exclude):
+            results.append(_fix_file((filename, options, output)))
+
     return results
 
 

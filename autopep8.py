@@ -784,12 +784,24 @@ class FixPEP8(object):
             return []
 
     def fix_e231(self, result):
-        """Add missing whitespace."""
+        """Add missing whitespace after comma, colon or semicolon."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-        offset = result['column']
-        fixed = target[:offset].rstrip() + ' ' + target[offset:].lstrip()
-        self.source[line_index] = fixed
+        offset = result['column'] - 1
+
+        # Don't modify if we're at the end of the line
+        if offset >= len(target) - 1:
+            return []
+
+        # Check if the character at the offset is one we should add space after
+        if target[offset] in (',', ':', ';'):
+            # Insert space after the character if there isn't one already
+            if target[offset + 1] != ' ':
+                fixed = target[:offset + 1] + ' ' + target[offset + 1:]
+                self.source[line_index] = fixed
+                return [line_index + 1]  # Return 1-based line number
+
+        return []  # No changes made
 
     def fix_e251(self, result):
         """Remove whitespace around parameter '=' sign."""

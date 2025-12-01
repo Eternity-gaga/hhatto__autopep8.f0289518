@@ -658,9 +658,21 @@ class FixPEP8(object):
         """Fix unexpected indentation."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-        indent = _get_indentation(target)
-        stripped = target.lstrip()
-        self.source[line_index] = indent[1:] + stripped
+    
+        # Get indentation from previous non-empty line
+        prev_line_index = line_index - 1
+        while prev_line_index >= 0 and not self.source[prev_line_index].strip():
+            prev_line_index -= 1
+    
+        if prev_line_index >= 0:
+            # Use previous line's indentation
+            prev_indent = _get_indentation(self.source[prev_line_index])
+            current_indent = _get_indentation(target)
+        
+            # Only fix if the line has some content (not just whitespace)
+            if target.strip():
+                # Preserve the content while adjusting indentation
+                self.source[line_index] = prev_indent + target.lstrip()
 
     def fix_e116(self, result):
         """Fix over-indented comments."""

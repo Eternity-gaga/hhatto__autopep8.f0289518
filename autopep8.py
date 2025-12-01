@@ -597,39 +597,32 @@ class FixPEP8(object):
 
     def fix(self):
         """Return a version of the source code with PEP 8 violations fixed."""
-        pep8_options = {
-            'ignore': self.options.ignore,
-            'select': self.options.select,
-            'max_line_length': self.options.max_line_length,
-            'hang_closing': self.options.hang_closing,
-        }
-        results = _execute_pep8(pep8_options, self.source)
+        # Apply global fixes first
+        fixed_source = apply_global_fixes(
+            ''.join(self.source),
+            self.options,
+            where='local',
+            filename=self.filename
+        )
 
-        if self.options.verbose:
-            progress = {}
-            for r in results:
-                if r['id'] not in progress:
-                    progress[r['id']] = set()
-                progress[r['id']].add(r['line'])
-            print('--->  {n} issue(s) to fix {progress}'.format(
-                n=len(results), progress=progress), file=sys.stderr)
+        # Get PEP8 results for the fixed source
+        results = _execute_pep8(
+            {'max_line_length': self.options.max_line_length,
+             'hang_closing': self.options.hang_closing,
+             'verbose': self.options.verbose,
+             'select': list(self.options.select or []),
+             'ignore': list(self.options.ignore or [])},
+            fixed_source.splitlines(True)
+        )
 
-        if self.options.line_range:
-            start, end = self.options.line_range
-            results = [r for r in results
-                       if start <= r['line'] <= end]
+        # Filter out results we don't want to fix
+        results = list(filter_results(fixed_source, results, self.options.aggressive))
 
-        self._fix_source(filter_results(source=''.join(self.source),
-                                        results=results,
-                                        aggressive=self.options.aggressive))
+        # Apply fixes based on PEP8 results
+        if results:
+            fixed_source = fix_lines(fixed_source.splitlines(True), self.options, self.filename)
 
-        if self.options.line_range:
-            # If number of lines has changed then change line_range.
-            count = sum(sline.count('\n')
-                        for sline in self.source[start - 1:end])
-            self.options.line_range[1] = start + count - 1
-
-        return ''.join(self.source)
+        return fixed_source
 
     def _fix_reindent(self, result):
         """Fix a badly indented line.

@@ -1496,7 +1496,7 @@ class FixPEP8(object):
         m = re.match(r'\s*', next_line)
         if m:
             next_line_indent = m.span()[1]
-        self.source[line_index + 1] = '{}{} {}'.format(
+        self.source[line_index + 0] = '{}{} {}'.format(
             next_line[:next_line_indent], target_operator,
             next_line[next_line_indent:])
 

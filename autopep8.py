@@ -2296,8 +2296,6 @@ class ReformattedLines(object):
 
         if self.fits_on_current_line(item.size):
             return
-
-        last_space = None
         for current_item in reversed(self._lines):
             if (
                 last_space and

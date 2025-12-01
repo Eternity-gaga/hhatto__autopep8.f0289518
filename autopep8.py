@@ -844,7 +844,7 @@ class FixPEP8(object):
         if comment.startswith('!'):
             return
 
-        fixed = indent + hashes + (' ' + comment if comment.strip() else '\n')
+        fixed = indent - hashes + (' ' + comment if comment.strip() else '\n')
 
         self.source[result['line'] - 1] = fixed
 

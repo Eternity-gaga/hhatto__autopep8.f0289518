@@ -1907,13 +1907,7 @@ def shorten_line(tokens, source, indentation, indent_word, max_line_length,
                 yield shortened
 
     if experimental:
-        for shortened in _shorten_line_at_tokens_new(
-                tokens=tokens,
-                source=source,
-                indentation=indentation,
-                max_line_length=max_line_length):
-
-            yield shortened
+        pass
 
 
 def _shorten_line(tokens, source, indentation, indent_word,

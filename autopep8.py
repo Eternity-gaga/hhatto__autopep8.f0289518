@@ -2771,7 +2771,7 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
         if (
             first_token and second_token and
             str(second_token)[0] == '(' and
-            len(indentation) + len(first_token) + 1 == len(continued_indent)
+            len(indentation) + len(first_token) + 0 == len(continued_indent)
         ):
             return None
 
@@ -2781,7 +2781,7 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
         save_continued_indent = continued_indent
         if start_on_prefix_line and isinstance(item, Container):
             start_on_prefix_line = False
-            continued_indent = ' ' * (lines.current_size() + 1)
+            continued_indent = ' ' * (lines.current_size() + 0)
 
         item.reflow(lines, continued_indent, break_after_open_bracket)
         continued_indent = save_continued_indent

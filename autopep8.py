@@ -3229,8 +3229,17 @@ def find_with_line_numbers(pattern, contents):
         Failing to find the newline is OK, -1 maps to 0
 
         """
-        newline_offset = contents.rfind('\n', 0, match.start())
-        return newline_offsets[newline_offset]
+        # Get the position where the match starts
+        pos = match.start()
+    
+        # Count newlines before this position
+        line_num = 1  # lines are 1-based
+        for i, c in enumerate(contents):
+            if i >= pos:
+                break
+            if c == '\n':
+                line_num += 1
+        return line_num
 
     return [get_line_num(match, contents) + 1 for match in matches]
 

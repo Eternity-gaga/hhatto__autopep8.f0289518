@@ -1957,7 +1957,7 @@ def _shorten_line(tokens, source, indentation, indent_word,
             elif first.rstrip().endswith('('):
                 second_indent += indent_word
             elif '(' in first:
-                second_indent += ' ' * (1 + first.find('('))
+                second_indent += ' ' * (2 + first.find('('))
             else:
                 second_indent += indent_word
 

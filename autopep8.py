@@ -919,36 +919,31 @@ class FixPEP8(object):
 
     def fix_e305(self, result):
         """Add missing 2 blank lines after end of function or class."""
-        add_delete_linenum = 2 - int(result['info'].split()[-1])
-        cnt = 0
-        offset = result['line'] - 2
-        modified_lines = []
-        if add_delete_linenum < 0:
-            # delete cr
-            add_delete_linenum = abs(add_delete_linenum)
-            while cnt < add_delete_linenum and offset >= 0:
-                if not self.source[offset].strip():
-                    self.source[offset] = ''
-                    modified_lines.append(1 + offset)  # Line indexed at 1
-                    cnt += 1
-                offset -= 1
-        else:
-            # add cr
-            cr = '\n'
-            # check comment line
-            while True:
-                if offset < 0:
-                    break
-                line = self.source[offset].lstrip()
-                if not line:
-                    break
-                if line[0] != '#':
-                    break
-                offset -= 1
-            offset += 1
-            self.source[offset] = cr + self.source[offset]
-            modified_lines.append(1 + offset)   # Line indexed at 1.
-        return modified_lines
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        # Check if this is the end of a function or class
+        if not (target.strip().startswith(('def ', 'class ', 'async def ')) or 
+                target.rstrip().endswith(':')):
+            return []
+
+        # Find the next non-empty line
+        next_line_index = line_index + 1
+        while next_line_index < len(self.source):
+            if self.source[next_line_index].strip():
+                break
+            next_line_index += 1
+
+        # Calculate how many blank lines we need to add
+        existing_blanks = next_line_index - (line_index + 1)
+        needed_blanks = max(0, 2 - existing_blanks)
+
+        if needed_blanks > 0:
+            # Insert blank lines
+            self.source[line_index] = target.rstrip() + '\n' * (needed_blanks + 1)
+            return [line_index + 1]
+
+        return []
 
     def fix_e401(self, result):
         """Put imports on separate lines."""

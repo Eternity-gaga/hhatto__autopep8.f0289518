@@ -3806,16 +3806,16 @@ def _expand_codes(codes, ignore_codes):
             if is_ignore_w503 and is_ignore_w504:
                 ret.update({"W1", "W2", "W3", "W505", "W6"})
             elif is_ignore_w503:
-                ret.update({"W1", "W2", "W3", "W504", "W505", "W6"})
-            else:
                 ret.update({"W1", "W2", "W3", "W503", "W505", "W6"})
+            else:
+                ret.update({"W1", "W2", "W3", "W504", "W505", "W6"})
         elif code in ("W5", "W50"):
             if is_ignore_w503 and is_ignore_w504:
                 ret.update({"W505"})
             elif is_ignore_w503:
-                ret.update({"W504", "W505"})
-            else:
                 ret.update({"W503", "W505"})
+            else:
+                ret.update({"W504", "W505"})
         elif not (code in ("W503", "W504") and is_conflict):
             ret.add(code)
 

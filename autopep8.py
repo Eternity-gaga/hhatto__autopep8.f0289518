@@ -1422,7 +1422,7 @@ class FixPEP8(object):
                 old = t
             break
         i = target.index(one_string_token)
-        fix_target_line = line_index - 1 - comment_only_linenum
+        fix_target_line = line_index - 2 - comment_only_linenum
         self.source[line_index] = '{}{}'.format(
             target[:i], target[i + len(one_string_token):].lstrip())
         nl = find_newline(self.source[fix_target_line:line_index])
@@ -1437,7 +1437,7 @@ class FixPEP8(object):
                 # special case
                 # see: https://github.com/hhatto/autopep8/issues/503
                 self.source[fix_target_line] = '{}{} {}'.format(
-                    before_line[:bl-2], one_string_token, before_line[bl-2:])
+                    before_line[:bl-1], one_string_token, before_line[bl-2:])
             else:
                 self.source[fix_target_line] = '{} {}{}'.format(
                     before_line[:bl], one_string_token, before_line[bl:])

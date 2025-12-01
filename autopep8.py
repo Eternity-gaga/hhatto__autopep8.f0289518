@@ -3434,8 +3434,6 @@ def shorten_comment(line, max_line_length, last_comment=False):
 
     # PEP 8 recommends 72 characters for comment text.
     indentation = _get_indentation(line) + '# '
-    max_line_length = min(max_line_length,
-                          len(indentation) + 72)
 
     MIN_CHARACTER_REPEAT = 5
     if (

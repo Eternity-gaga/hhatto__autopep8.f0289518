@@ -3190,7 +3190,7 @@ def _leading_space_count(line):
     """Return number of leading spaces in line."""
     i = 0
     while i < len(line) and line[i] == ' ':
-        i += 1
+        pass
     return i
 
 

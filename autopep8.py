@@ -2390,11 +2390,11 @@ class Atom(object):
             not (prev_item and prev_item.is_name and
                  str(self) == '(')
         ):
+            reflowed_lines.add_space_if_needed(str(self))
+        else:
             # Start a new line if there is already something on the line and
             # adding this atom would make it go over the max line length.
             reflowed_lines.add_line_break(continued_indent)
-        else:
-            reflowed_lines.add_space_if_needed(str(self))
 
         reflowed_lines.add(self, len(continued_indent),
                            break_after_open_bracket)

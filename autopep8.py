@@ -3389,32 +3389,34 @@ def commented_out_code_lines(source):
     more clutter.
 
     """
-    line_numbers = []
+    line_numbers = set()
     try:
-        for t in generate_tokens(source):
-            token_type = t[0]
-            token_string = t[1]
-            start_row = t[2][0]
-            line = t[4]
+        # Keywords that commonly appear in code
+        code_keywords = {
+            'def', 'class', 'if', 'else', 'elif', 'for', 'while', 'try',
+            'except', 'finally', 'with', 'import', 'from', 'as', 'return',
+            'yield', 'raise', 'pass', 'break', 'continue', 'del', 'assert',
+            'print', 'exec', 'global', 'nonlocal', 'lambda', 'await', 'async'
+        }
+        
+        # Operators that commonly appear in code
+        operators = {'=', '==', '!=', '<', '>', '<=', '>=', '+', '-', '*', 
+                    '/', '//', '%', '**', '+=', '-=', '*=', '/=', '//=', '%=',
+                    '**=', '&=', '|=', '^=', '>>=', '<<=', '->', '...'}
 
-            # Ignore inline comments.
-            if not line.lstrip().startswith('#'):
-                continue
-
-            if token_type == tokenize.COMMENT:
-                stripped_line = token_string.lstrip('#').strip()
-                with warnings.catch_warnings():
-                    # ignore SyntaxWarning in Python3.8+
-                    # refs:
-                    #   https://bugs.python.org/issue15248
-                    #   https://docs.python.org/3.8/whatsnew/3.8.html#other-language-changes
-                    warnings.filterwarnings("ignore", category=SyntaxWarning)
-                    if (
-                        ' ' in stripped_line and
-                        '#' not in stripped_line and
-                        check_syntax(stripped_line)
-                    ):
-                        line_numbers.append(start_row)
+        lines = source.splitlines()
+        for i, line in enumerate(lines, start=1):
+            stripped = line.lstrip()
+            if stripped.startswith('#'):
+                comment_content = stripped[1:].strip()
+                # Check for code-like patterns
+                if (any(kw in comment_content for kw in code_keywords) or
+                    any(op in comment_content for op in operators) or
+                    '(' in comment_content or ')' in comment_content or
+                    '[' in comment_content or ']' in comment_content or
+                    '{' in comment_content or '}' in comment_content or
+                    ':' in comment_content or ';' in comment_content):
+                    line_numbers.add(i)
     except (SyntaxError, tokenize.TokenError):
         pass
 

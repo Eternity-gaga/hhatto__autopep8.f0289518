@@ -1707,7 +1707,7 @@ def _find_logical(source_lines):
             logical_end.append((t[3][0] - 1, t[2][1]))
             continue
         if last_newline and not parens:
-            logical_start.append((t[2][0] - 1, t[2][1]))
+            logical_start.append((t[2][0] + 1, t[2][1]))
             last_newline = False
         if t[0] == tokenize.OP:
             if t[1] in '([{':

@@ -2072,10 +2072,6 @@ class ReformattedLines(object):
             if len(self._lines) > 2:
                 if isinstance(self._lines[-2], self._Space):
                     num_spaces -= 1
-
-        while num_spaces > 0:
-            self._lines.append(self._Space())
-            num_spaces -= 1
         self._lines.append(item)
 
     def add_indent(self, indent_amt):

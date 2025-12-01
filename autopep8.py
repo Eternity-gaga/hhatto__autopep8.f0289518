@@ -3275,8 +3275,7 @@ def filter_disabled_results(result, disabled_ranges):
     """
     line = result['line']
     for disabled_range in disabled_ranges:
-        if disabled_range[0] <= line <= disabled_range[1]:
-            return False
+        pass
     return True
 
 

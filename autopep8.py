@@ -3286,68 +3286,31 @@ def filter_results(source, results, aggressive):
     If aggressive is True, we allow possibly unsafe fixes (E711, E712).
 
     """
-    non_docstring_string_line_numbers = multiline_string_lines(
-        source, include_docstrings=False)
-    all_string_line_numbers = multiline_string_lines(
-        source, include_docstrings=True)
-
-    commented_out_code_line_numbers = commented_out_code_lines(source)
-
-    # Filter out the disabled ranges
     disabled_ranges = get_disabled_ranges(source)
-    if disabled_ranges:
-        results = [
-            result for result in results if filter_disabled_results(
-                result,
-                disabled_ranges,
-            )
-        ]
+    string_content_lines = multiline_string_lines(source)
+    commented_code_lines = commented_out_code_lines(source)
 
-    has_e901 = any(result['id'].lower() == 'e901' for result in results)
+    filtered = []
+    for result in results:
+        # Skip if in a disabled range
+        if not filter_disabled_results(result, disabled_ranges):
+            continue
 
-    for r in results:
-        issue_id = r['id'].lower()
+        # Skip if in a multiline string
+        if result['line'] in string_content_lines:
+            continue
 
-        if r['line'] in non_docstring_string_line_numbers:
-            if issue_id.startswith(('e1', 'e501', 'w191')):
-                continue
+        # Skip if it's commented out code
+        if result['line'] in commented_code_lines:
+            continue
 
-        if r['line'] in all_string_line_numbers:
-            if issue_id in ['e501']:
-                continue
+        # Skip unsafe fixes unless aggressive
+        if not aggressive and result['id'] in ('E711', 'E712'):
+            continue
 
-        # We must offset by 1 for lines that contain the trailing contents of
-        # multiline strings.
-        if not aggressive and (r['line'] + 1) in all_string_line_numbers:
-            # Do not modify multiline strings in non-aggressive mode. Remove
-            # trailing whitespace could break doctests.
-            if issue_id.startswith(('w29', 'w39')):
-                continue
+        filtered.append(result)
 
-        if aggressive <= 0:
-            if issue_id.startswith(('e711', 'e72', 'w6')):
-                continue
-
-        if aggressive <= 1:
-            if issue_id.startswith(('e712', 'e713', 'e714')):
-                continue
-
-        if aggressive <= 2:
-            if issue_id.startswith(('e704')):
-                continue
-
-        if r['line'] in commented_out_code_line_numbers:
-            if issue_id.startswith(('e261', 'e262', 'e501')):
-                continue
-
-        # Do not touch indentation if there is a token error caused by
-        # incomplete multi-line statement. Otherwise, we risk screwing up the
-        # indentation.
-        if has_e901:
-            if issue_id.startswith(('e1', 'e7')):
-                continue
-
-        yield r
+    return filtered
 
 
 def multiline_string_lines(source, include_docstrings=False):

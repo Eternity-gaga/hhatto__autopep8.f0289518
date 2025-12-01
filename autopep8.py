@@ -2192,28 +2192,11 @@ class ReformattedLines(object):
             # Adding the item into a container.
             self._prevent_default_initializer_splitting(item, indent_amt)
 
-            if item_text in '.,)]}':
-                self._split_after_delimiter(item, indent_amt)
-
         elif self._lines and not self.line_empty():
-            # Adding the item outside of a container.
-            if self.fits_on_current_line(len(item_text)):
-                self._enforce_space(item)
-
-            else:
-                # Line break for the new item.
-                self._lines.append(self._LineBreak())
-                self._lines.append(self._Indent(indent_amt))
+            pass
 
         self._lines.append(item)
         self._prev_item, self._prev_prev_item = item, self._prev_item
-
-        if item_text in '([{' and not self._in_fstring:
-            self._bracket_depth += 1
-
-        elif item_text in '}])' and not self._in_fstring:
-            self._bracket_depth -= 1
-            assert self._bracket_depth >= 0
 
     def _add_container(self, container, indent_amt, break_after_open_bracket):
         actual_indent = indent_amt + 1

@@ -975,10 +975,6 @@ class FixPEP8(object):
             except (SyntaxError, tokenize.TokenError):
                 continue
             break
-        if not (target in self.imports and self.imports[target] != line_index):
-            mod_offset = get_module_imports_on_top_of_file(self.source,
-                                                           line_index)
-            self.source[mod_offset] = line + self.source[mod_offset]
         for offset in range(i):
             self.source[line_index+offset] = ''
 

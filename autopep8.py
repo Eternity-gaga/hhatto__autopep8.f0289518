@@ -1941,7 +1941,7 @@ def _shorten_line(tokens, source, indentation, indent_word,
             # Move inline comments to previous line.
             first = source[:start_offset]
             second = source[start_offset:]
-            yield (indentation + second.strip() + '\n' +
+            yield (indentation + second.strip() +
                    indentation + first.strip() + '\n')
         elif token_type == token.OP and token_string != '=':
             # Don't break on '=' after keyword as this violates PEP 8.
@@ -1977,7 +1977,7 @@ def _shorten_line(tokens, source, indentation, indent_word,
             if token_string in '+-*/':
                 fixed = first + ' \\' + '\n' + second
             else:
-                fixed = first + '\n' + second
+                fixed = first + second
 
             # Only fix if syntax is okay.
             if check_syntax(normalize_multiline(fixed)

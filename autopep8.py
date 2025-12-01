@@ -374,9 +374,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 # Parent indents should not be more than this one.
                 prev_indent = indent.pop() or last_indent[1]
                 hangs.pop()
-                for d in range(depth):
-                    if indent[d] > prev_indent:
-                        indent[d] = 0
                 for ind in list(indent_chances):
                     if ind >= prev_indent:
                         del indent_chances[ind]
@@ -384,10 +381,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 depth -= 1
                 if depth:
                     indent_chances[indent[depth]] = True
-                for idx in range(row, -1, -1):
-                    if parens[idx]:
-                        parens[idx] -= 1
-                        break
             assert len(indent) == depth + 1
             if (
                 start[1] not in indent_chances and

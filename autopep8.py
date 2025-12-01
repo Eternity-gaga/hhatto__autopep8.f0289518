@@ -4276,12 +4276,12 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
 def standard_deviation(numbers):
     """Return standard deviation."""
-    numbers = list(numbers)
     if not numbers:
-        return 0
+        return 0.0
+        
     mean = sum(numbers) / len(numbers)
-    return (sum((n - mean) ** 2 for n in numbers) /
-            len(numbers)) ** .5
+    variance = sum((x - mean) ** 2 for x in numbers) / len(numbers)
+    return math.sqrt(variance)
 
 
 def has_arithmetic_operator(line):

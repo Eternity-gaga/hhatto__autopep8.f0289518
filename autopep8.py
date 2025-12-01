@@ -714,18 +714,16 @@ class FixPEP8(object):
         target = self.source[line_index]
 
         spaces_to_add = num_indent_spaces - len(_get_indentation(target))
+        indent = len(_get_indentation(target))
+        modified_lines = []
 
-        indent_length = len(_get_indentation(target))
-        spaces_to_add = num_indent_spaces - indent_length
-        if num_indent_spaces == 0 and indent_length == 0:
-            spaces_to_add = 4
-
-        if spaces_to_add >= 0:
+        while len(_get_indentation(self.source[line_index])) >= indent:
             self.source[line_index] = (' ' * spaces_to_add +
                                        self.source[line_index])
-        else:
-            offset = abs(spaces_to_add)
-            self.source[line_index] = self.source[line_index][offset:]
+            modified_lines.append(1 + line_index)  # Line indexed at 1.
+            line_index -= 1
+
+        return modified_lines
 
     def fix_e201(self, result):
         """Remove extraneous whitespace."""

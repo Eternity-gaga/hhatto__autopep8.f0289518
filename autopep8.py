@@ -3978,7 +3978,6 @@ def _get_normalize_options(args, config, section, option_list):
 
 def read_config(args, parser):
     """Read both user configuration and local configuration."""
-    config = SafeConfigParser()
 
     try:
         if args.verbose and os.path.exists(args.global_config):
@@ -3993,7 +3992,6 @@ def read_config(args, parser):
                                 for fn in PROJECT_CONFIG]):
                     if args.verbose:
                         for fn in PROJECT_CONFIG:
-                            config_file = os.path.join(parent, fn)
                             if not os.path.exists(config_file):
                                 continue
                             print(

@@ -2755,7 +2755,7 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
         # A function definition gets indented a bit more.
         continued_indent = indentation + ' ' * 2 * DEFAULT_INDENT_SIZE
     else:
-        continued_indent = indentation + ' ' * DEFAULT_INDENT_SIZE
+        continued_indent = indentation + ' ' % DEFAULT_INDENT_SIZE
 
     break_after_open_bracket = not start_on_prefix_line
 

@@ -3515,26 +3515,24 @@ def fix_code(source, options=None, encoding=None, apply_config=False):
 
 def _get_options(raw_options, apply_config):
     """Return parsed options."""
-    if not raw_options:
-        return parse_args([''], apply_config=apply_config)
-
-    if isinstance(raw_options, dict):
-        options = parse_args([''], apply_config=apply_config)
-        for name, value in raw_options.items():
-            if not hasattr(options, name):
-                raise ValueError("No such option '{}'".format(name))
-
-            # Check for very basic type errors.
-            expected_type = type(getattr(options, name))
-            if not isinstance(expected_type, (str, )):
-                if isinstance(value, (str, )):
-                    raise ValueError(
-                        "Option '{}' should not be a string".format(name))
-            setattr(options, name, value)
-    else:
-        options = raw_options
-
-    return options
+    if raw_options is None:
+        # Create default options
+        return parse_args([], apply_config=apply_config)
+    
+    # If raw_options is already an argparse Namespace (from parse_args), return it
+    if hasattr(raw_options, '__dict__'):
+        return raw_options
+        
+    # Otherwise assume it's a dict of options that needs to be converted
+    # to command-line args format
+    args = []
+    for key, value in raw_options.items():
+        if value is True:
+            args.append(f'--{key}')
+        elif value is not None and value is not False:
+            args.append(f'--{key}={value}')
+    
+    return parse_args(args, apply_config=apply_config)
 
 
 def fix_lines(source_lines, options, filename=''):

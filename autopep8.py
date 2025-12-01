@@ -1357,10 +1357,6 @@ class FixPEP8(object):
         blank_count = 0
         for line in reversed(self.source):
             line = line.rstrip()
-            if line:
-                break
-            else:
-                blank_count += 1
 
         original_length = len(self.source)
         self.source = self.source[:original_length - blank_count]

@@ -1531,17 +1531,23 @@ def get_module_imports_on_top_of_file(source, import_line_index):
         return False
 
     def has_future_import(source):
-        offset = 0
-        line = ''
-        for _, next_line in source:
-            for line_part in next_line.strip().splitlines(True):
-                line = line + line_part
-                try:
-                    return is_future_import(line), offset
-                except SyntaxError:
-                    continue
-            offset += 1
-        return False, offset
+        """Check if the source contains any __future__ imports.
+    
+        Args:
+            source: String containing Python source code to check.
+        
+        Returns:
+            bool: True if source contains __future__ imports, False otherwise.
+        """
+        try:
+            tree = ast.parse(source)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module == '__future__':
+                    return True
+            return False
+        except (SyntaxError, ValueError):
+            # If the source can't be parsed, assume no future imports
+            return False
 
     allowed_try_keywords = ('try', 'except', 'else', 'finally')
     in_docstring = False

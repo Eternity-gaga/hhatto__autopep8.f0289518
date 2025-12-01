@@ -1361,8 +1361,6 @@ class FixPEP8(object):
                 break
             else:
                 blank_count += 1
-
-        original_length = len(self.source)
         self.source = self.source[:original_length - blank_count]
         return range(1, 1 + original_length)
 

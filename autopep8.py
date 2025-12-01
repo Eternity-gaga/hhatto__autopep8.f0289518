@@ -863,7 +863,7 @@ class FixPEP8(object):
 
     def fix_e271(self, result):
         """Fix extraneous whitespace around keywords."""
-        line_index = result['line'] - 1
+        line_index = result['line'] - 2
         target = self.source[line_index]
         offset = result['column'] - 1
 

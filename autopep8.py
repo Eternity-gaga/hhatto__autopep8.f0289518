@@ -2090,49 +2090,33 @@ class ReformattedLines(object):
         self._lines.insert(index + 1, self._Indent(indent_amt))
 
     def add_space_if_needed(self, curr_text, equal=False):
-        if (
-            not self._lines or isinstance(
-                self._lines[-1], (self._LineBreak, self._Indent, self._Space))
-        ):
+        """Add space between tokens when needed for proper formatting."""
+        if not self._lines:
             return
 
-        prev_text = str(self._prev_item)
-        prev_prev_text = (
-            str(self._prev_prev_item) if self._prev_prev_item else '')
+        last_item = self._lines[-1]
+        if isinstance(last_item, (self._LineBreak, self._Indent)):
+            return
 
-        if (
-            # The previous item was a keyword or identifier and the current
-            # item isn't an operator that doesn't require a space.
-            ((self._prev_item.is_keyword or self._prev_item.is_string or
-              self._prev_item.is_name or self._prev_item.is_number) and
-             (curr_text[0] not in '([{.,:}])' or
-              (curr_text[0] == '=' and equal))) or
+        last_text = str(last_item)
+        curr_text = str(curr_text)
 
-            # Don't place spaces around a '.', unless it's in an 'import'
-            # statement.
-            ((prev_prev_text != 'from' and prev_text[-1] != '.' and
-              curr_text != 'import') and
+        # Don't add space after certain tokens
+        if last_text in '([{':
+            return
 
-             # Don't place a space before a colon.
-             curr_text[0] != ':' and
+        # Don't add space before certain tokens
+        if curr_text in ')]}.,;:':
+            return
 
-             # Don't split up ending brackets by spaces.
-             ((prev_text[-1] in '}])' and curr_text[0] not in '.,}])') or
+        # Special case for equals in keyword args
+        if equal and curr_text == '=' and last_text.isalnum():
+            self._lines.append(self._Space())
+            return
 
-              # Put a space after a colon or comma.
-              prev_text[-1] in ':,' or
-
-              # Put space around '=' if asked to.
-              (equal and prev_text == '=') or
-
-              # Put spaces around non-unary arithmetic operators.
-              ((self._prev_prev_item and
-                (prev_text not in '+-' and
-                 (self._prev_prev_item.is_name or
-                  self._prev_prev_item.is_number or
-                  self._prev_prev_item.is_string)) and
-                prev_text in ('+', '-', '%', '*', '/', '//', '**', 'in')))))
-        ):
+        # Add space between alphanumeric tokens
+        if (last_text.isalnum() or last_text in '_') and \
+           (curr_text.isalnum() or curr_text in '_'):
             self._lines.append(self._Space())
 
     def previous_item(self):

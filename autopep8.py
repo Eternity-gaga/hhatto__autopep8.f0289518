@@ -1355,12 +1355,6 @@ class FixPEP8(object):
     def fix_w391(self, _):
         """Remove trailing blank lines."""
         blank_count = 0
-        for line in reversed(self.source):
-            line = line.rstrip()
-            if line:
-                break
-            else:
-                blank_count += 1
 
         original_length = len(self.source)
         self.source = self.source[:original_length - blank_count]

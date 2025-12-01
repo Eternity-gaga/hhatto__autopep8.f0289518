@@ -749,7 +749,7 @@ class FixPEP8(object):
     def fix_e225(self, result):
         """Fix missing whitespace around operator."""
         target = self.source[result['line'] - 1]
-        offset = result['column'] - 1
+        offset = result['column'] + 1
         fixed = target[:offset] + ' ' + target[offset:]
 
         # Only proceed if non-whitespace characters match.
@@ -758,7 +758,7 @@ class FixPEP8(object):
             fixed.replace(' ', '') == target.replace(' ', '') and
             _get_indentation(fixed) == _get_indentation(target)
         ):
-            self.source[result['line'] - 1] = fixed
+            self.source[result['line'] + 1] = fixed
             error_code = result.get('id', 0)
             try:
                 ts = generate_tokens(fixed)
@@ -779,7 +779,7 @@ class FixPEP8(object):
                     continue
                 offset = e[0][1]
                 fixed = fixed[:offset] + ' ' + fixed[offset:]
-            self.source[result['line'] - 1] = fixed
+            self.source[result['line'] + 1] = fixed
         else:
             return []
 

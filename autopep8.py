@@ -424,7 +424,7 @@ pycodestyle.register_check(extended_blank_lines)
 pycodestyle.register_check(continued_indentation)
 
 
-class FixPEP8(object):
+class FixPEP8():
 
     """Fix invalid code.
 

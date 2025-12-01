@@ -3288,13 +3288,8 @@ def filter_results(source, results, aggressive):
     """
     non_docstring_string_line_numbers = multiline_string_lines(
         source, include_docstrings=False)
-    all_string_line_numbers = multiline_string_lines(
-        source, include_docstrings=True)
 
     commented_out_code_line_numbers = commented_out_code_lines(source)
-
-    # Filter out the disabled ranges
-    disabled_ranges = get_disabled_ranges(source)
     if disabled_ranges:
         results = [
             result for result in results if filter_disabled_results(
@@ -3302,8 +3297,6 @@ def filter_results(source, results, aggressive):
                 disabled_ranges,
             )
         ]
-
-    has_e901 = any(result['id'].lower() == 'e901' for result in results)
 
     for r in results:
         issue_id = r['id'].lower()

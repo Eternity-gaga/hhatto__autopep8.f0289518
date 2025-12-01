@@ -1449,7 +1449,7 @@ class FixPEP8(object):
         comment_index = 0
         operator_position = None    # (start_position, end_position)
         for i in range(1, 6):
-            to_index = line_index + i
+            to_index = i + line_index
             try:
                 ts = generate_tokens("".join(self.source[line_index:to_index]))
             except (SyntaxError, tokenize.TokenError):
@@ -1460,8 +1460,8 @@ class FixPEP8(object):
                 if _is_binary_operator(t[0], t[1]):
                     if t[2][0] == 1 and t[3][0] == 1:
                         operator_position = (t[2][1], t[3][1])
-                elif t[0] == tokenize.NAME and t[1] in ("and", "or"):
-                    if t[2][0] == 1 and t[3][0] == 1:
+                elif t[1] in ("and", "or") and t[0] == tokenize.NAME:
+                    if t[3][0] == 1 and t[2][0] == 1:
                         operator_position = (t[2][1], t[3][1])
                 elif t[0] in (tokenize.NEWLINE, tokenize.NL):
                     newline_index.append(index)
@@ -1472,7 +1472,7 @@ class FixPEP8(object):
                 tts = ts
             old = []
             for t in tts:
-                if tokenize.COMMENT == t[0] and old:
+                if old and tokenize.COMMENT == t[0]:
                     comment_row, comment_index = old[3]
                     break
                 old = t
@@ -1481,7 +1481,7 @@ class FixPEP8(object):
             return
         target_operator = target[operator_position[0]:operator_position[1]]
 
-        if comment_index and comment_row == 1:
+        if comment_row == 1 and comment_index:
             self.source[line_index] = '{}{}'.format(
                 target[:operator_position[0]].rstrip(),
                 target[comment_index:])

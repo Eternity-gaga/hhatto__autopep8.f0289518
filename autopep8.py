@@ -2461,13 +2461,6 @@ class Container(object):
                 string += ': '
             else:
                 item_string = str(item)
-                if (
-                    string and
-                    (last_was_keyword or
-                     (not string.endswith(tuple('([{,.:}]) ')) and
-                      not item_string.startswith(tuple('([{,.:}])'))))
-                ):
-                    string += ' '
                 string += item_string
 
             last_was_keyword = item.is_keyword

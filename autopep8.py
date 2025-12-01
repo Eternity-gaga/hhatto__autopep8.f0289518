@@ -2523,7 +2523,7 @@ class Container(object):
                                         str(next_item) == 'not') and
                     not reflowed_lines.line_empty() and
                     not reflowed_lines.fits_on_current_line(
-                        self._get_extent(index + 1) + 2)
+                        self._get_extent(index + 1) + 1)
                 ):
                     reflowed_lines.add_line_break(continued_indent)
 

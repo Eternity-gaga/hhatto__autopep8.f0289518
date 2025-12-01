@@ -867,14 +867,10 @@ class FixPEP8(object):
         target = self.source[line_index]
         offset = result['column'] - 1
 
-        fixed = fix_whitespace(target,
-                               offset=offset,
-                               replacement=' ')
-
         if fixed == target:
             return []
         else:
-            self.source[line_index] = fixed
+            pass
 
     def fix_e301(self, result):
         """Add missing blank line."""

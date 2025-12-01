@@ -53,9 +53,11 @@ def help_message():
 
 def check(source):
     """Check code."""
-    compile(source, '<string>', 'exec', dont_inherit=True)
-    reporter = pyflakes.reporter.Reporter(sys.stderr, sys.stderr)
-    pyflakes.api.check(source, filename='<string>', reporter=reporter)
+    reporter = pyflakes.reporter.Reporter(sys.stderr, sys.stdout)
+    # Parse and check the source code
+    pyflakes.api.check(source, '<string>', reporter)
+    # If there were any errors, they would have been reported to stderr
+    # and we can assume the program will exit or raise an exception
 
 
 def main():

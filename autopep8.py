@@ -1880,11 +1880,6 @@ def _priority_key(pep8_result):
 
 def shorten_line(tokens, source, indentation, indent_word, max_line_length,
                  aggressive=False, experimental=False, previous_line=''):
-    """Separate line at OPERATOR.
-
-    Multiple candidates will be yielded.
-
-    """
     for candidate in _shorten_line(tokens=tokens,
                                    source=source,
                                    indentation=indentation,
@@ -1905,6 +1900,11 @@ def shorten_line(tokens, source, indentation, indent_word, max_line_length,
 
             if shortened is not None and shortened != source:
                 yield shortened
+    """Separate line at OPERATOR.
+
+    Multiple candidates will be yielded.
+
+    """
 
     if experimental:
         for shortened in _shorten_line_at_tokens_new(

@@ -2486,7 +2486,12 @@ class Container(object):
         for (index, item) in enumerate(self._items):
             next_item = get_item(self._items, index + 1)
 
-            if isinstance(item, Atom):
+            if isinstance(item, Atom):  # isinstance(item, Container)
+                reflowed_lines.add(item, len(continued_indent),
+                                   break_after_open_bracket)
+                last_was_container = not isinstance(item, (ListComprehension,
+                                                           IfExpression))
+            else:
                 is_list_comp_or_if_expr = (
                     isinstance(self, (ListComprehension, IfExpression)))
                 item.reflow(reflowed_lines, continued_indent,
@@ -2497,11 +2502,6 @@ class Container(object):
                 if last_was_container and item.is_comma:
                     reflowed_lines.add_line_break(continued_indent)
                 last_was_container = False
-            else:  # isinstance(item, Container)
-                reflowed_lines.add(item, len(continued_indent),
-                                   break_after_open_bracket)
-                last_was_container = not isinstance(item, (ListComprehension,
-                                                           IfExpression))
 
             if (
                 break_after_open_bracket and index == 0 and

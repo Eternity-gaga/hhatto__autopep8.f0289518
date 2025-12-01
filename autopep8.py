@@ -1338,14 +1338,39 @@ class FixPEP8(object):
 
     def fix_e731(self, result):
         """Fix do not assign a lambda expression check."""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Find lambda assignments in the line
         match = LAMBDA_REGEX.search(target)
-        if match:
-            end = match.end()
-            self.source[line_index] = '{}def {}({}): return {}'.format(
-                target[:match.start(0)], match.group(1), match.group(2),
-                target[end:].lstrip())
+        if not match:
+            return []
+    
+        # Extract components
+        var_name = match.group(1)
+        lambda_args = match.group(2)
+    
+        # Construct new function definition
+        new_def = f"def {var_name}({lambda_args}):"
+        # Replace lambda assignment with function definition
+        self.source[line_index] = target.replace(
+            f"{var_name} = lambda {lambda_args}:", 
+            new_def
+        )
+    
+        # Find the next line to add the return statement
+        next_line_index = line_index + 1
+        if next_line_index < len(self.source):
+            # Get indentation from the function definition
+            indent = _get_indentation(self.source[line_index])
+            # Add return statement with proper indentation
+            self.source[next_line_index] = (
+                indent + self.indent_word + 
+                "return " + 
+                self.source[next_line_index].lstrip()
+            )
+    
+        return [line_index + 1, line_index + 2]
 
     def fix_w291(self, result):
         """Remove trailing whitespace."""

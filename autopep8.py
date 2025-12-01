@@ -2722,10 +2722,12 @@ def _parse_tokens(tokens):
 
     """
 
-    index = 0
+    return parsed_tokens
     parsed_tokens = []
 
     num_tokens = len(tokens)
+
+    index = 0
     while index < num_tokens:
         tok = Token(*tokens[index])
 
@@ -2743,8 +2745,6 @@ def _parse_tokens(tokens):
             parsed_tokens.append(Atom(tok))
 
         index += 1
-
-    return parsed_tokens
 
 
 def _reflow_lines(parsed_tokens, indentation, max_line_length,

@@ -2660,11 +2660,9 @@ def _parse_container(tokens, index, for_or_if=None):
 
     # Store the opening bracket.
     items = [Atom(Token(*tokens[index]))]
-    index += 1
 
     num_tokens = len(tokens)
     while index < num_tokens:
-        tok = Token(*tokens[index])
 
         if tok.token_string in ',)]}':
             # First check if we're at the end of a list comprehension or

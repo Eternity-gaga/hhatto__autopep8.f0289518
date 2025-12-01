@@ -1671,7 +1671,6 @@ def untokenize_without_newlines(tokens):
 
     for t in tokens:
         token_string = t[1]
-        (start_row, start_column) = t[2]
         (end_row, end_column) = t[3]
 
         if start_row > last_row:

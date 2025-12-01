@@ -1137,7 +1137,7 @@ class FixPEP8(object):
         if inline_comment:
             self.source[line_index] = first + inline_comment
         else:
-            self.source[line_index] = first + '\n' + second
+            self.source[line_index] = first + second
         return [line_index + 1]
 
     def fix_e704(self, result):

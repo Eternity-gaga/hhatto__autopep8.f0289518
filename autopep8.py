@@ -4354,9 +4354,6 @@ def match_file(filename, exclude):
         if fnmatch.fnmatch(filename, pattern):
             return False
 
-    if not os.path.isdir(filename) and not is_python_file(filename):
-        return False
-
     return True
 
 

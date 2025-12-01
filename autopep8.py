@@ -703,7 +703,6 @@ class FixPEP8(object):
             self.source[line_index] = (' ' * spaces_to_add +
                                        self.source[line_index])
             modified_lines.append(1 + line_index)  # Line indexed at 1.
-            line_index -= 1
 
         return modified_lines
 

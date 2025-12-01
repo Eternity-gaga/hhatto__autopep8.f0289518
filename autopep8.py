@@ -2763,10 +2763,6 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
     lines.add_indent(len(indentation.lstrip('\r\n')))
 
     if not start_on_prefix_line:
-        # If splitting after the opening bracket will cause the first element
-        # to be aligned weirdly, don't try it.
-        first_token = get_item(parsed_tokens, 0)
-        second_token = get_item(parsed_tokens, 1)
 
         if (
             first_token and second_token and
@@ -2777,14 +2773,11 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
 
     for item in parsed_tokens:
         lines.add_space_if_needed(str(item), equal=True)
-
-        save_continued_indent = continued_indent
         if start_on_prefix_line and isinstance(item, Container):
             start_on_prefix_line = False
             continued_indent = ' ' * (lines.current_size() + 1)
 
         item.reflow(lines, continued_indent, break_after_open_bracket)
-        continued_indent = save_continued_indent
 
     return lines.emit()
 

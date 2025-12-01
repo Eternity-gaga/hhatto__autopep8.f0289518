@@ -187,7 +187,6 @@ def _detect_encoding_from_file(filename: str):
 
 def detect_encoding(filename, limit_byte_check=-1):
     """Return file encoding."""
-    encoding = _detect_encoding_from_file(filename)
     if encoding == "utf-8-sig":
         return encoding
     try:

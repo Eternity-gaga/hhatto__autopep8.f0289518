@@ -3272,10 +3272,20 @@ def get_disabled_ranges(source):
 def filter_disabled_results(result, disabled_ranges):
     """Filter out reports based on tuple of disabled ranges.
 
+    Args:
+        result: A dictionary containing PEP8 error/warning information with keys:
+            - 'line': The line number where the error occurs (1-based)
+            - Other keys like 'id', 'column', 'info' which we don't need here
+        disabled_ranges: A list of tuples representing disabled ranges in the form
+            (start_line, end_line) where both are inclusive
+
+    Returns:
+        bool: True if the result should be kept (not in disabled range),
+              False if it should be filtered out (in disabled range)
     """
-    line = result['line']
-    for disabled_range in disabled_ranges:
-        if disabled_range[0] <= line <= disabled_range[1]:
+    line_number = result['line']
+    for start, end in disabled_ranges:
+        if start <= line_number <= end:
             return False
     return True
 

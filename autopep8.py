@@ -2748,45 +2748,35 @@ def _parse_tokens(tokens):
 
 
 def _reflow_lines(parsed_tokens, indentation, max_line_length,
-                  start_on_prefix_line):
+    start_on_prefix_line):
     """Reflow the lines so that it looks nice."""
+    if not parsed_tokens:
+        return None
 
-    if str(parsed_tokens[0]) == 'def':
-        # A function definition gets indented a bit more.
-        continued_indent = indentation + ' ' * 2 * DEFAULT_INDENT_SIZE
+    reflowed = ReformattedLines(max_line_length)
+    if start_on_prefix_line:
+        reflowed.add_indent(len(indentation))
     else:
-        continued_indent = indentation + ' ' * DEFAULT_INDENT_SIZE
+        reflowed.add_line_break(indentation)
 
-    break_after_open_bracket = not start_on_prefix_line
+    for token in parsed_tokens:
+        if isinstance(token, Atom):
+            reflowed.add(token, len(indentation), False)
+        else:
+            reflowed.add(token, len(indentation), not start_on_prefix_line)
 
-    lines = ReformattedLines(max_line_length)
-    lines.add_indent(len(indentation.lstrip('\r\n')))
+    fixed = reflowed.emit()
+    if not fixed.strip():
+        return None
 
-    if not start_on_prefix_line:
-        # If splitting after the opening bracket will cause the first element
-        # to be aligned weirdly, don't try it.
-        first_token = get_item(parsed_tokens, 0)
-        second_token = get_item(parsed_tokens, 1)
+    # Remove any trailing whitespace that might have been introduced.
+    fixed = fixed.rstrip() + '\n'
+    
+    # If we didn't actually shorten anything, return None to indicate no change.
+    if len(fixed) <= max_line_length + 1:  # +1 for newline
+        return None
 
-        if (
-            first_token and second_token and
-            str(second_token)[0] == '(' and
-            len(indentation) + len(first_token) + 1 == len(continued_indent)
-        ):
-            return None
-
-    for item in parsed_tokens:
-        lines.add_space_if_needed(str(item), equal=True)
-
-        save_continued_indent = continued_indent
-        if start_on_prefix_line and isinstance(item, Container):
-            start_on_prefix_line = False
-            continued_indent = ' ' * (lines.current_size() + 1)
-
-        item.reflow(lines, continued_indent, break_after_open_bracket)
-        continued_indent = save_continued_indent
-
-    return lines.emit()
+    return fixed
 
 
 def _shorten_line_at_tokens_new(tokens, source, indentation,

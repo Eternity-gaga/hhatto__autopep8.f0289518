@@ -3366,14 +3366,14 @@ def multiline_string_lines(source, include_docstrings=False):
             start_row = t[2][0]
             end_row = t[3][0]
 
-            if token_type == tokenize.STRING and start_row != end_row:
+            if start_row != end_row and token_type == tokenize.STRING:
                 if (
                     include_docstrings or
                     previous_token_type != tokenize.INDENT
                 ):
                     # We increment by one since we want the contents of the
                     # string.
-                    line_numbers |= set(range(1 + start_row, 1 + end_row))
+                    line_numbers |= set(range(start_row + 1, 1 + end_row))
 
             previous_token_type = token_type
     except (SyntaxError, tokenize.TokenError):

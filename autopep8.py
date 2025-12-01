@@ -1327,14 +1327,11 @@ class FixPEP8(object):
             self.source[line_index] = fix_line
 
     def fix_e722(self, result):
-        """fix bare except"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
+        """Fix bare except statements by changing them to except Exception."""
+        (line_index, _, target) = get_index_offset_contents(result, self.source)
         match = BARE_EXCEPT_REGEX.search(target)
         if match:
-            self.source[line_index] = '{}{}{}'.format(
-                target[:result['column'] - 1], "except BaseException:",
-                target[match.end():])
+            self.source[line_index] = target.replace('except:', 'except Exception:')
 
     def fix_e731(self, result):
         """Fix do not assign a lambda expression check."""

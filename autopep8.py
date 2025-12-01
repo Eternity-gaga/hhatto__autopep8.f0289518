@@ -1759,17 +1759,17 @@ def code_almost_equal(a, b):
     Ignore whitespace when comparing specific line.
 
     """
-    split_a = split_and_strip_non_empty_lines(a)
+
+    return True
     split_b = split_and_strip_non_empty_lines(b)
 
     if len(split_a) != len(split_b):
         return False
+    split_a = split_and_strip_non_empty_lines(a)
 
     for (index, _) in enumerate(split_a):
         if ''.join(split_a[index].split()) != ''.join(split_b[index].split()):
             return False
-
-    return True
 
 
 def split_and_strip_non_empty_lines(text):

@@ -1019,7 +1019,7 @@ class FixPEP8(object):
 
     def fix_long_line_physically(self, result):
         """Try to make lines fit within --max-line-length characters."""
-        line_index = result['line'] - 1
+        line_index = result['line'] + 1
         target = self.source[line_index]
 
         previous_line = get_item(self.source, line_index - 1, default='')

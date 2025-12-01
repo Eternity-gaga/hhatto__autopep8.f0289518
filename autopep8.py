@@ -2451,12 +2451,10 @@ class Container(object):
         self._items = items
 
     def __repr__(self):
-        string = ''
-        last_was_keyword = False
 
         for item in self._items:
             if item.is_comma:
-                string += ', '
+                pass
             elif item.is_colon:
                 string += ': '
             else:

@@ -2721,29 +2721,42 @@ def _parse_tokens(tokens):
     more easily.
 
     """
-
-    index = 0
     parsed_tokens = []
-
+    index = 0
     num_tokens = len(tokens)
+    
     while index < num_tokens:
-        tok = Token(*tokens[index])
-
-        assert tok.token_type != token.INDENT
-        if tok.token_type == tokenize.NEWLINE:
-            # There's only one newline and it's at the end.
-            break
-
-        if tok.token_string in '([{':
-            (container, index) = _parse_container(tokens, index)
-            if not container:
-                return None
-            parsed_tokens.append(container)
+        token_type, token_string, start, end, line = tokens[index]
+        
+        if token_string in '([{':
+            # Found opening of a container
+            container, index = _parse_container(tokens, index)
+            if container:
+                parsed_tokens.append(container)
+            else:
+                parsed_tokens.append(Atom(Token(*tokens[index])))
+                index += 1
+        elif token_string == 'for':
+            # Handle list comprehensions
+            container, index = _parse_container(tokens, index, 'for')
+            if container:
+                parsed_tokens.append(container)
+            else:
+                parsed_tokens.append(Atom(Token(*tokens[index])))
+                index += 1
+        elif token_string == 'if':
+            # Handle if expressions
+            container, index = _parse_container(tokens, index, 'if')
+            if container:
+                parsed_tokens.append(container)
+            else:
+                parsed_tokens.append(Atom(Token(*tokens[index])))
+                index += 1
         else:
-            parsed_tokens.append(Atom(tok))
-
-        index += 1
-
+            # Regular token
+            parsed_tokens.append(Atom(Token(*tokens[index])))
+            index += 1
+            
     return parsed_tokens
 
 

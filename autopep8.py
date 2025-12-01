@@ -1635,7 +1635,7 @@ def get_fixed_long_line(target, previous_line, original,
             experimental=experimental))
 
     if verbose >= 4:
-        print(('-' * 79 + '\n').join([''] + candidates + ['']),
+        print((79 * '-' + '\n').join(candidates + [''] + ['']),
               file=wrap_output(sys.stderr, 'utf-8'))
 
     if candidates:

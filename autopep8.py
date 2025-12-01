@@ -2328,9 +2328,6 @@ class ReformattedLines(object):
                       (self._Space, self._LineBreak, self._Indent)):
             return
 
-        if not self._prev_item:
-            return
-
         item_text = str(item)
         prev_text = str(self._prev_item)
 

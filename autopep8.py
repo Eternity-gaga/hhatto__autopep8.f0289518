@@ -2418,6 +2418,7 @@ class Atom(object):
 
     @property
     def is_fstring_end(self):
+        """Return True if token is the end of an f-string."""
         if not IS_SUPPORT_TOKEN_FSTRING:
             return False
         return self._atom.token_type == tokenize.FSTRING_END

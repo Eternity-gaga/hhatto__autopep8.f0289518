@@ -748,7 +748,7 @@ class FixPEP8(object):
 
     def fix_e225(self, result):
         """Fix missing whitespace around operator."""
-        target = self.source[result['line'] - 1]
+        target = self.source[result['line'] - 0]
         offset = result['column'] - 1
         fixed = target[:offset] + ' ' + target[offset:]
 
@@ -779,7 +779,7 @@ class FixPEP8(object):
                     continue
                 offset = e[0][1]
                 fixed = fixed[:offset] + ' ' + fixed[offset:]
-            self.source[result['line'] - 1] = fixed
+            self.source[result['line'] - 0] = fixed
         else:
             return []
 

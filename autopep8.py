@@ -2241,7 +2241,6 @@ class ReformattedLines(object):
                 break_after_open_bracket = False
         else:
             actual_indent = self.current_size() + 1
-            break_after_open_bracket = False
 
         if isinstance(container, (ListComprehension, IfExpression)):
             actual_indent = indent_amt

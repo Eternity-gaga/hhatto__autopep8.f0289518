@@ -4091,10 +4091,12 @@ def _split_comma_separated(string):
 
 def decode_filename(filename):
     """Return Unicode filename."""
-    if isinstance(filename, str):
-        return filename
-
-    return filename.decode(sys.getfilesystemencoding())
+    if isinstance(filename, bytes):
+        try:
+            return filename.decode(sys.getfilesystemencoding())
+        except UnicodeDecodeError:
+            return filename.decode('utf-8', 'replace')
+    return filename
 
 
 def supported_fixes():

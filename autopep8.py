@@ -3207,11 +3207,8 @@ def find_with_line_numbers(pattern, contents):
 
     Returns a list of line numbers where pattern was found in contents.
     """
-    matches = list(re.finditer(pattern, contents))
     if not matches:
         return []
-
-    end = matches[-1].start()
 
     # -1 so a failed `rfind` maps to the first line.
     newline_offsets = {

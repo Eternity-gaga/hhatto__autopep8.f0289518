@@ -204,25 +204,18 @@ def readlines_from_file(filename):
         return input_file.readlines()
 
 
-def extended_blank_lines(logical_line,
-                         blank_lines,
-                         blank_before,
-                         indent_level,
-                         previous_logical):
+def extended_blank_lines(logical_line, blank_lines, blank_before,
+    indent_level, previous_logical):
     """Check for missing blank lines after class declaration."""
-    if previous_logical.startswith(('def ', 'async def ')):
-        if blank_lines and pycodestyle.DOCSTRING_REGEX.match(logical_line):
-            yield (0, 'E303 too many blank lines ({})'.format(blank_lines))
-    elif pycodestyle.DOCSTRING_REGEX.match(previous_logical):
-        # Missing blank line between class docstring and method declaration.
-        if (
-            indent_level and
-            not blank_lines and
-            not blank_before and
-            logical_line.startswith(('def ', 'async def ')) and
-            '(self' in logical_line
-        ):
-            yield (0, 'E301 expected 1 blank line, found 0')
+    if (blank_lines < 1 and 
+        previous_logical and 
+        previous_logical.rstrip().endswith(':') and
+        (previous_logical.lstrip().startswith('class ') or 
+         previous_logical.lstrip().startswith('def ') or
+         previous_logical.lstrip().startswith('async def ')) and
+        indent_level == 0):
+        return (1, "E301 expected 1 blank line, found %d" % blank_lines)
+    return None
 
 
 def continued_indentation(logical_line, tokens, indent_level, hang_closing,

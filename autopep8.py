@@ -2008,18 +2008,20 @@ class ReformattedLines(object):
     # Private Classes
 
     class _Indent(object):
-
         """Represent an indentation in the atom stream."""
 
         def __init__(self, indent_amt):
-            self._indent_amt = indent_amt
+            """Initialize with the amount of indentation."""
+            self.indent_amt = indent_amt
 
         def emit(self):
-            return ' ' * self._indent_amt
+            """Return the indentation as spaces."""
+            return ' ' * self.indent_amt
 
         @property
         def size(self):
-            return self._indent_amt
+            """Return the size of the indentation."""
+            return self.indent_amt
 
     class _Space(object):
 

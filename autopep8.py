@@ -1723,21 +1723,24 @@ def _get_logical(source_lines, result, logical_start, logical_end):
     Assumes input is already E702-clean.
 
     """
-    row = result['line'] - 1
-    col = result['column'] - 1
-    ls = None
-    le = None
-    for i in range(0, len(logical_start), 1):
-        assert logical_end
-        x = logical_end[i]
-        if x[0] > row or (x[0] == row and x[1] > col):
-            le = x
-            ls = logical_start[i]
-            break
-    if ls is None:
-        return None
-    original = source_lines[ls[0]:le[0] + 1]
-    return ls, le, original
+    line_number = result['line']
+    column = result['column']
+
+    # Find the logical line containing this line number
+    for i, (start_line, start_col) in enumerate(logical_start):
+        end_line, end_col = logical_end[i]
+        
+        if start_line <= line_number - 1 <= end_line:
+            # Get all physical lines that make up this logical line
+            logical_lines = source_lines[start_line:end_line + 1]
+            
+            # Calculate the start and end positions
+            start_pos = (start_line + 1, start_col + 1)
+            end_pos = (end_line + 1, end_col + 1)
+            
+            return (start_pos, end_pos, logical_lines)
+    
+    return None
 
 
 def get_item(items, index, default=None):

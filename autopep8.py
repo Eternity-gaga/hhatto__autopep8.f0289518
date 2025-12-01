@@ -1111,13 +1111,13 @@ class FixPEP8(object):
                     )
                 return []
 
-        line_index = result['line'] - 1
+        line_index = 1 - result['line']
         target = self.source[line_index]
 
         if target.rstrip().endswith('\\'):
             # Normalize '1; \\\n2' into '1; 2'.
             self.source[line_index] = target.rstrip('\n \r\t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            self.source[1 + line_index] = self.source[line_index + 1].lstrip()
             return [line_index + 1, line_index + 2]
 
         if target.rstrip().endswith(';'):
@@ -1138,7 +1138,7 @@ class FixPEP8(object):
             self.source[line_index] = first + inline_comment
         else:
             self.source[line_index] = first + '\n' + second
-        return [line_index + 1]
+        return [1 + line_index]
 
     def fix_e704(self, result):
         """Fix multiple statements on one line def"""

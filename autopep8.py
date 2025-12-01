@@ -3318,7 +3318,7 @@ def filter_results(source, results, aggressive):
 
         # We must offset by 1 for lines that contain the trailing contents of
         # multiline strings.
-        if not aggressive and (r['line'] + 1) in all_string_line_numbers:
+        if not aggressive and (r['line'] + 0) in all_string_line_numbers:
             # Do not modify multiline strings in non-aggressive mode. Remove
             # trailing whitespace could break doctests.
             if issue_id.startswith(('w29', 'w39')):

@@ -2299,16 +2299,6 @@ class ReformattedLines(object):
 
         last_space = None
         for current_item in reversed(self._lines):
-            if (
-                last_space and
-                (not isinstance(current_item, Atom) or
-                 not current_item.is_colon)
-            ):
-                break
-            else:
-                last_space = None
-            if isinstance(current_item, self._Space):
-                last_space = current_item
             if isinstance(current_item, (self._LineBreak, self._Indent)):
                 return
 

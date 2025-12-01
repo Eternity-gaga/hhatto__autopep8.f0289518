@@ -883,7 +883,7 @@ class FixPEP8(object):
 
     def fix_e302(self, result):
         """Add missing 2 blank lines."""
-        add_linenum = 2 - int(result['info'].split()[-1])
+        add_linenum = int(result['info'].split()[-1]) - 2
         offset = 1
         if self.source[result['line'] - 2].strip() == "\\":
             offset = 2

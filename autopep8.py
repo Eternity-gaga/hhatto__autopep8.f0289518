@@ -2160,8 +2160,6 @@ class ReformattedLines(object):
     def emit(self):
         string = ''
         for item in self._lines:
-            if isinstance(item, self._LineBreak):
-                string = string.rstrip()
             string += item.emit()
 
         return string.rstrip() + '\n'

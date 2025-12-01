@@ -1545,17 +1545,15 @@ def get_module_imports_on_top_of_file(source, import_line_index):
 
     allowed_try_keywords = ('try', 'except', 'else', 'finally')
     in_docstring = False
-    docstring_kind = '"""'
     source_stream = iter(enumerate(source))
     for cnt, line in source_stream:
         if not in_docstring:
             m = DOCSTRING_START_REGEX.match(line.lstrip())
             if m is not None:
                 in_docstring = True
-                docstring_kind = m.group('kind')
                 remain = line[m.end(): m.endpos].rstrip()
                 if remain[-3:] == docstring_kind:  # one line doc
-                    in_docstring = False
+                    pass
                 continue
         if in_docstring:
             if line.rstrip()[-3:] == docstring_kind:

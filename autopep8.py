@@ -4551,11 +4551,13 @@ class CachedTokenizer(object):
     def generate_tokens(self, text):
         """A stand-in for tokenize.generate_tokens()."""
         if text != self.last_text:
-            string_io = io.StringIO(text)
-            self.last_tokens = list(
-                tokenize.generate_tokens(string_io.readline)
-            )
             self.last_text = text
+            try:
+                self.last_tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+            except (SyntaxError, tokenize.TokenError) as e:
+                self.last_text = None
+                self.last_tokens = None
+                raise e
         return self.last_tokens
 
 

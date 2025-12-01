@@ -2997,10 +2997,19 @@ def _execute_pep8(pep8_options, source):
 
 
 def _remove_leading_and_normalize(line, with_rstrip=True):
-    # ignore FF in first lstrip()
+    """Remove leading whitespace and optionally trailing whitespace from line.
+    
+    Args:
+        line: The input line to process.
+        with_rstrip: If True, also strip trailing whitespace.
+    
+    Returns:
+        The processed line with leading whitespace removed and optionally
+        trailing whitespace removed.
+    """
     if with_rstrip:
-        return line.lstrip(' \t\v').rstrip(CR + LF) + '\n'
-    return line.lstrip(' \t\v')
+        return line.lstrip().rstrip('\n\r \t')
+    return line.lstrip()
 
 
 class Reindenter(object):

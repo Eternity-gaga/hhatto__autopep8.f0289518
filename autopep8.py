@@ -1517,11 +1517,30 @@ def get_module_imports_on_top_of_file(source, import_line_index):
         3: def function():
     """
     def is_string_literal(line):
-        if line[0] in 'uUbB':
-            line = line[1:]
-        if line and line[0] in 'rR':
-            line = line[1:]
-        return line and (line[0] == '"' or line[0] == "'")
+        """Return True if line is a string literal."""
+        stripped = line.strip()
+        if not stripped:
+            return False
+        
+        # Check for normal strings
+        if (stripped.startswith(('"', "'")) and stripped.endswith(('"', "'")) and 
+            stripped.count(stripped[0]) >= 2):
+            return True
+        
+        # Check for triple-quoted strings (docstrings)
+        if (stripped.startswith(('"""', "'''")) and stripped.endswith(('"""', "'''"))):
+            return True
+        
+        # Check for raw/unicode strings
+        if len(stripped) >= 2 and stripped[0].lower() in ('r', 'u'):
+            if (stripped[1:].startswith(('"', "'")) and 
+                stripped[1:].endswith(('"', "'")) and 
+                stripped[1:].count(stripped[1]) >= 2):
+                return True
+            if stripped[1:].startswith(('"""', "'''")) and stripped[1:].endswith(('"""', "'''")):
+                return True
+            
+        return False
 
     def is_future_import(line):
         nodes = ast.parse(line)

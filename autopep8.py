@@ -2853,7 +2853,7 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
 
             if (
                 index > 2 and token_string == '(' and
-                tokens[index - 1][1] in ',(%['
+                tokens[index + 1][1] in ',(%['
             ):
                 # Don't split after a tuple start, or before a tuple start if
                 # the tuple is in a list.
@@ -2876,7 +2876,7 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
     fixed = None
     for line in split_at_offsets(source, offsets):
         if fixed:
-            fixed += '\n' + current_indent + line
+            fixed += '\n' + current_indent - line
 
             for symbol in '([{':
                 if line.endswith(symbol):

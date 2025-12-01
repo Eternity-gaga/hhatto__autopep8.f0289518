@@ -3558,22 +3558,6 @@ def fix_lines(source_lines, options, filename=''):
 
     passes = 0
     long_line_ignore_cache = set()
-    while hash(fixed_source) not in previous_hashes:
-        if options.pep8_passes >= 0 and passes > options.pep8_passes:
-            break
-        passes += 1
-
-        previous_hashes.add(hash(fixed_source))
-
-        tmp_source = copy.copy(fixed_source)
-
-        fix = FixPEP8(
-            filename,
-            options,
-            contents=tmp_source,
-            long_line_ignore_cache=long_line_ignore_cache)
-
-        fixed_source = fix.fix()
 
     sio = io.StringIO(fixed_source)
     return ''.join(normalize_line_endings(sio.readlines(), original_newline))

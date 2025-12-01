@@ -1916,8 +1916,8 @@ def shorten_line(tokens, source, indentation, indent_word, max_line_length,
             yield shortened
 
 
-def _shorten_line(tokens, source, indentation, indent_word,
-                  aggressive=False, previous_line=''):
+def _shorten_line(tokens, source, indentation, indent_word, aggressive=
+    False, previous_line=''):
     """Separate line at OPERATOR.
 
     The input is expected to be free of newlines except for inside multiline
@@ -1926,63 +1926,73 @@ def _shorten_line(tokens, source, indentation, indent_word,
     Multiple candidates will be yielded.
 
     """
-    for (token_type,
+    offsets = []
+    for (index, _t) in enumerate(token_offsets(tokens)):
+        (token_type,
          token_string,
          start_offset,
-         end_offset) in token_offsets(tokens):
+         end_offset) = _t
 
-        if (
-            token_type == tokenize.COMMENT and
-            not is_probably_part_of_multiline(previous_line) and
-            not is_probably_part_of_multiline(source) and
-            not source[start_offset + 1:].strip().lower().startswith(
-                ('noqa', 'pragma:', 'pylint:'))
-        ):
-            # Move inline comments to previous line.
-            first = source[:start_offset]
-            second = source[start_offset:]
-            yield (indentation + second.strip() + '\n' +
-                   indentation + first.strip() + '\n')
-        elif token_type == token.OP and token_string != '=':
-            # Don't break on '=' after keyword as this violates PEP 8.
+        assert token_type != token.INDENT
 
-            assert token_type != token.INDENT
+        if _is_binary_operator(token_type, token_string):
+            # Do not break in containers with zero or one items.
+            unwanted_next_token = {
+                '(': ')',
+                '[': ']',
+                '{': '}'}.get(token_string)
+            if unwanted_next_token:
+                if (
+                    get_item(tokens,
+                             index + 1,
+                             default=[None, None])[1] == unwanted_next_token or
+                    get_item(tokens,
+                             index + 2,
+                             default=[None, None])[1] == unwanted_next_token
+                ):
+                    continue
 
-            first = source[:end_offset]
-
-            second_indent = indentation
-            if (first.rstrip().endswith('(') and
-                    source[end_offset:].lstrip().startswith(')')):
-                pass
-            elif first.rstrip().endswith('('):
-                second_indent += indent_word
-            elif '(' in first:
-                second_indent += ' ' * (1 + first.find('('))
-            else:
-                second_indent += indent_word
-
-            second = (second_indent + source[end_offset:].lstrip())
             if (
-                not second.strip() or
-                second.lstrip().startswith('#')
+                index > 2 and token_string == '(' and
+                tokens[index - 1][1] in ',(%['
             ):
+                # Don't split after a tuple start, or before a tuple start if
+                # the tuple is in a list.
                 continue
 
-            # Do not begin a line with a comma
-            if second.lstrip().startswith(','):
-                continue
-            # Do end a line with a dot
-            if first.rstrip().endswith('.'):
-                continue
-            if token_string in '+-*/':
-                fixed = first + ' \\' + '\n' + second
-            else:
-                fixed = first + '\n' + second
+            if end_offset < len(source) - 1:
+                # Don't split right before newline.
+                offsets.append(end_offset)
+        else:
+            # Break at adjacent strings. These were probably meant to be on
+            # separate lines in the first place.
+            previous_token = get_item(tokens, index - 1)
+            if (
+                token_type == tokenize.STRING and
+                previous_token and previous_token[0] == tokenize.STRING
+            ):
+                offsets.append(start_offset)
 
-            # Only fix if syntax is okay.
-            if check_syntax(normalize_multiline(fixed)
-                            if aggressive else fixed):
-                yield indentation + fixed
+    current_indent = None
+    fixed = None
+    for line in split_at_offsets(source, offsets):
+        if fixed:
+            fixed += '\n' + current_indent + line
+
+            for symbol in '([{':
+                if line.endswith(symbol):
+                    current_indent += indent_word
+        else:
+            # First line.
+            fixed = line
+            assert not current_indent
+            current_indent = indent_word
+
+    assert fixed is not None
+
+    if check_syntax(normalize_multiline(fixed)
+                    if aggressive > 1 else fixed):
+        yield indentation + fixed
 
 
 def _is_binary_operator(token_type, text):

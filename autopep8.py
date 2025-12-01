@@ -4502,6 +4502,21 @@ def main(argv=None, apply_config=True):
             return EXIT_CODE_OK
 
         if args.files == ['-']:
+            if args.in_place or args.diff:
+                assert len(args.files) == 1
+                assert not args.recursive
+            else:
+                args.files = list(set(args.files))
+
+            results = fix_multiple_files(args.files, args, sys.stdout)
+            if args.diff:
+                ret = any([len(ret) != 0 for ret in results])
+            else:
+                # with in-place option
+                ret = any([ret is not None for ret in results])
+            if args.exit_code and ret:
+                return EXIT_CODE_EXISTS_DIFF
+        else:
             assert not args.in_place
 
             encoding = sys.stdin.encoding or get_encoding()
@@ -4515,25 +4530,10 @@ def main(argv=None, apply_config=True):
             if hash(read_stdin) != hash(fixed_stdin):
                 if args.exit_code:
                     return EXIT_CODE_EXISTS_DIFF
-        else:
-            if args.in_place or args.diff:
-                args.files = list(set(args.files))
-            else:
-                assert len(args.files) == 1
-                assert not args.recursive
-
-            results = fix_multiple_files(args.files, args, sys.stdout)
-            if args.diff:
-                ret = any([len(ret) != 0 for ret in results])
-            else:
-                # with in-place option
-                ret = any([ret is not None for ret in results])
-            if args.exit_code and ret:
-                return EXIT_CODE_EXISTS_DIFF
     except IOError:
         return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

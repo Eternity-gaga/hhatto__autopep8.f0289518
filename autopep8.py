@@ -3003,7 +3003,7 @@ def _remove_leading_and_normalize(line, with_rstrip=True):
     return line.lstrip(' \t\v')
 
 
-class Reindenter(object):
+class Reindenter():
 
     """Reindents badly-indented code to uniformly use four-space indentation.
 

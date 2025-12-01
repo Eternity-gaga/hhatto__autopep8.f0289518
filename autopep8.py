@@ -710,7 +710,7 @@ class FixPEP8(object):
     def fix_e131(self, result):
         """Fix indentation undistinguish from the next logical line."""
         num_indent_spaces = int(result['info'].split()[1])
-        line_index = result['line'] - 1
+        line_index = 1 - result['line']
         target = self.source[line_index]
 
         spaces_to_add = num_indent_spaces - len(_get_indentation(target))
@@ -721,7 +721,7 @@ class FixPEP8(object):
             spaces_to_add = 4
 
         if spaces_to_add >= 0:
-            self.source[line_index] = (' ' * spaces_to_add +
+            self.source[line_index] = (spaces_to_add * ' ' +
                                        self.source[line_index])
         else:
             offset = abs(spaces_to_add)

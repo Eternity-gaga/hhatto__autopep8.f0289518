@@ -4477,7 +4477,7 @@ def wrap_output(output, encoding):
 
 def get_encoding():
     """Return preferred encoding."""
-    return locale.getpreferredencoding() or sys.getdefaultencoding()
+    return locale.getpreferredencoding()
 
 
 def main(argv=None, apply_config=True):

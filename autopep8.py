@@ -637,11 +637,30 @@ class FixPEP8(object):
         This is done by adding or removing from its initial indent only.
 
         """
-        num_indent_spaces = int(result['info'].split()[1])
         line_index = result['line'] - 1
         target = self.source[line_index]
-
-        self.source[line_index] = ' ' * num_indent_spaces + target.lstrip()
+    
+        # Get the desired indentation level from the error message
+        # Example: "E121 continuation line under-indented for hanging indent (expected 4 spaces)"
+        info_parts = result['info'].split()
+        try:
+            expected_spaces = int(info_parts[-1])
+        except (ValueError, IndexError):
+            return []
+    
+        current_indent = _get_indentation(target)
+        current_spaces = len(current_indent)
+    
+        if expected_spaces > current_spaces:
+            # Add spaces
+            spaces_to_add = expected_spaces - current_spaces
+            self.source[line_index] = (' ' * spaces_to_add) + target
+        elif expected_spaces < current_spaces:
+            # Remove spaces
+            spaces_to_remove = current_spaces - expected_spaces
+            self.source[line_index] = target[spaces_to_remove:]
+    
+        return [result['line']]
 
     def fix_e112(self, result):
         """Fix under-indented comments."""

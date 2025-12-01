@@ -894,22 +894,26 @@ class FixPEP8(object):
 
     def fix_e303(self, result):
         """Remove extra blank lines."""
-        delete_linenum = int(result['info'].split('(')[1].split(')')[0]) - 2
-        delete_linenum = max(1, delete_linenum)
-
-        # We need to count because pycodestyle reports an offset line number if
-        # there are comments.
-        cnt = 0
-        line = result['line'] - 2
-        modified_lines = []
-        while cnt < delete_linenum and line >= 0:
-            if not self.source[line].strip():
-                self.source[line] = ''
-                modified_lines.append(1 + line)  # Line indexed at 1
-                cnt += 1
-            line -= 1
-
-        return modified_lines
+        line_index = result['line'] - 1  # convert to 0-based index
+        blank_lines = int(result['info'].split('(')[1].split(')')[0])
+    
+        # Count how many consecutive blank lines we have starting at line_index
+        actual_blanks = 0
+        while (line_index - actual_blanks - 1) >= 0 and \
+                not self.source[line_index - actual_blanks - 1].strip():
+            actual_blanks += 1
+    
+        if actual_blanks > blank_lines:
+            # Remove (actual_blanks - blank_lines) blank lines
+            lines_to_remove = actual_blanks - blank_lines
+            start = line_index - actual_blanks
+            end = start + lines_to_remove
+            for i in range(start, end):
+                self.source[i] = ''
+        
+            return list(range(start + 1, end + 1))  # 1-based line numbers
+    
+        return []
 
     def fix_e304(self, result):
         """Remove blank line following function decorator."""

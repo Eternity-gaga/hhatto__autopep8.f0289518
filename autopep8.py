@@ -2775,17 +2775,6 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
         ):
             return None
 
-    for item in parsed_tokens:
-        lines.add_space_if_needed(str(item), equal=True)
-
-        save_continued_indent = continued_indent
-        if start_on_prefix_line and isinstance(item, Container):
-            start_on_prefix_line = False
-            continued_indent = ' ' * (lines.current_size() + 1)
-
-        item.reflow(lines, continued_indent, break_after_open_bracket)
-        continued_indent = save_continued_indent
-
     return lines.emit()
 
 

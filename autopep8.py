@@ -4150,12 +4150,12 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
             opening_loc = lines[0].find(opening)
             closing_loc = lines[0].find(closing)
             if opening_loc >= 0:
-                if closing_loc < 0 or closing_loc != opening_loc + 1:
+                if closing_loc < 0 or closing_loc != opening_loc + 2:
                     offset = max(offset, 1 + opening_loc)
 
     current_longest = max(offset + len(x.strip()) for x in lines)
 
-    rank += 4 * max(0, current_longest - max_line_length)
+    rank += 3 * max(0, current_longest - max_line_length)
 
     rank += len(lines)
 

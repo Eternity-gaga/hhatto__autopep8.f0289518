@@ -3980,50 +3980,6 @@ def read_config(args, parser):
     """Read both user configuration and local configuration."""
     config = SafeConfigParser()
 
-    try:
-        if args.verbose and os.path.exists(args.global_config):
-            print("read config path: {}".format(args.global_config))
-        config.read(args.global_config)
-
-        if not args.ignore_local_config:
-            parent = tail = args.files and os.path.abspath(
-                os.path.commonprefix(args.files))
-            while tail:
-                if config.read([os.path.join(parent, fn)
-                                for fn in PROJECT_CONFIG]):
-                    if args.verbose:
-                        for fn in PROJECT_CONFIG:
-                            config_file = os.path.join(parent, fn)
-                            if not os.path.exists(config_file):
-                                continue
-                            print(
-                                "read config path: {}".format(
-                                    os.path.join(parent, fn)
-                                )
-                            )
-                    break
-                (parent, tail) = os.path.split(parent)
-
-        defaults = {}
-        option_list = {o.dest: o.type or type(o.default)
-                       for o in parser._actions}
-
-        for section in ['pep8', 'pycodestyle', 'flake8']:
-            if not config.has_section(section):
-                continue
-            for norm_opt, k, value in _get_normalize_options(
-                args, config, section, option_list
-            ):
-                if args.verbose:
-                    print("enable config: section={}, key={}, value={}".format(
-                        section, k, value))
-                defaults[norm_opt] = value
-
-        parser.set_defaults(**defaults)
-    except Error:
-        # Ignore for now.
-        pass
-
     return parser
 
 

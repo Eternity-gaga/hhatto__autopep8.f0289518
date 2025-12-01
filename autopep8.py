@@ -4470,9 +4470,11 @@ def is_probably_part_of_multiline(line):
 
 def wrap_output(output, encoding):
     """Return output with specified encoding."""
-    return codecs.getwriter(encoding)(output.buffer
-                                      if hasattr(output, 'buffer')
-                                      else output)
+    if hasattr(output, 'encoding') and output.encoding:
+        return output
+    else:
+        return io.TextIOWrapper(output.buffer, encoding=encoding,
+                               newline='', line_buffering=True)
 
 
 def get_encoding():

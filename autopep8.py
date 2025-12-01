@@ -3825,135 +3825,42 @@ def _expand_codes(codes, ignore_codes):
 def parse_args(arguments, apply_config=False):
     """Parse command-line options."""
     parser = create_parser()
-    args = parser.parse_args(arguments)
-
-    if not args.files and not args.list_fixes:
-        parser.exit(EXIT_CODE_ARGPARSE_ERROR, 'incorrect number of arguments')
-
-    args.files = [decode_filename(name) for name in args.files]
 
     if apply_config:
-        parser = read_config(args, parser)
-        # prioritize settings when exist pyproject.toml's tool.autopep8 section
-        try:
-            parser_with_pyproject_toml = read_pyproject_toml(args, parser)
-        except Exception:
-            parser_with_pyproject_toml = None
-        if parser_with_pyproject_toml:
-            parser = parser_with_pyproject_toml
-        args = parser.parse_args(arguments)
-        args.files = [decode_filename(name) for name in args.files]
+        # First try reading from pyproject.toml if available
+        parser = read_pyproject_toml(arguments, parser) or parser
+        # Then read from other config files
+        parser = read_config(arguments, parser)
 
-    if '-' in args.files:
-        if len(args.files) > 1:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                'cannot mix stdin and regular files',
-            )
+    options = parser.parse_args(arguments)
 
-        if args.diff:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                '--diff cannot be used with standard input',
-            )
-
-        if args.in_place:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                '--in-place cannot be used with standard input',
-            )
-
-        if args.recursive:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                '--recursive cannot be used with standard input',
-            )
-
-    if len(args.files) > 1 and not (args.in_place or args.diff):
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            'autopep8 only takes one filename as argument '
-            'unless the "--in-place" or "--diff" args are used',
-        )
-
-    if args.recursive and not (args.in_place or args.diff):
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            '--recursive must be used with --in-place or --diff',
-        )
-
-    if args.in_place and args.diff:
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            '--in-place and --diff are mutually exclusive',
-        )
-
-    if args.max_line_length <= 0:
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            '--max-line-length must be greater than 0',
-        )
-
-    if args.indent_size <= 0:
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            '--indent-size must be greater than 0',
-        )
-
-    if args.select:
-        args.select = _expand_codes(
-            _split_comma_separated(args.select),
-            (_split_comma_separated(args.ignore) if args.ignore else [])
-        )
-
-    if args.ignore:
-        args.ignore = _split_comma_separated(args.ignore)
-        if all(
-                not any(
-                    conflicting_code.startswith(ignore_code)
-                    for ignore_code in args.ignore
-                )
-                for conflicting_code in CONFLICTING_CODES
-        ):
-            args.ignore.update(CONFLICTING_CODES)
-    elif not args.select:
-        if args.aggressive:
-            # Enable everything by default if aggressive.
-            args.select = {'E', 'W1', 'W2', 'W3', 'W6'}
-        else:
-            args.ignore = _split_comma_separated(DEFAULT_IGNORE)
-
-    if args.exclude:
-        args.exclude = _split_comma_separated(args.exclude)
+    # Handle ignore/select codes
+    if options.ignore:
+        options.ignore = _split_comma_separated(options.ignore)
     else:
-        args.exclude = {}
+        options.ignore = set()
 
-    if args.jobs < 1:
-        # Do not import multiprocessing globally in case it is not supported
-        # on the platform.
+    if options.select:
+        options.select = _split_comma_separated(options.select)
+    else:
+        options.select = set()
+
+    # Expand W to include all W codes
+    options.ignore = _expand_codes(options.ignore, options.ignore)
+    options.select = _expand_codes(options.select, options.ignore)
+
+    # Handle exclude patterns
+    if options.exclude:
+        options.exclude = _split_comma_separated(options.exclude)
+    else:
+        options.exclude = set()
+
+    # Set jobs to CPU count if less than 1
+    if options.jobs < 1:
         import multiprocessing
-        args.jobs = multiprocessing.cpu_count()
+        options.jobs = multiprocessing.cpu_count()
 
-    if args.jobs > 1 and not (args.in_place or args.diff):
-        parser.exit(
-            EXIT_CODE_ARGPARSE_ERROR,
-            'parallel jobs requires --in-place',
-        )
-
-    if args.line_range:
-        if args.line_range[0] <= 0:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                '--range must be positive numbers',
-            )
-        if args.line_range[0] > args.line_range[1]:
-            parser.exit(
-                EXIT_CODE_ARGPARSE_ERROR,
-                'First value of --range should be less than or equal '
-                'to the second',
-            )
-
-    return args
+    return options
 
 
 def _get_normalize_options(args, config, section, option_list):

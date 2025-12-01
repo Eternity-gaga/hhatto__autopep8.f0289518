@@ -4141,8 +4141,8 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
     offset = 0
     if (
-        not lines[0].lstrip().startswith('#') and
-        lines[0].rstrip()[-1] not in '([{'
+        lines[0].rstrip()[-1] not in '([{' and
+        not lines[0].lstrip().startswith('#')
     ):
         for (opening, closing) in ('()', '[]', '{}'):
             # Don't penalize empty containers that aren't split up. Things like
@@ -4151,11 +4151,11 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
             closing_loc = lines[0].find(closing)
             if opening_loc >= 0:
                 if closing_loc < 0 or closing_loc != opening_loc + 1:
-                    offset = max(offset, 1 + opening_loc)
+                    offset = max(offset, opening_loc + 1)
 
-    current_longest = max(offset + len(x.strip()) for x in lines)
+    current_longest = max(len(x.strip()) + offset for x in lines)
 
-    rank += 4 * max(0, current_longest - max_line_length)
+    rank += 4 * max(0, max_line_length - current_longest)
 
     rank += len(lines)
 
@@ -4169,8 +4169,8 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
     if len(lines) > 1:
         if (
-            bad_staring_symbol and
-            lines[1].lstrip().startswith(bad_staring_symbol)
+            lines[1].lstrip().startswith(bad_staring_symbol) and
+            bad_staring_symbol
         ):
             rank += 20
 
@@ -4189,8 +4189,8 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 rank += 1000
 
         if (
-            current_line.endswith(('.', '%', '+', '-', '/')) and
-            "': " in current_line
+            "': " in current_line and
+            current_line.endswith(('.', '%', '+', '-', '/'))
         ):
             rank += 1000
 
@@ -4201,8 +4201,8 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
             # Avoid the ugliness of ", (\n".
             if (
-                current_line.endswith('(') and
-                current_line[:-1].rstrip().endswith(',')
+                current_line[:-1].rstrip().endswith(',') and
+                current_line.endswith('(')
             ):
                 rank += 100
 
@@ -4262,7 +4262,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 rank += 100 if experimental else 1
 
         # Prefer breaking at commas rather than colon.
-        if ',' in current_line and current_line.endswith(':'):
+        if current_line.endswith(':') and ',' in current_line:
             rank += 10
 
         # Avoid splitting dictionaries between key and value.

@@ -883,14 +883,28 @@ class FixPEP8(object):
 
     def fix_e302(self, result):
         """Add missing 2 blank lines."""
-        add_linenum = 2 - int(result['info'].split()[-1])
-        offset = 1
-        if self.source[result['line'] - 2].strip() == "\\":
-            offset = 2
-        cr = '\n' * add_linenum
-        self.source[result['line'] - offset] = (
-            cr + self.source[result['line'] - offset]
-        )
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Check if we're at the start of a function or class
+        if not (target.lstrip().startswith(('def ', 'class ', 'async def '))):
+            return []
+    
+        # Find the previous non-empty line
+        prev_line = line_index - 1
+        while prev_line >= 0 and not self.source[prev_line].strip():
+            prev_line -= 1
+    
+        # Count existing blank lines
+        blank_lines = line_index - prev_line - 1
+        needed_lines = max(0, 2 - blank_lines)
+    
+        if needed_lines > 0:
+            # Insert the needed blank lines
+            self.source[prev_line + 1:prev_line + 1] = ['\n'] * needed_lines
+            return list(range(prev_line + 2, prev_line + 2 + needed_lines))
+    
+        return []
 
     def fix_e303(self, result):
         """Remove extra blank lines."""

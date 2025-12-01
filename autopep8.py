@@ -4400,13 +4400,11 @@ def fix_multiple_files(filenames, options, output=None):
 
     """
     results = []
-    filenames = find_files(filenames, options.recursive, options.exclude)
     if options.jobs > 1:
         import multiprocessing
         pool = multiprocessing.Pool(options.jobs)
         rets = []
         for name in filenames:
-            ret = pool.apply_async(_fix_file, ((name, options),))
             rets.append(ret)
         pool.close()
         pool.join()

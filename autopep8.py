@@ -2381,14 +2381,14 @@ class Atom(object):
 
         prev_item = reflowed_lines.previous_item()
         if (
-            not is_list_comp_or_if_expr and
-            not reflowed_lines.fits_on_current_line(total_size) and
-            not (next_is_dot and
-                 reflowed_lines.fits_on_current_line(self.size + 1)) and
-            not reflowed_lines.line_empty() and
-            not self.is_colon and
             not (prev_item and prev_item.is_name and
-                 str(self) == '(')
+                 str(self) == '(') and
+            not self.is_colon and
+            not reflowed_lines.line_empty() and
+            not (reflowed_lines.fits_on_current_line(self.size + 1) and
+                 next_is_dot) and
+            not is_list_comp_or_if_expr and
+            not reflowed_lines.fits_on_current_line(total_size)
         ):
             # Start a new line if there is already something on the line and
             # adding this atom would make it go over the max line length.

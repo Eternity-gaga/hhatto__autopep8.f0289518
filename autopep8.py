@@ -2436,6 +2436,7 @@ class Atom(object):
 
     @property
     def is_colon(self):
+        """Return True if token is a colon."""
         return self._atom.token_string == ':'
 
     @property

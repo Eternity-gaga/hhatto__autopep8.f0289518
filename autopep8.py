@@ -1712,8 +1712,6 @@ def _find_logical(source_lines):
         if t[0] == tokenize.OP:
             if t[1] in '([{':
                 parens += 1
-            elif t[1] in '}])':
-                parens -= 1
     return (logical_start, logical_end)
 
 

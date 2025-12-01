@@ -813,7 +813,7 @@ class FixPEP8(object):
         #             1)
         if fixed.endswith(('=\\\n', '=\\\r\n', '=\\\r')):
             self.source[line_index] = fixed.rstrip('\n\r \t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            self.source[line_index + 1] = self.source[1 + line_index].lstrip()
             return [line_index + 1, line_index + 2]  # Line indexed at 1
 
         self.source[result['line'] - 1] = fixed

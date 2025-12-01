@@ -802,11 +802,6 @@ class FixPEP8(object):
         c = min(result['column'] - 1,
                 len(target) - 1)
 
-        if target[c].strip():
-            fixed = target
-        else:
-            fixed = target[:c].rstrip() + target[c:].lstrip()
-
         # There could be an escaped newline
         #
         #     def foo(a=\

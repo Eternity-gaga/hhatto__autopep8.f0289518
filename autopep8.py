@@ -795,28 +795,29 @@ class FixPEP8(object):
         """Remove whitespace around parameter '=' sign."""
         line_index = result['line'] - 1
         target = self.source[line_index]
+        offset = result['column'] - 1
 
-        # This is necessary since pycodestyle sometimes reports columns that
-        # goes past the end of the physical line. This happens in cases like,
-        # foo(bar\n=None)
-        c = min(result['column'] - 1,
-                len(target) - 1)
+        # Find the '=' in the line
+        equals_pos = target.find('=', offset)
+        if equals_pos == -1:
+            return []
 
-        if target[c].strip():
-            fixed = target
-        else:
-            fixed = target[:c].rstrip() + target[c:].lstrip()
+        # Check if this is part of a keyword argument (param=value)
+        left = target[:equals_pos].rstrip()
+        right = target[equals_pos+1:].lstrip()
 
-        # There could be an escaped newline
-        #
-        #     def foo(a=\
-        #             1)
-        if fixed.endswith(('=\\\n', '=\\\r\n', '=\\\r')):
-            self.source[line_index] = fixed.rstrip('\n\r \t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
-            return [line_index + 1, line_index + 2]  # Line indexed at 1
+        # Don't modify if this is part of a comparison or other operation
+        if (left.endswith(('=', '!', '<', '>', '+', '-', '*', '/', '%', '&', '|', '^')) or
+                right.startswith(('=', '!', '<', '>'))):
+            return []
 
-        self.source[result['line'] - 1] = fixed
+        # Reconstruct the line without spaces around the '='
+        fixed = left + '=' + right
+        if fixed != target:
+            self.source[line_index] = fixed
+            return [line_index + 1]  # Return modified line number (1-based)
+
+        return []
 
     def fix_e262(self, result):
         """Fix spacing after inline comment hash."""

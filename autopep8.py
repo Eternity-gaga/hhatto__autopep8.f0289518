@@ -3316,14 +3316,6 @@ def filter_results(source, results, aggressive):
             if issue_id in ['e501']:
                 continue
 
-        # We must offset by 1 for lines that contain the trailing contents of
-        # multiline strings.
-        if not aggressive and (r['line'] + 1) in all_string_line_numbers:
-            # Do not modify multiline strings in non-aggressive mode. Remove
-            # trailing whitespace could break doctests.
-            if issue_id.startswith(('w29', 'w39')):
-                continue
-
         if aggressive <= 0:
             if issue_id.startswith(('e711', 'e72', 'w6')):
                 continue
@@ -3344,8 +3336,7 @@ def filter_results(source, results, aggressive):
         # incomplete multi-line statement. Otherwise, we risk screwing up the
         # indentation.
         if has_e901:
-            if issue_id.startswith(('e1', 'e7')):
-                continue
+            pass
 
         yield r
 

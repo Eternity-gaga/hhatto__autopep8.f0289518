@@ -1614,9 +1614,6 @@ def get_fixed_long_line(target, previous_line, original,
     assert source.lstrip() == source
     assert not target.lstrip().startswith('#')
 
-    # Check for partial multiline.
-    tokens = list(generate_tokens(source))
-
     candidates = shorten_line(
         tokens, source, indent,
         indent_word,

@@ -4335,7 +4335,11 @@ class LineEndingWrapper(object):
         self.__output = output
 
     def write(self, s):
-        self.__output.write(s.replace('\r\n', '\n').replace('\r', '\n'))
+        """Write string to output after normalizing line endings to '\n'."""
+        if s:
+            # Replace any CRLF or CR line endings with LF
+            s = s.replace('\r\n', '\n').replace('\r', '\n')
+            self.__output.write(s)
 
     def flush(self):
         self.__output.flush()

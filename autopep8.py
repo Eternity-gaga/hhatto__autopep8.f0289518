@@ -187,15 +187,22 @@ def _detect_encoding_from_file(filename: str):
 
 def detect_encoding(filename, limit_byte_check=-1):
     """Return file encoding."""
-    encoding = _detect_encoding_from_file(filename)
-    if encoding == "utf-8-sig":
-        return encoding
     try:
-        with open_with_encoding(filename, encoding=encoding) as test_file:
-            test_file.read(limit_byte_check)
-        return encoding
-    except (LookupError, SyntaxError, UnicodeDecodeError):
-        return 'latin-1'
+        with open(filename, 'rb') as input_file:
+            first_line = input_file.readline()
+            if first_line.startswith(b'\xef\xbb\xbf'):
+                return 'utf-8-sig'
+            
+            second_line = input_file.readline()
+            for line in [first_line, second_line]:
+                line_str = line.decode('ascii', 'ignore')
+                match = ENCODING_MAGIC_COMMENT.search(line_str)
+                if match:
+                    return match.groups()[0]
+    except (IOError, UnicodeDecodeError):
+        pass
+    
+    return 'utf-8'
 
 
 def readlines_from_file(filename):

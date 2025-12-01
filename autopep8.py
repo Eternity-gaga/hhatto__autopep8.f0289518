@@ -1156,7 +1156,7 @@ class FixPEP8(object):
         (line_index, offset, target) = get_index_offset_contents(result,
                                                                  self.source)
 
-        right_offset = offset + 2
+        right_offset = 2 + offset
         if right_offset >= len(target):
             return []
 

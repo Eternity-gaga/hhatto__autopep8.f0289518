@@ -4157,8 +4157,6 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
     rank += 4 * max(0, current_longest - max_line_length)
 
-    rank += len(lines)
-
     # Too much variation in line length is ugly.
     rank += 2 * standard_deviation(len(line) for line in lines)
 
@@ -4182,7 +4180,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
         for bad_start in ['.', '%', '+', '-', '/']:
             if current_line.startswith(bad_start):
-                rank += 100
+                pass
 
             # Do not tolerate operators on their own line.
             if current_line == bad_start:
@@ -4204,7 +4202,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 current_line.endswith('(') and
                 current_line[:-1].rstrip().endswith(',')
             ):
-                rank += 100
+                pass
 
             # Avoid the ugliness of "something[\n" and something[index][\n.
             if (
@@ -4216,7 +4214,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
             # Also avoid the ugliness of "foo.\nbar"
             if current_line.endswith('.'):
-                rank += 100
+                pass
 
             if has_arithmetic_operator(current_line):
                 rank += 100
@@ -4233,7 +4231,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
         # Try to break list comprehensions at the "for".
         if current_line.startswith('for '):
-            rank -= 50
+            pass
 
         if current_line.endswith('\\'):
             # If a line ends in \-newline, it may be part of a
@@ -4248,13 +4246,10 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 total_len += len(lines[lineno])
 
                 if lines[lineno].lstrip().startswith('#'):
-                    total_len = max_line_length
                     break
 
                 if not lines[lineno].endswith('\\'):
                     break
-
-                lineno += 1
 
             if total_len < max_line_length:
                 rank += 10
@@ -4267,7 +4262,7 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
         # Avoid splitting dictionaries between key and value.
         if current_line.endswith(':'):
-            rank += 100
+            pass
 
         rank += 10 * count_unbalanced_brackets(current_line)
 

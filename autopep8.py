@@ -2573,10 +2573,6 @@ class Container(object):
         return len(self.__repr__())
 
     @property
-    def is_keyword(self):
-        return False
-
-    @property
     def is_name(self):
         return False
 

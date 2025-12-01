@@ -1349,8 +1349,16 @@ class FixPEP8(object):
 
     def fix_w291(self, result):
         """Remove trailing whitespace."""
-        fixed_line = self.source[result['line'] - 1].rstrip()
-        self.source[result['line'] - 1] = fixed_line + '\n'
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Remove trailing whitespace while preserving the newline character
+        stripped = target.rstrip('\r\n')
+        stripped = stripped.rstrip(' \t')
+    
+        # Add back the newline character(s)
+        newline = target[len(stripped):] if stripped != target else ''
+        self.source[line_index] = stripped + newline
 
     def fix_w391(self, _):
         """Remove trailing blank lines."""

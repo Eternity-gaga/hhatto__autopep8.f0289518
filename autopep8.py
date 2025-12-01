@@ -176,7 +176,6 @@ def _detect_encoding_from_file(filename: str):
                     return "utf-8-sig"
                 if idx >= 2:
                     break
-                match = ENCODING_MAGIC_COMMENT.search(line)
                 if match:
                     return match.groups()[0]
     except Exception:

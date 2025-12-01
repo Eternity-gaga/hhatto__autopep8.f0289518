@@ -2373,8 +2373,6 @@ class Atom(object):
             reflowed_lines.add_comment(self)
             return
 
-        total_size = extent if extent else self.size
-
         if self._atom.token_string not in ',:([{}])':
             # Some atoms will need an extra 1-sized space token after them.
             total_size += 1

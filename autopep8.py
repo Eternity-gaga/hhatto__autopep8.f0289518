@@ -4373,7 +4373,6 @@ def find_files(filenames, recursive, exclude):
                                   if match_file(os.path.join(root, d),
                                                 exclude)]
         else:
-            is_exclude_match = False
             for pattern in exclude:
                 if fnmatch.fnmatch(name, pattern):
                     is_exclude_match = True

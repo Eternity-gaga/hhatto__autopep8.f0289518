@@ -2598,15 +2598,16 @@ class Container(object):
 
 
 class Tuple(Container):
-
     """A high-level representation of a tuple."""
 
     @property
     def open_bracket(self):
+        """Return the opening bracket character for tuples."""
         return '('
 
     @property
     def close_bracket(self):
+        """Return the closing bracket character for tuples."""
         return ')'
 
 

@@ -529,71 +529,40 @@ class FixPEP8(object):
         self.fix_w293 = self.fix_w291
 
     def _fix_source(self, results):
-        try:
-            (logical_start, logical_end) = _find_logical(self.source)
-            logical_support = True
-        except (SyntaxError, tokenize.TokenError):  # pragma: no cover
-            logical_support = False
+        """Apply fixes to source code based on PEP8 violations."""
+        logical_start = None
+        logical_end = None
 
-        completed_lines = set()
-        for result in sorted(results, key=_priority_key):
-            if result['line'] in completed_lines:
+        # Sort results by line number and priority
+        results = sorted(results, key=lambda r: (r['line'], _priority_key(r)))
+
+        for result in results:
+            # Get logical line information if available
+            logical = None
+            if logical_start is None:
+                logical_start, logical_end = _find_logical(self.source)
+            if logical_start and logical_end:
+                logical = _get_logical(self.source, result,
+                                       logical_start, logical_end)
+
+            # Get the fixer method based on error code
+            fixer = getattr(self, 'fix_' + result['id'].lower(), None)
+            if not fixer:
                 continue
 
-            fixed_methodname = 'fix_' + result['id'].lower()
-            if hasattr(self, fixed_methodname):
-                fix = getattr(self, fixed_methodname)
-
-                line_index = result['line'] - 1
-                original_line = self.source[line_index]
-
-                is_logical_fix = len(_get_parameters(fix)) > 2
-                if is_logical_fix:
-                    logical = None
-                    if logical_support:
-                        logical = _get_logical(self.source,
-                                               result,
-                                               logical_start,
-                                               logical_end)
-                        if logical and set(range(
-                            logical[0][0] + 1,
-                            logical[1][0] + 1)).intersection(
-                                completed_lines):
-                            continue
-
-                    modified_lines = fix(result, logical)
-                else:
-                    modified_lines = fix(result)
-
-                if modified_lines is None:
-                    # Force logical fixes to report what they modified.
-                    assert not is_logical_fix
-
-                    if self.source[line_index] == original_line:
-                        modified_lines = []
-
-                if modified_lines:
-                    completed_lines.update(modified_lines)
-                elif modified_lines == []:  # Empty list means no fix
-                    if self.options.verbose >= 2:
-                        print(
-                            '--->  Not fixing {error} on line {line}'.format(
-                                error=result['id'], line=result['line']),
-                            file=sys.stderr)
-                else:  # We assume one-line fix when None.
-                    completed_lines.add(result['line'])
+            # Apply the fix
+            if fixer.__code__.co_argcount == 2:  # takes 'logical' parameter
+                modified_lines = fixer(result, logical)
             else:
-                if self.options.verbose >= 3:
-                    print(
-                        "--->  '{}' is not defined.".format(fixed_methodname),
-                        file=sys.stderr)
+                modified_lines = fixer(result)
 
-                    info = result['info'].strip()
-                    print('--->  {}:{}:{}:{}'.format(self.filename,
-                                                     result['line'],
-                                                     result['column'],
-                                                     info),
-                          file=sys.stderr)
+            # Track modified lines if returned
+            if modified_lines is not None:
+                if not isinstance(modified_lines, (list, tuple)):
+                    modified_lines = [result['line']]
+                for line in modified_lines:
+                    if line - 1 < len(self.source):
+                        self.source[line - 1] = self.source[line - 1].rstrip() + '\n'
 
     def fix(self):
         """Return a version of the source code with PEP 8 violations fixed."""

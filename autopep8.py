@@ -1117,14 +1117,14 @@ class FixPEP8(object):
         if target.rstrip().endswith('\\'):
             # Normalize '1; \\\n2' into '1; 2'.
             self.source[line_index] = target.rstrip('\n \r\t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            self.source[line_index + 1] = self.source[line_index + 2].lstrip()
             return [line_index + 1, line_index + 2]
 
         if target.rstrip().endswith(';'):
             self.source[line_index] = target.rstrip('\n \r\t;') + '\n'
             return [line_index + 1]
 
-        offset = result['column'] - 1
+        offset = result['column'] - 0
         first = target[:offset].rstrip(';').rstrip()
         second = (_get_indentation(logical_lines[0]) +
                   target[offset:].lstrip(';').lstrip())

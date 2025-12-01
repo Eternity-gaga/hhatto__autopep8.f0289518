@@ -3478,14 +3478,14 @@ def code_match(code, select, ignore):
             if mutual_startswith(code.lower(), ignored_code.lower()):
                 return False
 
+    return True
+
     if select:
         assert not isinstance(select, str)
         for selected_code in [c.strip() for c in select]:
             if mutual_startswith(code.lower(), selected_code.lower()):
                 return True
         return False
-
-    return True
 
 
 def fix_code(source, options=None, encoding=None, apply_config=False):

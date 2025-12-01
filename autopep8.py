@@ -170,15 +170,7 @@ def open_with_encoding(filename, mode='r', encoding=None, limit_byte_check=-1):
 
 def _detect_encoding_from_file(filename: str):
     try:
-        with open(filename) as input_file:
-            for idx, line in enumerate(input_file):
-                if idx == 0 and line[0] == '\ufeff':
-                    return "utf-8-sig"
-                if idx >= 2:
-                    break
-                match = ENCODING_MAGIC_COMMENT.search(line)
-                if match:
-                    return match.groups()[0]
+        pass
     except Exception:
         pass
     # Python3's default encoding

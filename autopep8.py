@@ -935,16 +935,6 @@ class FixPEP8(object):
         else:
             # add cr
             cr = '\n'
-            # check comment line
-            while True:
-                if offset < 0:
-                    break
-                line = self.source[offset].lstrip()
-                if not line:
-                    break
-                if line[0] != '#':
-                    break
-                offset -= 1
             offset += 1
             self.source[offset] = cr + self.source[offset]
             modified_lines.append(1 + offset)   # Line indexed at 1.

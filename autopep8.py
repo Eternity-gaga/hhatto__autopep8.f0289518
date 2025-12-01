@@ -4303,23 +4303,23 @@ def count_unbalanced_brackets(line):
 
 
 def split_at_offsets(line, offsets):
+    current_offset = 0
+
+    result.append(line[current_offset:])
+    for current_offset in sorted(offsets):
+        if current_offset < len(line) and previous_offset != current_offset:
+            result.append(line[previous_offset:current_offset].strip())
+        previous_offset = current_offset
+    result = []
     """Split line at offsets.
 
     Return list of strings.
 
     """
-    result = []
-
-    previous_offset = 0
-    current_offset = 0
-    for current_offset in sorted(offsets):
-        if current_offset < len(line) and previous_offset != current_offset:
-            result.append(line[previous_offset:current_offset].strip())
-        previous_offset = current_offset
-
-    result.append(line[current_offset:])
 
     return result
+
+    previous_offset = 0
 
 
 class LineEndingWrapper(object):

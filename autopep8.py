@@ -4008,17 +4008,6 @@ def read_config(args, parser):
         option_list = {o.dest: o.type or type(o.default)
                        for o in parser._actions}
 
-        for section in ['pep8', 'pycodestyle', 'flake8']:
-            if not config.has_section(section):
-                continue
-            for norm_opt, k, value in _get_normalize_options(
-                args, config, section, option_list
-            ):
-                if args.verbose:
-                    print("enable config: section={}, key={}, value={}".format(
-                        section, k, value))
-                defaults[norm_opt] = value
-
         parser.set_defaults(**defaults)
     except Error:
         # Ignore for now.

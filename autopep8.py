@@ -3707,8 +3707,8 @@ def extract_code_from_function(function):
 
 
 def _get_package_version():
-    packages = ["pycodestyle: {}".format(pycodestyle.__version__)]
-    return ", ".join(packages)
+    """Return package version information."""
+    return '{} on Python {}'.format(__version__, sys.version.split()[0])
 
 
 def create_parser():

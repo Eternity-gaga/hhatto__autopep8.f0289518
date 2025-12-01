@@ -2937,12 +2937,6 @@ def normalize_multiline(line):
         return line + ' pass'
     elif line.startswith('return '):
         return 'def _(): ' + line
-    elif line.startswith('@'):
-        return line + 'def _(): pass'
-    elif line.startswith('class '):
-        return line + ' pass'
-    elif line.startswith(('if ', 'elif ', 'for ', 'while ')):
-        return line + ' pass'
 
     return line
 

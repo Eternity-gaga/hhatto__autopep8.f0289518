@@ -1692,28 +1692,43 @@ def untokenize_without_newlines(tokens):
 
 
 def _find_logical(source_lines):
-    # Make a variable which is the index of all the starts of lines.
+    """Return tuple of lists (logical_start, logical_end) for source_lines.
+    
+    Each contains tuples of (row, col) positions.
+    """
     logical_start = []
     logical_end = []
     last_newline = True
+    current_start = (1, 0)
     parens = 0
-    for t in generate_tokens(''.join(source_lines)):
-        if t[0] in [tokenize.COMMENT, tokenize.DEDENT,
-                    tokenize.INDENT, tokenize.NL,
-                    tokenize.ENDMARKER]:
+    
+    for i, line in enumerate(source_lines, 1):
+        if last_newline:
+            current_start = (i, 0)
+            
+        stripped = line.lstrip()
+        if not stripped:
             continue
-        if not parens and t[0] in [tokenize.NEWLINE, tokenize.SEMI]:
-            last_newline = True
-            logical_end.append((t[3][0] - 1, t[2][1]))
+            
+        if stripped[0] == '#':
             continue
-        if last_newline and not parens:
-            logical_start.append((t[2][0] - 1, t[2][1]))
-            last_newline = False
-        if t[0] == tokenize.OP:
-            if t[1] in '([{':
+            
+        for j, c in enumerate(line):
+            if c == '\\':
+                last_newline = True
+                break
+            elif c in '([{':
                 parens += 1
-            elif t[1] in '}])':
+            elif c in ')]}':
                 parens -= 1
+        else:
+            if parens == 0:
+                logical_start.append(current_start)
+                logical_end.append((i, len(line.rstrip())))
+                last_newline = True
+            else:
+                last_newline = False
+                
     return (logical_start, logical_end)
 
 

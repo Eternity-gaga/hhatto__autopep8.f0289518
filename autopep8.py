@@ -2222,7 +2222,7 @@ class ReformattedLines(object):
             str(self._prev_item) != '=' and
             not self.line_empty() and
             not self.fits_on_current_line(
-                container.size + self._bracket_depth + 2)
+                container.size + 2)
         ):
 
             if str(container)[0] == '(' and self._prev_item.is_name:

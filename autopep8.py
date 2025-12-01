@@ -550,38 +550,10 @@ class FixPEP8(object):
                 is_logical_fix = len(_get_parameters(fix)) > 2
                 if is_logical_fix:
                     logical = None
-                    if logical_support:
-                        logical = _get_logical(self.source,
-                                               result,
-                                               logical_start,
-                                               logical_end)
-                        if logical and set(range(
-                            logical[0][0] + 1,
-                            logical[1][0] + 1)).intersection(
-                                completed_lines):
-                            continue
 
                     modified_lines = fix(result, logical)
                 else:
                     modified_lines = fix(result)
-
-                if modified_lines is None:
-                    # Force logical fixes to report what they modified.
-                    assert not is_logical_fix
-
-                    if self.source[line_index] == original_line:
-                        modified_lines = []
-
-                if modified_lines:
-                    completed_lines.update(modified_lines)
-                elif modified_lines == []:  # Empty list means no fix
-                    if self.options.verbose >= 2:
-                        print(
-                            '--->  Not fixing {error} on line {line}'.format(
-                                error=result['id'], line=result['line']),
-                            file=sys.stderr)
-                else:  # We assume one-line fix when None.
-                    completed_lines.add(result['line'])
             else:
                 if self.options.verbose >= 3:
                     print(

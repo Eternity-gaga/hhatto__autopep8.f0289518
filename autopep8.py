@@ -966,10 +966,7 @@ class FixPEP8(object):
         self.source[line_index] = fixed
 
     def fix_e402(self, result):
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
         for i in range(1, 100):
-            line = "".join(self.source[line_index:line_index+i])
             try:
                 generate_tokens("".join(line))
             except (SyntaxError, tokenize.TokenError):

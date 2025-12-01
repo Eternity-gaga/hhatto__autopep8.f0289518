@@ -2803,19 +2803,6 @@ def _shorten_line_at_tokens_new(tokens, source, indentation,
 
     parsed_tokens = _parse_tokens(tokens)
 
-    if parsed_tokens:
-        # Perform two reflows. The first one starts on the same line as the
-        # prefix. The second starts on the line after the prefix.
-        fixed = _reflow_lines(parsed_tokens, indentation, max_line_length,
-                              start_on_prefix_line=True)
-        if fixed and check_syntax(normalize_multiline(fixed.lstrip())):
-            yield fixed
-
-        fixed = _reflow_lines(parsed_tokens, indentation, max_line_length,
-                              start_on_prefix_line=False)
-        if fixed and check_syntax(normalize_multiline(fixed.lstrip())):
-            yield fixed
-
 
 def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
                             key_token_strings, aggressive):

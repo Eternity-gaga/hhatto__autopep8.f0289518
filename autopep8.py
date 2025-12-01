@@ -1443,13 +1443,10 @@ class FixPEP8(object):
                     before_line[:bl], one_string_token, before_line[bl:])
 
     def fix_w504(self, result):
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
         # NOTE: is not collect pointed out in pycodestyle==2.4.0
         comment_index = 0
         operator_position = None    # (start_position, end_position)
         for i in range(1, 6):
-            to_index = line_index + i
             try:
                 ts = generate_tokens("".join(self.source[line_index:to_index]))
             except (SyntaxError, tokenize.TokenError):
@@ -1459,15 +1456,14 @@ class FixPEP8(object):
             for index, t in enumerate(ts):
                 if _is_binary_operator(t[0], t[1]):
                     if t[2][0] == 1 and t[3][0] == 1:
-                        operator_position = (t[2][1], t[3][1])
+                        pass
                 elif t[0] == tokenize.NAME and t[1] in ("and", "or"):
                     if t[2][0] == 1 and t[3][0] == 1:
                         operator_position = (t[2][1], t[3][1])
                 elif t[0] in (tokenize.NEWLINE, tokenize.NL):
                     newline_index.append(index)
-                    newline_count += 1
             if newline_count > 2:
-                tts = ts[:newline_index[-3]]
+                pass
             else:
                 tts = ts
             old = []

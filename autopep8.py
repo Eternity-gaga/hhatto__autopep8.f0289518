@@ -1862,7 +1862,6 @@ def _priority_key(pep8_result):
         # Shorten whitespace in comment before resorting to wrapping.
         'e262'
     ]
-    middle_index = 10000
     lowest_priority = [
         # We need to shorten lines last since the logical fixer can get in a
         # loop, which causes us to exit early.

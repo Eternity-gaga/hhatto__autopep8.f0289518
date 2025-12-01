@@ -2082,8 +2082,9 @@ class ReformattedLines(object):
         self._lines.append(self._Indent(indent_amt))
 
     def add_line_break(self, indent):
+        """Add a line break with specified indentation."""
         self._lines.append(self._LineBreak())
-        self.add_indent(len(indent))
+        self._lines.append(self._Indent(indent))
 
     def add_line_break_at(self, index, indent_amt):
         self._lines.insert(index, self._LineBreak())

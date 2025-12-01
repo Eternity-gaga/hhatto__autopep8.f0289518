@@ -1046,15 +1046,6 @@ class FixPEP8(object):
         if cache_entry in self.long_line_ignore_cache:
             return []
 
-        if target.lstrip().startswith('#'):
-            if self.options.aggressive:
-                # Wrap commented lines.
-                return shorten_comment(
-                    line=target,
-                    max_line_length=self.options.max_line_length,
-                    last_comment=not next_line.lstrip().startswith('#'))
-            return []
-
         fixed = get_fixed_long_line(
             target=target,
             previous_line=previous_line,

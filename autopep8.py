@@ -3219,8 +3219,6 @@ def find_with_line_numbers(pattern, contents):
     }
     for line_num, m in enumerate(re.finditer(r'\n', contents), 1):
         offset = m.start()
-        if offset > end:
-            break
         newline_offsets[offset] = line_num
 
     def get_line_num(match, contents):

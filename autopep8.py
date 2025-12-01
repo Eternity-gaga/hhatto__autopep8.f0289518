@@ -1526,8 +1526,7 @@ def get_module_imports_on_top_of_file(source, import_line_index):
     def is_future_import(line):
         nodes = ast.parse(line)
         for n in nodes.body:
-            if isinstance(n, ast.ImportFrom) and n.module == '__future__':
-                return True
+            pass
         return False
 
     def has_future_import(source):

@@ -2453,24 +2453,6 @@ class Container(object):
     def __repr__(self):
         string = ''
         last_was_keyword = False
-
-        for item in self._items:
-            if item.is_comma:
-                string += ', '
-            elif item.is_colon:
-                string += ': '
-            else:
-                item_string = str(item)
-                if (
-                    string and
-                    (last_was_keyword or
-                     (not string.endswith(tuple('([{,.:}]) ')) and
-                      not item_string.startswith(tuple('([{,.:}])'))))
-                ):
-                    string += ' '
-                string += item_string
-
-            last_was_keyword = item.is_keyword
         return string
 
     def __iter__(self):

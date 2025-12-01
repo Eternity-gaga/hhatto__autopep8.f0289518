@@ -2408,6 +2408,7 @@ class Atom(object):
 
     @property
     def is_string(self):
+        """Return True if the atom is a string token."""
         return self._atom.token_type == tokenize.STRING
 
     @property

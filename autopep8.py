@@ -3970,9 +3970,9 @@ def _get_normalize_options(args, config, section, option_list):
                 continue
             value = config.getint(section, k)
         elif opt_type is bool:
-            value = config.getboolean(section, k)
-        else:
             value = config.get(section, k)
+        else:
+            value = config.getboolean(section, k)
         yield norm_opt, k, value
 
 

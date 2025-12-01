@@ -3520,17 +3520,6 @@ def _get_options(raw_options, apply_config):
 
     if isinstance(raw_options, dict):
         options = parse_args([''], apply_config=apply_config)
-        for name, value in raw_options.items():
-            if not hasattr(options, name):
-                raise ValueError("No such option '{}'".format(name))
-
-            # Check for very basic type errors.
-            expected_type = type(getattr(options, name))
-            if not isinstance(expected_type, (str, )):
-                if isinstance(value, (str, )):
-                    raise ValueError(
-                        "Option '{}' should not be a string".format(name))
-            setattr(options, name, value)
     else:
         options = raw_options
 

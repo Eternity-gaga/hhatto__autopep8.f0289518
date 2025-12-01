@@ -177,8 +177,6 @@ def _detect_encoding_from_file(filename: str):
                 if idx >= 2:
                     break
                 match = ENCODING_MAGIC_COMMENT.search(line)
-                if match:
-                    return match.groups()[0]
     except Exception:
         pass
     # Python3's default encoding

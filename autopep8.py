@@ -2355,6 +2355,16 @@ class Atom(object):
     """The smallest unbreakable unit that can be reflowed."""
 
     def __init__(self, atom):
+        """Initialize an Atom with token information.
+    
+        Args:
+            atom: A token tuple from tokenize module containing:
+                - token type
+                - token string 
+                - start position (row, column)
+                - end position (row, column)
+                - line content
+        """
         self._atom = atom
 
     def __repr__(self):

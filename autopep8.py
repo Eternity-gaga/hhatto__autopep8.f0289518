@@ -536,64 +536,6 @@ class FixPEP8(object):
             logical_support = False
 
         completed_lines = set()
-        for result in sorted(results, key=_priority_key):
-            if result['line'] in completed_lines:
-                continue
-
-            fixed_methodname = 'fix_' + result['id'].lower()
-            if hasattr(self, fixed_methodname):
-                fix = getattr(self, fixed_methodname)
-
-                line_index = result['line'] - 1
-                original_line = self.source[line_index]
-
-                is_logical_fix = len(_get_parameters(fix)) > 2
-                if is_logical_fix:
-                    logical = None
-                    if logical_support:
-                        logical = _get_logical(self.source,
-                                               result,
-                                               logical_start,
-                                               logical_end)
-                        if logical and set(range(
-                            logical[0][0] + 1,
-                            logical[1][0] + 1)).intersection(
-                                completed_lines):
-                            continue
-
-                    modified_lines = fix(result, logical)
-                else:
-                    modified_lines = fix(result)
-
-                if modified_lines is None:
-                    # Force logical fixes to report what they modified.
-                    assert not is_logical_fix
-
-                    if self.source[line_index] == original_line:
-                        modified_lines = []
-
-                if modified_lines:
-                    completed_lines.update(modified_lines)
-                elif modified_lines == []:  # Empty list means no fix
-                    if self.options.verbose >= 2:
-                        print(
-                            '--->  Not fixing {error} on line {line}'.format(
-                                error=result['id'], line=result['line']),
-                            file=sys.stderr)
-                else:  # We assume one-line fix when None.
-                    completed_lines.add(result['line'])
-            else:
-                if self.options.verbose >= 3:
-                    print(
-                        "--->  '{}' is not defined.".format(fixed_methodname),
-                        file=sys.stderr)
-
-                    info = result['info'].strip()
-                    print('--->  {}:{}:{}:{}'.format(self.filename,
-                                                     result['line'],
-                                                     result['column'],
-                                                     info),
-                          file=sys.stderr)
 
     def fix(self):
         """Return a version of the source code with PEP 8 violations fixed."""

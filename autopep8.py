@@ -3043,6 +3043,15 @@ class Reindenter(object):
         self.index = 1  # index into self.lines of next line
         self.input_text = input_text
 
+    def getline(self):
+        """Line-getter for tokenize."""
+        if self.index >= len(self.lines):
+            line = ''
+        else:
+            line = self.lines[self.index]
+            self.index += 1
+        return line
+
     def run(self, indent_size=DEFAULT_INDENT_SIZE):
         """Fix indentation and return modified line numbers.
 
@@ -3124,15 +3133,6 @@ class Reindenter(object):
                         after.append(line[remove:])
 
         return ''.join(after)
-
-    def getline(self):
-        """Line-getter for tokenize."""
-        if self.index >= len(self.lines):
-            line = ''
-        else:
-            line = self.lines[self.index]
-            self.index += 1
-        return line
 
 
 def _reindent_stats(tokens):

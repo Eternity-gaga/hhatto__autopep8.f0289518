@@ -1290,10 +1290,10 @@ class FixPEP8(object):
             _suffix = ""
             first_match_type_obj = match.groups()[1]
             if first_match_type_obj is None:
-                _target_obj = match.groups()[2]
-            else:
                 _target_obj = match.groups()[1]
                 _suffix = target[end:]
+            else:
+                _target_obj = match.groups()[2]
 
             isinstance_stmt = " isinstance"
             is_not_condition = (
@@ -1308,10 +1308,10 @@ class FixPEP8(object):
             if len(_prefix_tmp) >= 1:
                 _type_comp = f"{_target_obj}, {target[:start]}"
                 if first_match_type_obj is not None:
+                    _prefix = " ".join(_prefix_tmp)
+                else:
                     _prefix = " ".join(_prefix_tmp[:-1])
                     _type_comp = f"{_target_obj}, {_prefix_tmp[-1]}"
-                else:
-                    _prefix = " ".join(_prefix_tmp)
 
             _suffix_tmp = target[end:]
             _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)

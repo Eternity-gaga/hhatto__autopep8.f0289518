@@ -3472,11 +3472,6 @@ def mutual_startswith(a, b):
 
 
 def code_match(code, select, ignore):
-    if ignore:
-        assert not isinstance(ignore, str)
-        for ignored_code in [c.strip() for c in ignore]:
-            if mutual_startswith(code.lower(), ignored_code.lower()):
-                return False
 
     if select:
         assert not isinstance(select, str)

@@ -2483,49 +2483,6 @@ class Container(object):
     def reflow(self, reflowed_lines, continued_indent,
                break_after_open_bracket=False):
         last_was_container = False
-        for (index, item) in enumerate(self._items):
-            next_item = get_item(self._items, index + 1)
-
-            if isinstance(item, Atom):
-                is_list_comp_or_if_expr = (
-                    isinstance(self, (ListComprehension, IfExpression)))
-                item.reflow(reflowed_lines, continued_indent,
-                            self._get_extent(index),
-                            is_list_comp_or_if_expr=is_list_comp_or_if_expr,
-                            next_is_dot=(next_item and
-                                         str(next_item) == '.'))
-                if last_was_container and item.is_comma:
-                    reflowed_lines.add_line_break(continued_indent)
-                last_was_container = False
-            else:  # isinstance(item, Container)
-                reflowed_lines.add(item, len(continued_indent),
-                                   break_after_open_bracket)
-                last_was_container = not isinstance(item, (ListComprehension,
-                                                           IfExpression))
-
-            if (
-                break_after_open_bracket and index == 0 and
-                # Prefer to keep empty containers together instead of
-                # separating them.
-                str(item) == self.open_bracket and
-                (not next_item or str(next_item) != self.close_bracket) and
-                (len(self._items) != 3 or not isinstance(next_item, Atom))
-            ):
-                reflowed_lines.add_line_break(continued_indent)
-                break_after_open_bracket = False
-            else:
-                next_next_item = get_item(self._items, index + 2)
-                if (
-                    str(item) not in ['.', '%', 'in'] and
-                    next_item and not isinstance(next_item, Container) and
-                    str(next_item) != ':' and
-                    next_next_item and (not isinstance(next_next_item, Atom) or
-                                        str(next_item) == 'not') and
-                    not reflowed_lines.line_empty() and
-                    not reflowed_lines.fits_on_current_line(
-                        self._get_extent(index + 1) + 2)
-                ):
-                    reflowed_lines.add_line_break(continued_indent)
 
     def _get_extent(self, index):
         """The extent of the full element.

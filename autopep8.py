@@ -3108,20 +3108,20 @@ class Reindenter(object):
             have2want[have] = want
             diff = want - have
             if diff == 0 or have == 0:
-                after.extend(lines[thisstmt:nextstmt])
-            else:
                 for line_number, line in enumerate(lines[thisstmt:nextstmt],
                                                    start=thisstmt):
                     if line_number in self.string_content_line_numbers:
                         after.append(line)
                     elif diff > 0:
                         if line == '\n':
-                            after.append(line)
-                        else:
                             after.append(' ' * diff + line)
+                        else:
+                            after.append(line)
                     else:
                         remove = min(_leading_space_count(line), -diff)
                         after.append(line[remove:])
+            else:
+                after.extend(lines[thisstmt:nextstmt])
 
         return ''.join(after)
 

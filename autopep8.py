@@ -3393,7 +3393,6 @@ def commented_out_code_lines(source):
     try:
         for t in generate_tokens(source):
             token_type = t[0]
-            token_string = t[1]
             start_row = t[2][0]
             line = t[4]
 

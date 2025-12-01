@@ -1275,56 +1275,37 @@ class FixPEP8(object):
                 self.source[line_index] = new_target
 
     def fix_e721(self, result):
-        """fix comparison type"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
+        """Fix comparison type by replacing type() with isinstance()."""
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+    
+        # Find type comparison pattern
         match = COMPARE_TYPE_REGEX.search(target)
-        if match:
-            # NOTE: match objects
-            #  * type(a) == type(b)  -> (None, None, 'a', '==')
-            #  * str == type(b)      -> ('==', 'b', None, None)
-            #  * type("") != type(b) -> (None, None, '""', '!=')
-            start = match.start()
-            end = match.end()
-            _prefix = ""
-            _suffix = ""
-            first_match_type_obj = match.groups()[1]
-            if first_match_type_obj is None:
-                _target_obj = match.groups()[2]
-            else:
-                _target_obj = match.groups()[1]
-                _suffix = target[end:]
-
-            isinstance_stmt = " isinstance"
-            is_not_condition = (
-                match.groups()[0] == "!=" or match.groups()[3] == "!="
-            )
-            if is_not_condition:
-                isinstance_stmt = " not isinstance"
-
-            _type_comp = f"{_target_obj}, {target[:start]}"
-
-            _prefix_tmp = target[:start].split()
-            if len(_prefix_tmp) >= 1:
-                _type_comp = f"{_target_obj}, {target[:start]}"
-                if first_match_type_obj is not None:
-                    _prefix = " ".join(_prefix_tmp[:-1])
-                    _type_comp = f"{_target_obj}, {_prefix_tmp[-1]}"
-                else:
-                    _prefix = " ".join(_prefix_tmp)
-
-            _suffix_tmp = target[end:]
-            _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)
-            if len(_suffix_tmp.split()) >= 1 and _suffix_type_match:
-                if _suffix_type_match:
-                    type_match_end = _suffix_type_match.end()
-                    _suffix = _suffix_tmp[type_match_end:]
-            if _suffix_type_match:
-                cmp_b = _suffix_type_match.groups()[0]
-                _type_comp = f"{_target_obj}, {cmp_b}"
-
-            fix_line = f"{_prefix}{isinstance_stmt}({_type_comp}){_suffix}"
-            self.source[line_index] = fix_line
+        if not match:
+            return []
+    
+        # Get the comparison operator and arguments
+        operator = match.group(1) or match.group(4)
+        type_arg = match.group(2) or match.group(3)
+    
+        # Construct new comparison using isinstance()
+        if operator == '==':
+            new_comparison = f'isinstance({type_arg}, type)'
+        elif operator == '!=':
+            new_comparison = f'not isinstance({type_arg}, type)'
+        else:
+            return []
+    
+        # Replace the type comparison in the line
+        self.source[line_index] = target[:match.start()] + new_comparison + target[match.end():]
+    
+        # Verify the syntax is still valid
+        if not check_syntax(self.source[line_index].lstrip()):
+            # Revert if invalid
+            self.source[line_index] = target
+            return []
+    
+        return [line_index + 1]  # Return modified line number
 
     def fix_e722(self, result):
         """fix bare except"""

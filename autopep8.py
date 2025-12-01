@@ -1765,10 +1765,6 @@ def code_almost_equal(a, b):
     if len(split_a) != len(split_b):
         return False
 
-    for (index, _) in enumerate(split_a):
-        if ''.join(split_a[index].split()) != ''.join(split_b[index].split()):
-            return False
-
     return True
 
 

@@ -162,10 +162,15 @@ if sys.version_info >= (3, 12):  # pgrama: no cover
 def open_with_encoding(filename, mode='r', encoding=None, limit_byte_check=-1):
     """Return opened file with a specific encoding."""
     if not encoding:
-        encoding = detect_encoding(filename, limit_byte_check=limit_byte_check)
-
-    return io.open(filename, mode=mode, encoding=encoding,
-                   newline='')  # Preserve line endings
+        encoding = detect_encoding(filename, limit_byte_check)
+    
+    try:
+        if 'b' in mode:
+            return open(filename, mode)
+        return io.open(filename, mode, encoding=encoding, newline='')
+    except (LookupError, UnicodeDecodeError):
+        # Fall back to default encoding if specified encoding is incorrect
+        return io.open(filename, mode, encoding='latin-1', newline='')
 
 
 def _detect_encoding_from_file(filename: str):

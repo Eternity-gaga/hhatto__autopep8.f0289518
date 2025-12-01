@@ -1734,8 +1734,6 @@ def _get_logical(source_lines, result, logical_start, logical_end):
             le = x
             ls = logical_start[i]
             break
-    if ls is None:
-        return None
     original = source_lines[ls[0]:le[0] + 1]
     return ls, le, original
 

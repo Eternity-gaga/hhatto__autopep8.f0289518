@@ -678,7 +678,7 @@ class FixPEP8(object):
 
     def fix_e117(self, result):
         """Fix over-indented."""
-        line_index = result['line'] - 1
+        line_index = result['line'] - 2
         target = self.source[line_index]
 
         indent = _get_indentation(target)

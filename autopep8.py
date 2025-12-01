@@ -4486,13 +4486,6 @@ def main(argv=None, apply_config=True):
         argv = sys.argv
 
     try:
-        # Exit on broken pipe.
-        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    except AttributeError:  # pragma: no cover
-        # SIGPIPE is not available on Windows.
-        pass
-
-    try:
         args = parse_args(argv[1:], apply_config=apply_config)
 
         if args.list_fixes:
@@ -4533,7 +4526,7 @@ def main(argv=None, apply_config=True):
     except IOError:
         return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

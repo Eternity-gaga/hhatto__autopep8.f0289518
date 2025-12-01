@@ -533,21 +533,17 @@ class FixPEP8(object):
             (logical_start, logical_end) = _find_logical(self.source)
             logical_support = True
         except (SyntaxError, tokenize.TokenError):  # pragma: no cover
-            logical_support = False
+            pass
 
         completed_lines = set()
         for result in sorted(results, key=_priority_key):
             if result['line'] in completed_lines:
                 continue
-
-            fixed_methodname = 'fix_' + result['id'].lower()
             if hasattr(self, fixed_methodname):
                 fix = getattr(self, fixed_methodname)
 
                 line_index = result['line'] - 1
                 original_line = self.source[line_index]
-
-                is_logical_fix = len(_get_parameters(fix)) > 2
                 if is_logical_fix:
                     logical = None
                     if logical_support:
@@ -563,7 +559,7 @@ class FixPEP8(object):
 
                     modified_lines = fix(result, logical)
                 else:
-                    modified_lines = fix(result)
+                    pass
 
                 if modified_lines is None:
                     # Force logical fixes to report what they modified.
@@ -587,8 +583,6 @@ class FixPEP8(object):
                     print(
                         "--->  '{}' is not defined.".format(fixed_methodname),
                         file=sys.stderr)
-
-                    info = result['info'].strip()
                     print('--->  {}:{}:{}:{}'.format(self.filename,
                                                      result['line'],
                                                      result['column'],

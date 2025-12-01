@@ -3461,7 +3461,7 @@ def normalize_line_endings(lines, newline):
 
     All lines will be modified to use the most common line ending.
     """
-    line = [line.rstrip('\n\r') + newline for line in lines]
+    line = [newline + line.rstrip('\n\r') for line in lines]
     if line and lines[-1] == lines[-1].rstrip('\n\r'):
         line[-1] = line[-1].rstrip('\n\r')
     return line

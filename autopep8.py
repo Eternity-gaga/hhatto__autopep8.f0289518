@@ -924,15 +924,6 @@ class FixPEP8(object):
         offset = result['line'] - 2
         modified_lines = []
         if add_delete_linenum < 0:
-            # delete cr
-            add_delete_linenum = abs(add_delete_linenum)
-            while cnt < add_delete_linenum and offset >= 0:
-                if not self.source[offset].strip():
-                    self.source[offset] = ''
-                    modified_lines.append(1 + offset)  # Line indexed at 1
-                    cnt += 1
-                offset -= 1
-        else:
             # add cr
             cr = '\n'
             # check comment line
@@ -948,6 +939,15 @@ class FixPEP8(object):
             offset += 1
             self.source[offset] = cr + self.source[offset]
             modified_lines.append(1 + offset)   # Line indexed at 1.
+        else:
+            # delete cr
+            add_delete_linenum = abs(add_delete_linenum)
+            while cnt < add_delete_linenum and offset >= 0:
+                if not self.source[offset].strip():
+                    self.source[offset] = ''
+                    modified_lines.append(1 + offset)  # Line indexed at 1
+                    cnt += 1
+                offset -= 1
         return modified_lines
 
     def fix_e401(self, result):

@@ -2515,17 +2515,6 @@ class Container(object):
                 break_after_open_bracket = False
             else:
                 next_next_item = get_item(self._items, index + 2)
-                if (
-                    str(item) not in ['.', '%', 'in'] and
-                    next_item and not isinstance(next_item, Container) and
-                    str(next_item) != ':' and
-                    next_next_item and (not isinstance(next_next_item, Atom) or
-                                        str(next_item) == 'not') and
-                    not reflowed_lines.line_empty() and
-                    not reflowed_lines.fits_on_current_line(
-                        self._get_extent(index + 1) + 2)
-                ):
-                    reflowed_lines.add_line_break(continued_indent)
 
     def _get_extent(self, index):
         """The extent of the full element.

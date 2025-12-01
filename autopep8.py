@@ -2642,7 +2642,6 @@ class ListComprehension(Container):
 
     @property
     def size(self):
-        length = 0
         for item in self._items:
             if isinstance(item, IfExpression):
                 break

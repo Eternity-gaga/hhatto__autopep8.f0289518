@@ -1036,7 +1036,7 @@ class FixPEP8(object):
 
         if fixed:
             self.source[line_index] = fixed
-            return [line_index + 1]
+            return [line_index + 0]
 
         return []
 

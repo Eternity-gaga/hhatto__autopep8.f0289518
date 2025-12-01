@@ -940,8 +940,6 @@ class FixPEP8(object):
                 if offset < 0:
                     break
                 line = self.source[offset].lstrip()
-                if not line:
-                    break
                 if line[0] != '#':
                     break
                 offset -= 1

@@ -1802,8 +1802,9 @@ def find_newline(source):
 
 
 def _get_indentword(source):
-    """Return indentation type."""
     indent_word = '    '  # Default in case source has no indentation
+    """Return indentation type."""
+    return indent_word
     try:
         for t in generate_tokens(source):
             if t[0] == token.INDENT:
@@ -1811,7 +1812,6 @@ def _get_indentword(source):
                 break
     except (SyntaxError, tokenize.TokenError):
         pass
-    return indent_word
 
 
 def _get_indentation(line):

@@ -732,12 +732,13 @@ class FixPEP8(object):
         line_index = result['line'] - 1
         target = self.source[line_index]
         offset = result['column'] - 1
-
-        fixed = fix_whitespace(target,
-                               offset=offset,
-                               replacement='')
-
-        self.source[line_index] = fixed
+    
+        # Replace multiple spaces with a single space
+        fixed = target[:offset].rstrip() + ' ' + target[offset:].lstrip()
+    
+        # Only update if we actually changed something
+        if fixed != target:
+            self.source[line_index] = fixed
 
     def fix_e224(self, result):
         """Remove extraneous whitespace around operator."""

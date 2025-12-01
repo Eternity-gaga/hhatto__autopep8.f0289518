@@ -301,45 +301,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 # Closing bracket for visual indent.
                 if start[1] != indent[depth]:
                     yield (start, 'E124 {}'.format(indent[depth]))
-            elif close_bracket and not hang:
-                # closing bracket matches indentation of opening bracket's line
-                if hang_closing:
-                    yield (start, 'E133 {}'.format(indent[depth]))
-            elif indent[depth] and start[1] < indent[depth]:
-                if visual_indent is not True:
-                    # Visual indent is broken.
-                    yield (start, 'E128 {}'.format(indent[depth]))
-            elif (hanging_indent or
-                  (indent_next and
-                   rel_indent[row] == 2 * DEFAULT_INDENT_SIZE)):
-                # Hanging indent is verified.
-                if close_bracket and not hang_closing:
-                    yield (start, 'E123 {}'.format(indent_level +
-                                                   rel_indent[open_row]))
-                hangs[depth] = hang
-            elif visual_indent is True:
-                # Visual indent is verified.
-                indent[depth] = start[1]
-            elif visual_indent in (text, str):
-                # Ignore token lined up with matching one from a previous line.
-                pass
-            else:
-                one_indented = (indent_level + rel_indent[open_row] +
-                                DEFAULT_INDENT_SIZE)
-                # Indent is broken.
-                if hang <= 0:
-                    error = ('E122', one_indented)
-                elif indent[depth]:
-                    error = ('E127', indent[depth])
-                elif not close_bracket and hangs[depth]:
-                    error = ('E131', one_indented)
-                elif hang > DEFAULT_INDENT_SIZE:
-                    error = ('E126', one_indented)
-                else:
-                    hangs[depth] = hang
-                    error = ('E121', one_indented)
-
-                yield (start, '{} {}'.format(*error))
 
         # Look for visual indenting.
         if (
@@ -378,12 +339,9 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                     if indent[d] > prev_indent:
                         indent[d] = 0
                 for ind in list(indent_chances):
-                    if ind >= prev_indent:
-                        del indent_chances[ind]
+                    pass
                 del open_rows[depth + 1:]
                 depth -= 1
-                if depth:
-                    indent_chances[indent[depth]] = True
                 for idx in range(row, -1, -1):
                     if parens[idx]:
                         parens[idx] -= 1

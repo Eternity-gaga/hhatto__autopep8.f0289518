@@ -1091,8 +1091,6 @@ class FixPEP8(object):
 
     def fix_e702(self, result, logical):
         """Put semicolon-separated compound statement on separate lines."""
-        if not logical:
-            return []  # pragma: no cover
         logical_lines = logical[2]
 
         # Avoid applying this when indented.
@@ -1120,10 +1118,6 @@ class FixPEP8(object):
             self.source[line_index + 1] = self.source[line_index + 1].lstrip()
             return [line_index + 1, line_index + 2]
 
-        if target.rstrip().endswith(';'):
-            self.source[line_index] = target.rstrip('\n \r\t;') + '\n'
-            return [line_index + 1]
-
         offset = result['column'] - 1
         first = target[:offset].rstrip(';').rstrip()
         second = (_get_indentation(logical_lines[0]) +
@@ -1131,8 +1125,6 @@ class FixPEP8(object):
 
         # Find inline comment.
         inline_comment = None
-        if target[offset:].lstrip(';').lstrip()[:2] == '# ':
-            inline_comment = target[offset:].lstrip(';')
 
         if inline_comment:
             self.source[line_index] = first + inline_comment

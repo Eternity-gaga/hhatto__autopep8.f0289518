@@ -1117,7 +1117,6 @@ class FixPEP8(object):
         if target.rstrip().endswith('\\'):
             # Normalize '1; \\\n2' into '1; 2'.
             self.source[line_index] = target.rstrip('\n \r\t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
             return [line_index + 1, line_index + 2]
 
         if target.rstrip().endswith(';'):
@@ -1128,11 +1127,8 @@ class FixPEP8(object):
         first = target[:offset].rstrip(';').rstrip()
         second = (_get_indentation(logical_lines[0]) +
                   target[offset:].lstrip(';').lstrip())
-
-        # Find inline comment.
-        inline_comment = None
         if target[offset:].lstrip(';').lstrip()[:2] == '# ':
-            inline_comment = target[offset:].lstrip(';')
+            pass
 
         if inline_comment:
             self.source[line_index] = first + inline_comment

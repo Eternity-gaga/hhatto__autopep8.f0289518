@@ -3653,8 +3653,7 @@ def _get_parameters(function):
         return inspect.getargspec(function)[0]
 
 
-def apply_global_fixes(source, options, where='global', filename='',
-                       codes=None):
+def apply_global_fixes(source, options, where='global', filename='', codes=None):
     """Run global fixes on source code.
 
     These are fixes that only need be done once (unlike those in
@@ -3662,30 +3661,14 @@ def apply_global_fixes(source, options, where='global', filename='',
 
     """
     if codes is None:
-        codes = []
-    if any(code_match(code, select=options.select, ignore=options.ignore)
-           for code in ['E101', 'E111']):
-        source = reindent(
-            source,
-            indent_size=options.indent_size,
-            leave_tabs=not (
-                code_match(
-                    'W191',
-                    select=options.select,
-                    ignore=options.ignore
-                )
-            )
-        )
-
-    for (code, function) in global_fixes():
-        if code_match(code, select=options.select, ignore=options.ignore):
-            if options.verbose:
-                print('--->  Applying {} fix for {}'.format(where,
-                                                            code.upper()),
-                      file=sys.stderr)
-            source = function(source,
-                              aggressive=options.aggressive)
-
+        codes = set()
+    
+    # Apply all global fixes that match the selected codes
+    for code, function in global_fixes():
+        if code_match(code, options.select, options.ignore):
+            if not codes or code in codes:
+                source = function(source)
+    
     return source
 
 

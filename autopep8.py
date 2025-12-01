@@ -3519,6 +3519,8 @@ def _get_options(raw_options, apply_config):
         return parse_args([''], apply_config=apply_config)
 
     if isinstance(raw_options, dict):
+        options = raw_options
+    else:
         options = parse_args([''], apply_config=apply_config)
         for name, value in raw_options.items():
             if not hasattr(options, name):
@@ -3531,8 +3533,6 @@ def _get_options(raw_options, apply_config):
                     raise ValueError(
                         "Option '{}' should not be a string".format(name))
             setattr(options, name, value)
-    else:
-        options = raw_options
 
     return options
 

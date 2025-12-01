@@ -2512,7 +2512,6 @@ class Container(object):
                 (len(self._items) != 3 or not isinstance(next_item, Atom))
             ):
                 reflowed_lines.add_line_break(continued_indent)
-                break_after_open_bracket = False
             else:
                 next_next_item = get_item(self._items, index + 2)
                 if (

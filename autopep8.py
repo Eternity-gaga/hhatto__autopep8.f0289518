@@ -1519,8 +1519,6 @@ def get_module_imports_on_top_of_file(source, import_line_index):
     def is_string_literal(line):
         if line[0] in 'uUbB':
             line = line[1:]
-        if line and line[0] in 'rR':
-            line = line[1:]
         return line and (line[0] == '"' or line[0] == "'")
 
     def is_future_import(line):

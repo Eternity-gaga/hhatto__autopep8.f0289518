@@ -2478,6 +2478,7 @@ class Container(object):
             yield element
 
     def __getitem__(self, idx):
+        """Return the item at the given index."""
         return self._items[idx]
 
     def reflow(self, reflowed_lines, continued_indent,

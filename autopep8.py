@@ -4123,7 +4123,15 @@ def supported_fixes():
 
 def docstring_summary(docstring):
     """Return summary of docstring."""
-    return docstring.split('\n')[0] if docstring else ''
+    if not docstring:
+        return ''
+    
+    lines = docstring.splitlines()
+    for line in lines:
+        stripped = line.strip()
+        if stripped:
+            return stripped
+    return ''
 
 
 def line_shortening_rank(candidate, indent_word, max_line_length,

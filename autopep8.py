@@ -832,21 +832,26 @@ class FixPEP8(object):
 
     def fix_e265(self, result):
         """Fix spacing after block comment hash."""
-        target = self.source[result['line'] - 1]
+        line_index = result['line'] - 1
+        target = self.source[line_index]
 
-        indent = _get_indentation(target)
-        line = target.lstrip(' \t')
-        pos = next((index for index, c in enumerate(line) if c != '#'))
-        hashes = line[:pos]
-        comment = line[pos:].lstrip(' \t')
+        # Skip if it's not a comment line
+        if not target.lstrip().startswith('#'):
+            return []
 
-        # Ignore special comments, even in the middle of the file.
-        if comment.startswith('!'):
-            return
+        # Get the indentation and comment content
+        indentation = _get_indentation(target)
+        comment = target.lstrip('#').lstrip()
 
-        fixed = indent + hashes + (' ' + comment if comment.strip() else '\n')
+        # Rebuild the line with proper spacing
+        fixed_line = indentation + '# ' + comment
 
-        self.source[result['line'] - 1] = fixed
+        # Only modify if the line actually changed
+        if fixed_line != target:
+            self.source[line_index] = fixed_line
+            return [line_index + 1]  # Return modified line number (1-based)
+
+        return []
 
     def fix_e266(self, result):
         """Fix too many block comment hashes."""

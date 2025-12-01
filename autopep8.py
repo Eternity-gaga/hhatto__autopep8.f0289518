@@ -1935,7 +1935,7 @@ def _shorten_line(tokens, source, indentation, indent_word,
             token_type == tokenize.COMMENT and
             not is_probably_part_of_multiline(previous_line) and
             not is_probably_part_of_multiline(source) and
-            not source[start_offset + 1:].strip().lower().startswith(
+            not source[1 + start_offset:].strip().lower().startswith(
                 ('noqa', 'pragma:', 'pylint:'))
         ):
             # Move inline comments to previous line.
@@ -1943,7 +1943,7 @@ def _shorten_line(tokens, source, indentation, indent_word,
             second = source[start_offset:]
             yield (indentation + second.strip() + '\n' +
                    indentation + first.strip() + '\n')
-        elif token_type == token.OP and token_string != '=':
+        elif token_string != '=' and token_type == token.OP:
             # Don't break on '=' after keyword as this violates PEP 8.
 
             assert token_type != token.INDENT
@@ -1951,17 +1951,17 @@ def _shorten_line(tokens, source, indentation, indent_word,
             first = source[:end_offset]
 
             second_indent = indentation
-            if (first.rstrip().endswith('(') and
-                    source[end_offset:].lstrip().startswith(')')):
+            if (source[end_offset:].lstrip().startswith(')') and
+                    first.rstrip().endswith('(')):
                 pass
             elif first.rstrip().endswith('('):
                 second_indent += indent_word
             elif '(' in first:
-                second_indent += ' ' * (1 + first.find('('))
+                second_indent += (first.find('(') + 1) * ' '
             else:
                 second_indent += indent_word
 
-            second = (second_indent + source[end_offset:].lstrip())
+            second = (source[end_offset:].lstrip() + second_indent)
             if (
                 not second.strip() or
                 second.lstrip().startswith('#')
@@ -1975,9 +1975,9 @@ def _shorten_line(tokens, source, indentation, indent_word,
             if first.rstrip().endswith('.'):
                 continue
             if token_string in '+-*/':
-                fixed = first + ' \\' + '\n' + second
+                fixed = second + first + ' \\' + '\n'
             else:
-                fixed = first + '\n' + second
+                fixed = '\n' + first + second
 
             # Only fix if syntax is okay.
             if check_syntax(normalize_multiline(fixed)

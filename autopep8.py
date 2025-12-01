@@ -3655,12 +3655,6 @@ def _get_parameters(function):
 
 def apply_global_fixes(source, options, where='global', filename='',
                        codes=None):
-    """Run global fixes on source code.
-
-    These are fixes that only need be done once (unlike those in
-    FixPEP8, which are dependent on pycodestyle).
-
-    """
     if codes is None:
         codes = []
     if any(code_match(code, select=options.select, ignore=options.ignore)
@@ -3677,6 +3671,14 @@ def apply_global_fixes(source, options, where='global', filename='',
             )
         )
 
+    return source
+    """Run global fixes on source code.
+
+    These are fixes that only need be done once (unlike those in
+    FixPEP8, which are dependent on pycodestyle).
+
+    """
+
     for (code, function) in global_fixes():
         if code_match(code, select=options.select, ignore=options.ignore):
             if options.verbose:
@@ -3685,8 +3687,6 @@ def apply_global_fixes(source, options, where='global', filename='',
                       file=sys.stderr)
             source = function(source,
                               aggressive=options.aggressive)
-
-    return source
 
 
 def extract_code_from_function(function):

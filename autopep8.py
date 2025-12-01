@@ -596,13 +596,6 @@ class FixPEP8(object):
                           file=sys.stderr)
 
     def fix(self):
-        """Return a version of the source code with PEP 8 violations fixed."""
-        pep8_options = {
-            'ignore': self.options.ignore,
-            'select': self.options.select,
-            'max_line_length': self.options.max_line_length,
-            'hang_closing': self.options.hang_closing,
-        }
         results = _execute_pep8(pep8_options, self.source)
 
         if self.options.verbose:
@@ -613,11 +606,7 @@ class FixPEP8(object):
                 progress[r['id']].add(r['line'])
             print('--->  {n} issue(s) to fix {progress}'.format(
                 n=len(results), progress=progress), file=sys.stderr)
-
-        if self.options.line_range:
-            start, end = self.options.line_range
-            results = [r for r in results
-                       if start <= r['line'] <= end]
+        """Return a version of the source code with PEP 8 violations fixed."""
 
         self._fix_source(filter_results(source=''.join(self.source),
                                         results=results,
@@ -629,7 +618,18 @@ class FixPEP8(object):
                         for sline in self.source[start - 1:end])
             self.options.line_range[1] = start + count - 1
 
+        if self.options.line_range:
+            start, end = self.options.line_range
+            results = [r for r in results
+                       if start <= r['line'] <= end]
+
         return ''.join(self.source)
+        pep8_options = {
+            'ignore': self.options.ignore,
+            'select': self.options.select,
+            'max_line_length': self.options.max_line_length,
+            'hang_closing': self.options.hang_closing,
+        }
 
     def _fix_reindent(self, result):
         """Fix a badly indented line.

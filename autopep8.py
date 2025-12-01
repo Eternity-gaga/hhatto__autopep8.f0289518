@@ -2624,15 +2624,16 @@ class List(Container):
 
 
 class DictOrSet(Container):
-
     """A high-level representation of a dictionary or set."""
 
     @property
     def open_bracket(self):
+        """Return the opening bracket character for dict/set."""
         return '{'
 
     @property
     def close_bracket(self):
+        """Return the closing bracket character for dict/set."""
         return '}'
 
 

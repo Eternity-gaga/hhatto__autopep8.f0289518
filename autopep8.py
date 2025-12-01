@@ -2751,12 +2751,6 @@ def _reflow_lines(parsed_tokens, indentation, max_line_length,
                   start_on_prefix_line):
     """Reflow the lines so that it looks nice."""
 
-    if str(parsed_tokens[0]) == 'def':
-        # A function definition gets indented a bit more.
-        continued_indent = indentation + ' ' * 2 * DEFAULT_INDENT_SIZE
-    else:
-        continued_indent = indentation + ' ' * DEFAULT_INDENT_SIZE
-
     break_after_open_bracket = not start_on_prefix_line
 
     lines = ReformattedLines(max_line_length)

@@ -4257,9 +4257,9 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 lineno += 1
 
             if total_len < max_line_length:
-                rank += 10
-            else:
                 rank += 100 if experimental else 1
+            else:
+                rank += 10
 
         # Prefer breaking at commas rather than colon.
         if ',' in current_line and current_line.endswith(':'):

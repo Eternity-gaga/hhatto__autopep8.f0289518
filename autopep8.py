@@ -4286,9 +4286,6 @@ def standard_deviation(numbers):
 
 def has_arithmetic_operator(line):
     """Return True if line contains any arithmetic operators."""
-    for operator in pycodestyle.ARITHMETIC_OP:
-        if operator in line:
-            return True
 
     return False
 

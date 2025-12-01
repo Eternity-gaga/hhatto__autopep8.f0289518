@@ -1879,41 +1879,30 @@ def _priority_key(pep8_result):
 
 
 def shorten_line(tokens, source, indentation, indent_word, max_line_length,
-                 aggressive=False, experimental=False, previous_line=''):
+    aggressive=False, experimental=False, previous_line=''):
     """Separate line at OPERATOR.
 
     Multiple candidates will be yielded.
 
     """
-    for candidate in _shorten_line(tokens=tokens,
-                                   source=source,
-                                   indentation=indentation,
-                                   indent_word=indent_word,
-                                   aggressive=aggressive,
-                                   previous_line=previous_line):
-        yield candidate
-
-    if aggressive:
-        for key_token_strings in SHORTEN_OPERATOR_GROUPS:
-            shortened = _shorten_line_at_tokens(
-                tokens=tokens,
-                source=source,
-                indentation=indentation,
-                indent_word=indent_word,
-                key_token_strings=key_token_strings,
-                aggressive=aggressive)
-
-            if shortened is not None and shortened != source:
-                yield shortened
-
+    # First try the new token-based approach if experimental
     if experimental:
-        for shortened in _shorten_line_at_tokens_new(
-                tokens=tokens,
-                source=source,
-                indentation=indentation,
-                max_line_length=max_line_length):
+        for candidate in _shorten_line_at_tokens_new(tokens, source, indentation,
+                                                    max_line_length):
+            yield candidate
 
-            yield shortened
+    # Then try breaking at different operator groups
+    for operator_group in SHORTEN_OPERATOR_GROUPS:
+        candidate = _shorten_line_at_tokens(tokens, source, indentation,
+                                           indent_word, operator_group,
+                                           aggressive)
+        if candidate:
+            yield candidate
+
+    # Finally try the standard approach
+    for candidate in _shorten_line(tokens, source, indentation, indent_word,
+                                  aggressive, previous_line):
+        yield candidate
 
 
 def _shorten_line(tokens, source, indentation, indent_word,

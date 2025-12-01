@@ -4295,10 +4295,18 @@ def has_arithmetic_operator(line):
 
 def count_unbalanced_brackets(line):
     """Return number of unmatched open/close brackets."""
+    stack = []
     count = 0
-    for opening, closing in ['()', '[]', '{}']:
-        count += abs(line.count(opening) - line.count(closing))
-
+    bracket_pairs = {'(': ')', '[': ']', '{': '}'}
+    
+    for char in line:
+        if char in bracket_pairs:
+            stack.append(char)
+        elif char in bracket_pairs.values():
+            if not stack or bracket_pairs[stack.pop()] != char:
+                count += 1
+                
+    count += len(stack)
     return count
 
 

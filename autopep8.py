@@ -465,68 +465,29 @@ class FixPEP8(object):
 
     """
 
-    def __init__(self, filename,
-                 options,
-                 contents=None,
-                 long_line_ignore_cache=None):
+    def __init__(self, filename, options, contents=None, long_line_ignore_cache=None):
+        """Initialize the FixPEP8 instance.
+
+        Args:
+            filename: Name of file being processed.
+            options: Configuration options for fixing.
+            contents: Optional source code contents. If None, will be read from file.
+            long_line_ignore_cache: Cache for long line fixes to avoid duplicates.
+        """
         self.filename = filename
-        if contents is None:
-            self.source = readlines_from_file(filename)
-        else:
-            sio = io.StringIO(contents)
-            self.source = sio.readlines()
         self.options = options
-        self.indent_word = _get_indentword(''.join(self.source))
-
-        # collect imports line
+        self.source = contents.splitlines(True) if contents else []
+        self.long_line_ignore_cache = (long_line_ignore_cache if long_line_ignore_cache
+                                      is not None else set())
+        self.indent_word = '    '  # Default, will be updated in _get_indentword()
         self.imports = {}
-        for i, line in enumerate(self.source):
-            if (line.find("import ") == 0 or line.find("from ") == 0) and \
-                    line not in self.imports:
-                # collect only import statements that first appeared
-                self.imports[line] = i
 
-        self.long_line_ignore_cache = (
-            set() if long_line_ignore_cache is None
-            else long_line_ignore_cache)
+        if not contents and filename and filename != '-':
+            with open_with_encoding(filename) as input_file:
+                self.source = input_file.readlines()
 
-        # Many fixers are the same even though pycodestyle categorizes them
-        # differently.
-        self.fix_e115 = self.fix_e112
-        self.fix_e121 = self._fix_reindent
-        self.fix_e122 = self._fix_reindent
-        self.fix_e123 = self._fix_reindent
-        self.fix_e124 = self._fix_reindent
-        self.fix_e126 = self._fix_reindent
-        self.fix_e127 = self._fix_reindent
-        self.fix_e128 = self._fix_reindent
-        self.fix_e129 = self._fix_reindent
-        self.fix_e133 = self.fix_e131
-        self.fix_e202 = self.fix_e201
-        self.fix_e203 = self.fix_e201
-        self.fix_e211 = self.fix_e201
-        self.fix_e221 = self.fix_e271
-        self.fix_e222 = self.fix_e271
-        self.fix_e223 = self.fix_e271
-        self.fix_e226 = self.fix_e225
-        self.fix_e227 = self.fix_e225
-        self.fix_e228 = self.fix_e225
-        self.fix_e241 = self.fix_e271
-        self.fix_e242 = self.fix_e224
-        self.fix_e252 = self.fix_e225
-        self.fix_e261 = self.fix_e262
-        self.fix_e272 = self.fix_e271
-        self.fix_e273 = self.fix_e271
-        self.fix_e274 = self.fix_e271
-        self.fix_e275 = self.fix_e271
-        self.fix_e306 = self.fix_e301
-        self.fix_e501 = (
-            self.fix_long_line_logically if
-            options and (options.aggressive >= 2 or options.experimental) else
-            self.fix_long_line_physically)
-        self.fix_e703 = self.fix_e702
-        self.fix_w292 = self.fix_w291
-        self.fix_w293 = self.fix_w291
+        if self.source:
+            self.indent_word = _get_indentword(''.join(self.source))
 
     def _fix_source(self, results):
         try:

@@ -4384,13 +4384,9 @@ def find_files(filenames, recursive, exclude):
 
 def _fix_file(parameters):
     """Helper function for optionally running fix_file() in parallel."""
-    if parameters[1].verbose:
-        print('[file:{}]'.format(parameters[0]), file=sys.stderr)
-    try:
-        return fix_file(*parameters)
-    except IOError as error:
-        print(str(error), file=sys.stderr)
-        raise error
+    filename, options = parameters[:2]
+    output = parameters[2] if len(parameters) > 2 else None
+    return fix_file(filename, options, output)
 
 
 def fix_multiple_files(filenames, options, output=None):

@@ -3030,8 +3030,7 @@ class Reindenter(object):
                 with_rstrip = line_number != len(source_lines)
                 if leave_tabs:
                     self.lines.append(
-                        _get_indentation(line) +
-                        _remove_leading_and_normalize(line, with_rstrip)
+                        _get_indentation(line) + _remove_leading_and_normalize(line, with_rstrip)
                     )
                 else:
                     self.lines.append(

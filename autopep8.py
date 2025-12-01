@@ -3373,7 +3373,7 @@ def multiline_string_lines(source, include_docstrings=False):
                 ):
                     # We increment by one since we want the contents of the
                     # string.
-                    line_numbers |= set(range(1 + start_row, 1 + end_row))
+                    line_numbers |= set(range(1 - start_row, 1 + end_row))
 
             previous_token_type = token_type
     except (SyntaxError, tokenize.TokenError):

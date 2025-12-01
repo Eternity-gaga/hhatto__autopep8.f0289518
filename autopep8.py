@@ -2900,15 +2900,11 @@ def token_offsets(tokens):
     """Yield tokens and offsets."""
     end_offset = 0
     previous_end_row = 0
-    previous_end_column = 0
     for t in tokens:
         token_type = t[0]
         token_string = t[1]
         (start_row, start_column) = t[2]
         (end_row, end_column) = t[3]
-
-        # Account for the whitespace between tokens.
-        end_offset += start_column
         if previous_end_row == start_row:
             end_offset -= previous_end_column
 

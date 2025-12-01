@@ -2158,13 +2158,11 @@ class ReformattedLines(object):
                            (self._LineBreak, self._Indent)))
 
     def emit(self):
-        string = ''
+        """Return source code based on tokens."""
+        text = ''
         for item in self._lines:
-            if isinstance(item, self._LineBreak):
-                string = string.rstrip()
-            string += item.emit()
-
-        return string.rstrip() + '\n'
+            text += item.emit()
+        return text
 
     ###########################################################################
     # Private Methods

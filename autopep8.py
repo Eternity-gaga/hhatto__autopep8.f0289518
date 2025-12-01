@@ -3130,7 +3130,6 @@ class Reindenter(object):
         if self.index >= len(self.lines):
             line = ''
         else:
-            line = self.lines[self.index]
             self.index += 1
         return line
 

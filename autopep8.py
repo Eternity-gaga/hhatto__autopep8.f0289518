@@ -4308,7 +4308,6 @@ def split_at_offsets(line, offsets):
     Return list of strings.
 
     """
-    result = []
 
     previous_offset = 0
     current_offset = 0

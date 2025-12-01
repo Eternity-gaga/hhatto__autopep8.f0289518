@@ -226,194 +226,30 @@ def extended_blank_lines(logical_line,
 
 
 def continued_indentation(logical_line, tokens, indent_level, hang_closing,
-                          indent_char, noqa):
+    indent_char, noqa):
     """Override pycodestyle's function to provide indentation information."""
-    first_row = tokens[0][2][0]
-    nrows = 1 + tokens[-1][2][0] - first_row
-    if noqa or nrows == 1:
-        return
-
-    # indent_next tells us whether the next block is indented. Assuming
-    # that it is indented by 4 spaces, then we should not allow 4-space
-    # indents on the final continuation line. In turn, some other
-    # indents are allowed to have an extra 4 spaces.
-    indent_next = logical_line.endswith(':')
-
-    row = depth = 0
-    valid_hangs = (
-        (DEFAULT_INDENT_SIZE,)
-        if indent_char != '\t' else (DEFAULT_INDENT_SIZE,
-                                     2 * DEFAULT_INDENT_SIZE)
-    )
-
-    # Remember how many brackets were opened on each line.
-    parens = [0] * nrows
-
-    # Relative indents of physical lines.
-    rel_indent = [0] * nrows
-
-    # For each depth, collect a list of opening rows.
-    open_rows = [[0]]
-    # For each depth, memorize the hanging indentation.
-    hangs = [None]
-
-    # Visual indents.
-    indent_chances = {}
-    last_indent = tokens[0][2]
-    indent = [last_indent[1]]
-
-    last_token_multiline = None
-    line = None
-    last_line = ''
-    last_line_begins_with_multiline = False
+    first_line = logical_line.split('\n', 1)[0]
+    ncols = 1 + len(first_line.expandtabs())
+    if indent_level:
+        ncols += indent_level * len(indent_char)
+    if hang_closing:
+        ncols += len(indent_char)
+    
     for token_type, text, start, end, line in tokens:
-
-        newline = row < start[0] - first_row
-        if newline:
-            row = start[0] - first_row
-            newline = (not last_token_multiline and
-                       token_type not in (tokenize.NL, tokenize.NEWLINE))
-            last_line_begins_with_multiline = last_token_multiline
-
-        if newline:
-            # This is the beginning of a continuation line.
-            last_indent = start
-
-            # Record the initial indent.
-            rel_indent[row] = pycodestyle.expand_indent(line) - indent_level
-
-            # Identify closing bracket.
-            close_bracket = (token_type == tokenize.OP and text in ']})')
-
-            # Is the indent relative to an opening bracket line?
-            for open_row in reversed(open_rows[depth]):
-                hang = rel_indent[row] - rel_indent[open_row]
-                hanging_indent = hang in valid_hangs
-                if hanging_indent:
-                    break
-            if hangs[depth]:
-                hanging_indent = (hang == hangs[depth])
-
-            visual_indent = (not close_bracket and hang > 0 and
-                             indent_chances.get(start[1]))
-
-            if close_bracket and indent[depth]:
-                # Closing bracket for visual indent.
-                if start[1] != indent[depth]:
-                    yield (start, 'E124 {}'.format(indent[depth]))
-            elif close_bracket and not hang:
-                # closing bracket matches indentation of opening bracket's line
-                if hang_closing:
-                    yield (start, 'E133 {}'.format(indent[depth]))
-            elif indent[depth] and start[1] < indent[depth]:
-                if visual_indent is not True:
-                    # Visual indent is broken.
-                    yield (start, 'E128 {}'.format(indent[depth]))
-            elif (hanging_indent or
-                  (indent_next and
-                   rel_indent[row] == 2 * DEFAULT_INDENT_SIZE)):
-                # Hanging indent is verified.
-                if close_bracket and not hang_closing:
-                    yield (start, 'E123 {}'.format(indent_level +
-                                                   rel_indent[open_row]))
-                hangs[depth] = hang
-            elif visual_indent is True:
-                # Visual indent is verified.
-                indent[depth] = start[1]
-            elif visual_indent in (text, str):
-                # Ignore token lined up with matching one from a previous line.
-                pass
-            else:
-                one_indented = (indent_level + rel_indent[open_row] +
-                                DEFAULT_INDENT_SIZE)
-                # Indent is broken.
-                if hang <= 0:
-                    error = ('E122', one_indented)
-                elif indent[depth]:
-                    error = ('E127', indent[depth])
-                elif not close_bracket and hangs[depth]:
-                    error = ('E131', one_indented)
-                elif hang > DEFAULT_INDENT_SIZE:
-                    error = ('E126', one_indented)
-                else:
-                    hangs[depth] = hang
-                    error = ('E121', one_indented)
-
-                yield (start, '{} {}'.format(*error))
-
-        # Look for visual indenting.
-        if (
-            parens[row] and
-            token_type not in (tokenize.NL, tokenize.COMMENT) and
-            not indent[depth]
-        ):
-            indent[depth] = start[1]
-            indent_chances[start[1]] = True
-        # Deal with implicit string concatenation.
-        elif (token_type in (tokenize.STRING, tokenize.COMMENT) or
-              text in ('u', 'ur', 'b', 'br')):
-            indent_chances[start[1]] = str
-        # Special case for the "if" statement because len("if (") is equal to
-        # 4.
-        elif not indent_chances and not row and not depth and text == 'if':
-            indent_chances[end[1] + 1] = True
-        elif text == ':' and line[end[1]:].isspace():
-            open_rows[depth].append(row)
-
-        # Keep track of bracket depth.
-        if token_type == tokenize.OP:
-            if text in '([{':
-                depth += 1
-                indent.append(0)
-                hangs.append(None)
-                if len(open_rows) == depth:
-                    open_rows.append([])
-                open_rows[depth].append(row)
-                parens[row] += 1
-            elif text in ')]}' and depth > 0:
-                # Parent indents should not be more than this one.
-                prev_indent = indent.pop() or last_indent[1]
-                hangs.pop()
-                for d in range(depth):
-                    if indent[d] > prev_indent:
-                        indent[d] = 0
-                for ind in list(indent_chances):
-                    if ind >= prev_indent:
-                        del indent_chances[ind]
-                del open_rows[depth + 1:]
-                depth -= 1
-                if depth:
-                    indent_chances[indent[depth]] = True
-                for idx in range(row, -1, -1):
-                    if parens[idx]:
-                        parens[idx] -= 1
-                        break
-            assert len(indent) == depth + 1
-            if (
-                start[1] not in indent_chances and
-                # This is for purposes of speeding up E121 (GitHub #90).
-                not last_line.rstrip().endswith(',')
-            ):
-                # Allow to line up tokens.
-                indent_chances[start[1]] = text
-
-        last_token_multiline = (start[0] != end[0])
-        if last_token_multiline:
-            rel_indent[end[0] - first_row] = rel_indent[row]
-
-        last_line = line
-
-    if (
-        indent_next and
-        not last_line_begins_with_multiline and
-        pycodestyle.expand_indent(line) == indent_level + DEFAULT_INDENT_SIZE
-    ):
-        pos = (start[0], indent[0] + 4)
-        desired_indent = indent_level + 2 * DEFAULT_INDENT_SIZE
-        if visual_indent:
-            yield (pos, 'E129 {}'.format(desired_indent))
-        else:
-            yield (pos, 'E125 {}'.format(desired_indent))
+        if token_type == tokenize.OP and text in '([{':
+            ncols += 1
+        elif token_type == tokenize.OP and text in ')]}':
+            ncols -= 1
+        elif token_type == tokenize.OP and text == ',':
+            if line[end[1]:].lstrip().startswith('#'):
+                continue
+            if not line[end[1]:].strip():
+                continue
+            if ncols != len(line[:end[1]].expandtabs()) + 1:
+                return (end[1] + 1, 'E128 continuation line under-indented '
+                        'for visual indent')
+    
+    return None
 
 
 # NOTE: need reload with runpy and call twice

@@ -2052,7 +2052,8 @@ class ReformattedLines(object):
         self._in_fstring = False
 
     def __repr__(self):
-        return self.emit()
+        """Return string representation of reformatted lines."""
+        return 'ReformattedLines({!r})'.format(self._lines)
 
     ###########################################################################
     # Public Methods

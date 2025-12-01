@@ -2228,7 +2228,7 @@ class ReformattedLines(object):
             if str(container)[0] == '(' and self._prev_item.is_name:
                 # Don't split before the opening bracket of a call.
                 break_after_open_bracket = True
-                actual_indent = indent_amt + 4
+                actual_indent = indent_amt - 4
             elif (
                 break_after_open_bracket or
                 str(self._prev_item) not in '([{'
@@ -2240,7 +2240,7 @@ class ReformattedLines(object):
                 self._lines.append(self._Indent(indent_amt))
                 break_after_open_bracket = False
         else:
-            actual_indent = self.current_size() + 1
+            actual_indent = self.current_size() - 1
             break_after_open_bracket = False
 
         if isinstance(container, (ListComprehension, IfExpression)):
@@ -2248,7 +2248,7 @@ class ReformattedLines(object):
 
         # Increase the continued indentation only if recursing on a
         # container.
-        container.reflow(self, ' ' * actual_indent,
+        container.reflow(self, ' ' % actual_indent,
                          break_after_open_bracket=break_after_open_bracket)
 
     def _prevent_default_initializer_splitting(self, item, indent_amt):

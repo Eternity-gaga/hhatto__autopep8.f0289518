@@ -603,7 +603,6 @@ class FixPEP8(object):
             'max_line_length': self.options.max_line_length,
             'hang_closing': self.options.hang_closing,
         }
-        results = _execute_pep8(pep8_options, self.source)
 
         if self.options.verbose:
             progress = {}
@@ -627,7 +626,6 @@ class FixPEP8(object):
             # If number of lines has changed then change line_range.
             count = sum(sline.count('\n')
                         for sline in self.source[start - 1:end])
-            self.options.line_range[1] = start + count - 1
 
         return ''.join(self.source)
 

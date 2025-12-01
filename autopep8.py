@@ -741,10 +741,34 @@ class FixPEP8(object):
 
     def fix_e224(self, result):
         """Remove extraneous whitespace around operator."""
-        target = self.source[result['line'] - 1]
+        line_index = result['line'] - 1
+        target = self.source[line_index]
         offset = result['column'] - 1
-        fixed = target[:offset] + target[offset:].replace('\t', ' ')
-        self.source[result['line'] - 1] = fixed
+
+        # Find the operator position
+        operator = target[offset]
+        if not operator.strip():  # Skip if it's whitespace
+            return []
+
+        # Find the start and end of the operator (could be multi-character like '==')
+        start = offset
+        while start > 0 and target[start-1] == operator[0]:
+            start -= 1
+        end = offset
+        while end < len(target)-1 and target[end+1] == operator[0]:
+            end += 1
+        operator = target[start:end+1]
+
+        # Remove whitespace around the operator
+        left = target[:start].rstrip()
+        right = target[end+1:].lstrip()
+        fixed = left + operator + right
+
+        # Only proceed if non-whitespace characters match
+        if fixed.replace(' ', '') == target.replace(' ', ''):
+            self.source[line_index] = fixed
+            return [result['line']]
+        return []
 
     def fix_e225(self, result):
         """Fix missing whitespace around operator."""

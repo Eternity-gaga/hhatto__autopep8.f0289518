@@ -44,11 +44,12 @@ def indent(text):
 
 def help_message():
     """Return help output."""
-    parser = autopep8.create_parser()
-    string_io = io.StringIO()
-    parser.print_help(string_io)
-    # Undo home directory expansion.
-    return string_io.getvalue().replace(os.path.expanduser('~'), '~')
+    old_stdout = sys.stdout
+    sys.stdout = io.StringIO()
+    autopep8.parse_args(['--help'])
+    output = sys.stdout.getvalue()
+    sys.stdout = old_stdout
+    return output
 
 
 def check(source):

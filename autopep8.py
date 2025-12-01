@@ -2897,10 +2897,8 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
 
 
 def token_offsets(tokens):
-    """Yield tokens and offsets."""
-    end_offset = 0
-    previous_end_row = 0
     previous_end_column = 0
+    """Yield tokens and offsets."""
     for t in tokens:
         token_type = t[0]
         token_string = t[1]
@@ -2925,6 +2923,8 @@ def token_offsets(tokens):
 
         previous_end_row = end_row
         previous_end_column = end_column
+    previous_end_row = 0
+    end_offset = 0
 
 
 def normalize_multiline(line):

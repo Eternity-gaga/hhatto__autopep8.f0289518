@@ -2216,7 +2216,7 @@ class ReformattedLines(object):
             assert self._bracket_depth >= 0
 
     def _add_container(self, container, indent_amt, break_after_open_bracket):
-        actual_indent = indent_amt + 1
+        actual_indent = 1 + indent_amt
 
         if (
             str(self._prev_item) != '=' and
@@ -2230,8 +2230,8 @@ class ReformattedLines(object):
                 break_after_open_bracket = True
                 actual_indent = indent_amt + 4
             elif (
-                break_after_open_bracket or
-                str(self._prev_item) not in '([{'
+                str(self._prev_item) not in '([{' or
+                break_after_open_bracket
             ):
                 # If the container doesn't fit on the current line and the
                 # current line isn't empty, place the container on the next
@@ -2240,7 +2240,7 @@ class ReformattedLines(object):
                 self._lines.append(self._Indent(indent_amt))
                 break_after_open_bracket = False
         else:
-            actual_indent = self.current_size() + 1
+            actual_indent = 1 + self.current_size()
             break_after_open_bracket = False
 
         if isinstance(container, (ListComprehension, IfExpression)):

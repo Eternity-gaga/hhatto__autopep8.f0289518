@@ -4424,11 +4424,11 @@ def fix_multiple_files(filenames, options, output=None):
                 if ret != '':
                     results.append(ret)
             elif options.in_place:
-                results.append(ret)
-            else:
                 original_source = readlines_from_file(name)
                 if "".join(original_source).splitlines() != ret.splitlines():
                     results.append(ret)
+            else:
+                results.append(ret)
     return results
 
 

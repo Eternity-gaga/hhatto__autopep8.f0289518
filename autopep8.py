@@ -2292,30 +2292,24 @@ class ReformattedLines(object):
 
     def _split_after_delimiter(self, item, indent_amt):
         """Split the line only after a delimiter."""
-        self._delete_whitespace()
-
-        if self.fits_on_current_line(item.size):
+        if not self._lines or not isinstance(self._prev_item, Atom):
             return
 
-        last_space = None
-        for current_item in reversed(self._lines):
-            if (
-                last_space and
-                (not isinstance(current_item, Atom) or
-                 not current_item.is_colon)
-            ):
-                break
-            else:
-                last_space = None
-            if isinstance(current_item, self._Space):
-                last_space = current_item
-            if isinstance(current_item, (self._LineBreak, self._Indent)):
-                return
-
-        if not last_space:
+        prev_text = str(self._prev_item)
+        if prev_text not in ',:([{}])':
             return
 
-        self.add_line_break_at(self._lines.index(last_space), indent_amt)
+        # Don't split if the previous item is an opening bracket and the current
+        # item is a closing bracket.
+        if (prev_text in '([{' and
+                str(item) in {'}])'}.get(prev_text, '')):
+            return
+
+        # Find the index of the previous item.
+        prev_index = self._lines.index(self._prev_item)
+
+        # Insert a line break after the delimiter.
+        self.add_line_break_at(prev_index + 1, indent_amt)
 
     def _enforce_space(self, item):
         """Enforce a space in certain situations.

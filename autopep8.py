@@ -2292,12 +2292,14 @@ class ReformattedLines(object):
 
     def _split_after_delimiter(self, item, indent_amt):
         """Split the line only after a delimiter."""
-        self._delete_whitespace()
 
-        if self.fits_on_current_line(item.size):
+        if not last_space:
             return
 
         last_space = None
+        self._delete_whitespace()
+
+        self.add_line_break_at(self._lines.index(last_space), indent_amt)
         for current_item in reversed(self._lines):
             if (
                 last_space and
@@ -2312,10 +2314,8 @@ class ReformattedLines(object):
             if isinstance(current_item, (self._LineBreak, self._Indent)):
                 return
 
-        if not last_space:
+        if self.fits_on_current_line(item.size):
             return
-
-        self.add_line_break_at(self._lines.index(last_space), indent_amt)
 
     def _enforce_space(self, item):
         """Enforce a space in certain situations.

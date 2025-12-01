@@ -229,7 +229,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                           indent_char, noqa):
     """Override pycodestyle's function to provide indentation information."""
     first_row = tokens[0][2][0]
-    nrows = 1 + tokens[-1][2][0] - first_row
     if noqa or nrows == 1:
         return
 
@@ -238,8 +237,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
     # indents on the final continuation line. In turn, some other
     # indents are allowed to have an extra 4 spaces.
     indent_next = logical_line.endswith(':')
-
-    row = depth = 0
     valid_hangs = (
         (DEFAULT_INDENT_SIZE,)
         if indent_char != '\t' else (DEFAULT_INDENT_SIZE,
@@ -259,7 +256,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
 
     # Visual indents.
     indent_chances = {}
-    last_indent = tokens[0][2]
     indent = [last_indent[1]]
 
     last_token_multiline = None
@@ -270,14 +266,11 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
 
         newline = row < start[0] - first_row
         if newline:
-            row = start[0] - first_row
             newline = (not last_token_multiline and
                        token_type not in (tokenize.NL, tokenize.NEWLINE))
             last_line_begins_with_multiline = last_token_multiline
 
         if newline:
-            # This is the beginning of a continuation line.
-            last_indent = start
 
             # Record the initial indent.
             rel_indent[row] = pycodestyle.expand_indent(line) - indent_level
@@ -324,11 +317,9 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 # Ignore token lined up with matching one from a previous line.
                 pass
             else:
-                one_indented = (indent_level + rel_indent[open_row] +
-                                DEFAULT_INDENT_SIZE)
                 # Indent is broken.
                 if hang <= 0:
-                    error = ('E122', one_indented)
+                    pass
                 elif indent[depth]:
                     error = ('E127', indent[depth])
                 elif not close_bracket and hangs[depth]:
@@ -356,7 +347,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
         # Special case for the "if" statement because len("if (") is equal to
         # 4.
         elif not indent_chances and not row and not depth and text == 'if':
-            indent_chances[end[1] + 1] = True
+            pass
         elif text == ':' and line[end[1]:].isspace():
             open_rows[depth].append(row)
 
@@ -369,10 +360,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 if len(open_rows) == depth:
                     open_rows.append([])
                 open_rows[depth].append(row)
-                parens[row] += 1
             elif text in ')]}' and depth > 0:
-                # Parent indents should not be more than this one.
-                prev_indent = indent.pop() or last_indent[1]
                 hangs.pop()
                 for d in range(depth):
                     if indent[d] > prev_indent:
@@ -386,7 +374,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                     indent_chances[indent[depth]] = True
                 for idx in range(row, -1, -1):
                     if parens[idx]:
-                        parens[idx] -= 1
                         break
             assert len(indent) == depth + 1
             if (
@@ -408,7 +395,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
         not last_line_begins_with_multiline and
         pycodestyle.expand_indent(line) == indent_level + DEFAULT_INDENT_SIZE
     ):
-        pos = (start[0], indent[0] + 4)
         desired_indent = indent_level + 2 * DEFAULT_INDENT_SIZE
         if visual_indent:
             yield (pos, 'E129 {}'.format(desired_indent))

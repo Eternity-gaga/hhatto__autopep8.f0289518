@@ -2637,17 +2637,12 @@ class DictOrSet(Container):
 
 
 class ListComprehension(Container):
-
     """A high-level representation of a list comprehension."""
 
     @property
     def size(self):
-        length = 0
-        for item in self._items:
-            if isinstance(item, IfExpression):
-                break
-            length += item.size
-        return length
+        """TODO: Implement this function"""
+        pass
 
 
 class IfExpression(Container):

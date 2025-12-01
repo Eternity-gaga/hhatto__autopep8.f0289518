@@ -2361,7 +2361,8 @@ class Atom(object):
         return self._atom.token_string
 
     def __len__(self):
-        return self.size
+        """Return length of the atom's token string."""
+        return len(self._atom.token_string)
 
     def reflow(
         self, reflowed_lines, continued_indent, extent,

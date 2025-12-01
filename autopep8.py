@@ -3598,7 +3598,6 @@ def fix_file(filename, options=None, output=None, apply_config=False):
     if options.diff:
         new = io.StringIO(fixed_source)
         new = new.readlines()
-        diff = get_diff_text(original_source, new, filename)
         if output:
             output.write(diff)
             output.flush()
@@ -3607,10 +3606,6 @@ def fix_file(filename, options=None, output=None, apply_config=False):
         return diff
     elif options.in_place:
         original = "".join(original_source).splitlines()
-        fixed = fixed_source.splitlines()
-        original_source_last_line = (
-            original_source[-1].split("\n")[-1] if original_source else ""
-        )
         fixed_source_last_line = fixed_source.split("\n")[-1]
         if original != fixed or (
             original_source_last_line != fixed_source_last_line

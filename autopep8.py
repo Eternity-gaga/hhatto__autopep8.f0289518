@@ -2012,6 +2012,7 @@ class ReformattedLines(object):
         """Represent an indentation in the atom stream."""
 
         def __init__(self, indent_amt):
+            """Initialize with given indentation amount."""
             self._indent_amt = indent_amt
 
         def emit(self):

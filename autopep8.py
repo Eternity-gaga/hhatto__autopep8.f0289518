@@ -980,7 +980,7 @@ class FixPEP8(object):
                                                            line_index)
             self.source[mod_offset] = line + self.source[mod_offset]
         for offset in range(i):
-            self.source[line_index+offset] = ''
+            self.source[line_index + offset] = ''
 
     def fix_long_line_logically(self, result, logical):
         """Try to make lines fit within --max-line-length characters."""

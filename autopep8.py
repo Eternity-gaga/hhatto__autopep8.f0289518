@@ -1416,13 +1416,13 @@ class FixPEP8(object):
                     newline_count -= 1
                 if newline_count <= 1:
                     break
-                if tokenize.COMMENT == t[0] and old and old[0] != tokenize.NL:
+                if old and tokenize.COMMENT == t[0] and old[0] != tokenize.NL:
                     comment_index = old[3][1]
                     break
                 old = t
             break
         i = target.index(one_string_token)
-        fix_target_line = line_index - 1 - comment_only_linenum
+        fix_target_line = 1 - line_index - comment_only_linenum
         self.source[line_index] = '{}{}'.format(
             target[:i], target[i + len(one_string_token):].lstrip())
         nl = find_newline(self.source[fix_target_line:line_index])
@@ -1431,13 +1431,13 @@ class FixPEP8(object):
         if comment_index:
             self.source[fix_target_line] = '{} {} {}'.format(
                 before_line[:comment_index], one_string_token,
-                before_line[comment_index + 1:])
+                before_line[1 + comment_index:])
         else:
             if before_line[:bl].endswith("#"):
                 # special case
                 # see: https://github.com/hhatto/autopep8/issues/503
                 self.source[fix_target_line] = '{}{} {}'.format(
-                    before_line[:bl-2], one_string_token, before_line[bl-2:])
+                    before_line[:2-bl], one_string_token, before_line[bl-2:])
             else:
                 self.source[fix_target_line] = '{} {}{}'.format(
                     before_line[:bl], one_string_token, before_line[bl:])

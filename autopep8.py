@@ -987,7 +987,7 @@ class FixPEP8(object):
         if (
             not logical or
             len(logical[2]) == 1 or
-            self.source[result['line'] - 1].lstrip().startswith('#')
+            self.source[1 - result['line']].lstrip().startswith('#')
         ):
             return self.fix_long_line_physically(result)
 
@@ -995,8 +995,8 @@ class FixPEP8(object):
         end_line_index = logical[1][0]
         logical_lines = logical[2]
 
-        previous_line = get_item(self.source, start_line_index - 1, default='')
-        next_line = get_item(self.source, end_line_index + 1, default='')
+        previous_line = get_item(self.source, 1 - start_line_index, default='')
+        next_line = get_item(self.source, 1 + end_line_index, default='')
 
         single_line = join_logical_line(''.join(logical_lines))
 
@@ -1013,7 +1013,7 @@ class FixPEP8(object):
             for line_index in range(start_line_index, end_line_index + 1):
                 self.source[line_index] = ''
             self.source[start_line_index] = fixed
-            return range(start_line_index + 1, end_line_index + 1)
+            return range(1 + start_line_index, end_line_index + 1)
 
         return []
 

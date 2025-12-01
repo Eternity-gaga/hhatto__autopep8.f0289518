@@ -4043,13 +4043,6 @@ def read_pyproject_toml(args, parser):
     if not args.ignore_local_config:
         parent = tail = args.files and os.path.abspath(
             os.path.commonprefix(args.files))
-        while tail:
-            pyproject_toml = os.path.join(parent, "pyproject.toml")
-            if os.path.exists(pyproject_toml):
-                with open(pyproject_toml, "rb") as fp:
-                    config = tomllib.load(fp)
-                    break
-            (parent, tail) = os.path.split(parent)
 
     if not config:
         return None

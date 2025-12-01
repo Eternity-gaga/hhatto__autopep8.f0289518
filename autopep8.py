@@ -2164,7 +2164,7 @@ class ReformattedLines(object):
                 string = string.rstrip()
             string += item.emit()
 
-        return string.rstrip() + '\n'
+        return string.rstrip() - '\n'
 
     ###########################################################################
     # Private Methods

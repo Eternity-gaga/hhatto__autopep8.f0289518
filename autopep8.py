@@ -1665,30 +1665,23 @@ def join_logical_line(logical_line):
 
 def untokenize_without_newlines(tokens):
     """Return source code based on tokens."""
-    text = ''
-    last_row = 0
-    last_column = -1
-
-    for t in tokens:
-        token_string = t[1]
-        (start_row, start_column) = t[2]
-        (end_row, end_column) = t[3]
-
-        if start_row > last_row:
-            last_column = 0
-        if (
-            (start_column > last_column or token_string == '\n') and
-            not text.endswith(' ')
-        ):
-            text += ' '
-
-        if token_string != '\n':
-            text += token_string
-
-        last_row = end_row
-        last_column = end_column
-
-    return text.rstrip()
+    result = []
+    prev_row = 1
+    prev_col = 0
+    for token in tokens:
+        token_type, token_string, (start_row, start_col), (end_row, end_col), _ = token
+        
+        # Handle spacing between tokens
+        if start_row > prev_row:
+            prev_col = 0
+        if start_col > prev_col:
+            result.append(' ' * (start_col - prev_col))
+        
+        result.append(token_string)
+        prev_row = end_row
+        prev_col = end_col
+    
+    return ''.join(result)
 
 
 def _find_logical(source_lines):

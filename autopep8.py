@@ -1155,23 +1155,34 @@ class FixPEP8(object):
         """Fix comparison with None."""
         (line_index, offset, target) = get_index_offset_contents(result,
                                                                  self.source)
-
-        right_offset = offset + 2
-        if right_offset >= len(target):
+    
+        # Check if it's a comparison with None
+        if 'None' not in target[offset:]:
             return []
-
-        left = target[:offset].rstrip()
-        center = target[offset:right_offset]
-        right = target[right_offset:].lstrip()
-
-        if center.strip() == '==':
-            new_center = 'is'
-        elif center.strip() == '!=':
-            new_center = 'is not'
-        else:
+    
+        # Find the operator position
+        operator_pos = offset
+        while operator_pos < len(target) and target[operator_pos] not in ('=', '!'):
+            operator_pos += 1
+    
+        if operator_pos >= len(target) - 1:
             return []
-
-        self.source[line_index] = ' '.join([left, new_center, right])
+    
+        operator = target[operator_pos:operator_pos+2]
+        if operator not in ('==', '!='):
+            return []
+    
+        # Replace the operator
+        new_operator = 'is' if operator == '==' else 'is not'
+        fixed_line = target[:operator_pos] + new_operator + target[operator_pos+2:]
+    
+        # Only proceed if non-whitespace characters match
+        if (fixed_line.replace(' ', '') == target.replace(' ', '') and
+            _get_indentation(fixed_line) == _get_indentation(target)):
+            self.source[line_index] = fixed_line
+            return [line_index + 1]  # Return modified line number (1-based)
+    
+        return []
 
     def fix_e712(self, result):
         """Fix (trivial case of) comparison with boolean."""

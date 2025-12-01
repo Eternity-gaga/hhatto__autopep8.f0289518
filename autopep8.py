@@ -3028,16 +3028,6 @@ class Reindenter(object):
             else:
                 # Only expand leading tabs.
                 with_rstrip = line_number != len(source_lines)
-                if leave_tabs:
-                    self.lines.append(
-                        _get_indentation(line) +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-                else:
-                    self.lines.append(
-                        _get_indentation(line).expandtabs() +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
 
         self.lines.insert(0, None)
         self.index = 1  # index into self.lines of next line

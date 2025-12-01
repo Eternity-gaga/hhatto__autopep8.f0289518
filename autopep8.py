@@ -1378,8 +1378,6 @@ class FixPEP8(object):
             return
         # find comment
         comment_index = 0
-        found_not_comment_only_line = False
-        comment_only_linenum = 0
         for i in range(5):
             # NOTE: try to parse code in 5 times
             if (line_index - i) < 0:
@@ -1400,7 +1398,6 @@ class FixPEP8(object):
                 ts = generate_tokens("".join(self.source[from_index:to_index]))
             except (SyntaxError, tokenize.TokenError):
                 continue
-            newline_count = 0
             newline_index = []
             for index, t in enumerate(ts):
                 if t[0] in (tokenize.NEWLINE, tokenize.NL):
@@ -1410,19 +1407,14 @@ class FixPEP8(object):
                 tts = ts[newline_index[-3]:]
             else:
                 tts = ts
-            old = []
             for t in tts:
                 if t[0] in (tokenize.NEWLINE, tokenize.NL):
                     newline_count -= 1
                 if newline_count <= 1:
                     break
                 if tokenize.COMMENT == t[0] and old and old[0] != tokenize.NL:
-                    comment_index = old[3][1]
                     break
-                old = t
             break
-        i = target.index(one_string_token)
-        fix_target_line = line_index - 1 - comment_only_linenum
         self.source[line_index] = '{}{}'.format(
             target[:i], target[i + len(one_string_token):].lstrip())
         nl = find_newline(self.source[fix_target_line:line_index])

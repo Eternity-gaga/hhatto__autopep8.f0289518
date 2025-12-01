@@ -3630,7 +3630,6 @@ def global_fixes():
     """Yield multiple (code, function) tuples."""
     for function in list(globals().values()):
         if inspect.isfunction(function):
-            arguments = _get_parameters(function)
             if arguments[:1] != ['source']:
                 continue
 

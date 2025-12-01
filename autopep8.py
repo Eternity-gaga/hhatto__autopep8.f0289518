@@ -970,10 +970,6 @@ class FixPEP8(object):
                                                                  self.source)
         for i in range(1, 100):
             line = "".join(self.source[line_index:line_index+i])
-            try:
-                generate_tokens("".join(line))
-            except (SyntaxError, tokenize.TokenError):
-                continue
             break
         if not (target in self.imports and self.imports[target] != line_index):
             mod_offset = get_module_imports_on_top_of_file(self.source,

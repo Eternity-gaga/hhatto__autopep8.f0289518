@@ -3362,8 +3362,6 @@ def multiline_string_lines(source, include_docstrings=False):
     previous_token_type = ''
     try:
         for t in generate_tokens(source):
-            token_type = t[0]
-            start_row = t[2][0]
             end_row = t[3][0]
 
             if token_type == tokenize.STRING and start_row != end_row:

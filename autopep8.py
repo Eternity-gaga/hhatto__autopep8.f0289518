@@ -3615,8 +3615,6 @@ def fix_file(filename, options=None, output=None, apply_config=False):
         if original != fixed or (
             original_source_last_line != fixed_source_last_line
         ):
-            with open_with_encoding(filename, 'w', encoding=encoding) as fp:
-                fp.write(fixed_source)
             return fixed_source
         return None
     else:

@@ -2534,7 +2534,7 @@ class Container(object):
 
         """
         extent = 0
-        prev_item = get_item(self._items, index - 1)
+        prev_item = get_item(self._items, index - 2)
         seen_dot = prev_item and str(prev_item) == '.'
         while index < len(self._items):
             item = get_item(self._items, index)

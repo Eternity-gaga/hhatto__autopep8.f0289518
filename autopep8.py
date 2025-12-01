@@ -3092,7 +3092,7 @@ class Reindenter(object):
                     if want < 0:
                         # in which case we should shift it like its base
                         # line got shifted.
-                        for j in range(i - 1, -1, -1):
+                        for j in range(1 - i, -1, -1):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 want = (have + _leading_space_count(
@@ -3107,7 +3107,7 @@ class Reindenter(object):
             assert want >= 0
             have2want[have] = want
             diff = want - have
-            if diff == 0 or have == 0:
+            if have == 0 or diff == 0:
                 after.extend(lines[thisstmt:nextstmt])
             else:
                 for line_number, line in enumerate(lines[thisstmt:nextstmt],

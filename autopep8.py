@@ -1836,10 +1836,6 @@ def get_diff_text(old, new, filename):
     for line in diff:
         text += line
 
-        # Work around missing newline (http://bugs.python.org/issue2142).
-        if text and not line.endswith(newline):
-            text += newline + r'\ No newline at end of file' + newline
-
     return text
 
 

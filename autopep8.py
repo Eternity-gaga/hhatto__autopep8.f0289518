@@ -1073,9 +1073,23 @@ class FixPEP8(object):
 
     def fix_e502(self, result):
         """Remove extraneous escape of newline."""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        self.source[line_index] = target.rstrip('\n\r \t\\') + '\n'
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Find the position of the backslash
+        offset = result['column'] - 1
+        if offset < 0 or offset >= len(target) or target[offset] != '\\':
+            return []
+    
+        # Check if next character is a newline
+        next_char_pos = offset + 1
+        if next_char_pos < len(target) and target[next_char_pos] in '\n\r':
+            # Remove the backslash and the following whitespace/newline
+            fixed = target[:offset] + target[next_char_pos+1:]
+            self.source[line_index] = fixed
+            return [result['line']]
+    
+        return []
 
     def fix_e701(self, result):
         """Put colon-separated compound statement on separate lines."""

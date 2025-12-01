@@ -3508,8 +3508,6 @@ def fix_code(source, options=None, encoding=None, apply_config=False):
 
     if not isinstance(source, str):
         source = source.decode(encoding or get_encoding())
-
-    sio = io.StringIO(source)
     return fix_lines(sio.readlines(), options=options)
 
 

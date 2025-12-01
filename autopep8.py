@@ -1749,6 +1749,10 @@ def get_item(items, index, default=None):
 
 def reindent(source, indent_size, leave_tabs=False):
     """Reindent all lines."""
+    if indent_size < 1:
+        return source
+
+    lines = source.splitlines(True)
     reindenter = Reindenter(source, leave_tabs)
     return reindenter.run(indent_size)
 

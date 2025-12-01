@@ -2818,80 +2818,42 @@ def _shorten_line_at_tokens_new(tokens, source, indentation,
 
 
 def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
-                            key_token_strings, aggressive):
+    key_token_strings, aggressive):
     """Separate line by breaking at tokens in key_token_strings.
 
     The input is expected to be free of newlines except for inside
     multiline strings and at the end.
 
     """
-    offsets = []
-    for (index, _t) in enumerate(token_offsets(tokens)):
-        (token_type,
-         token_string,
-         start_offset,
-         end_offset) = _t
+    indent = _get_indentation(source)
+    source = source[len(indent):]
+    assert source.lstrip() == source
+    assert not source.lstrip().startswith('#')
 
-        assert token_type != token.INDENT
+    # Check for partial multiline.
+    tokens = list(generate_tokens(source))
 
-        if token_string in key_token_strings:
-            # Do not break in containers with zero or one items.
-            unwanted_next_token = {
-                '(': ')',
-                '[': ']',
-                '{': '}'}.get(token_string)
-            if unwanted_next_token:
-                if (
-                    get_item(tokens,
-                             index + 1,
-                             default=[None, None])[1] == unwanted_next_token or
-                    get_item(tokens,
-                             index + 2,
-                             default=[None, None])[1] == unwanted_next_token
-                ):
-                    continue
+    for (token_type, token_string, start_offset, end_offset) in token_offsets(tokens):
+        if token_type == tokenize.OP and token_string in key_token_strings:
+            first = source[:end_offset]
+            second = source[end_offset:]
 
-            if (
-                index > 2 and token_string == '(' and
-                tokens[index - 1][1] in ',(%['
-            ):
-                # Don't split after a tuple start, or before a tuple start if
-                # the tuple is in a list.
+            if not second.strip():
                 continue
 
-            if end_offset < len(source) - 1:
-                # Don't split right before newline.
-                offsets.append(end_offset)
-        else:
-            # Break at adjacent strings. These were probably meant to be on
-            # separate lines in the first place.
-            previous_token = get_item(tokens, index - 1)
-            if (
-                token_type == tokenize.STRING and
-                previous_token and previous_token[0] == tokenize.STRING
-            ):
-                offsets.append(start_offset)
+            second_indent = indentation
+            if first.rstrip().endswith('('):
+                second_indent += indent_word
+            elif '(' in first:
+                second_indent += ' ' * (1 + first.find('('))
+            else:
+                second_indent += indent_word
 
-    current_indent = None
-    fixed = None
-    for line in split_at_offsets(source, offsets):
-        if fixed:
-            fixed += '\n' + current_indent + line
+            fixed = first + '\n' + second_indent + second.lstrip()
 
-            for symbol in '([{':
-                if line.endswith(symbol):
-                    current_indent += indent_word
-        else:
-            # First line.
-            fixed = line
-            assert not current_indent
-            current_indent = indent_word
-
-    assert fixed is not None
-
-    if check_syntax(normalize_multiline(fixed)
-                    if aggressive > 1 else fixed):
-        return indentation + fixed
+            # Only fix if syntax is okay.
+            if check_syntax(normalize_multiline(fixed) if aggressive else fixed):
+                return indent + fixed
 
     return None
 

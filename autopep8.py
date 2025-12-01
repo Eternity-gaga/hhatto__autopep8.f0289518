@@ -2734,14 +2734,6 @@ def _parse_tokens(tokens):
             # There's only one newline and it's at the end.
             break
 
-        if tok.token_string in '([{':
-            (container, index) = _parse_container(tokens, index)
-            if not container:
-                return None
-            parsed_tokens.append(container)
-        else:
-            parsed_tokens.append(Atom(tok))
-
         index += 1
 
     return parsed_tokens

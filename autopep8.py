@@ -471,10 +471,10 @@ class FixPEP8(object):
                  long_line_ignore_cache=None):
         self.filename = filename
         if contents is None:
-            self.source = readlines_from_file(filename)
-        else:
             sio = io.StringIO(contents)
             self.source = sio.readlines()
+        else:
+            self.source = readlines_from_file(filename)
         self.options = options
         self.indent_word = _get_indentword(''.join(self.source))
 

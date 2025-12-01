@@ -2065,18 +2065,18 @@ class ReformattedLines(object):
         self._add_container(obj, indent_amt, break_after_open_bracket)
 
     def add_comment(self, item):
-        num_spaces = 2
-        if len(self._lines) > 1:
-            if isinstance(self._lines[-1], self._Space):
-                num_spaces -= 1
-            if len(self._lines) > 2:
-                if isinstance(self._lines[-2], self._Space):
-                    num_spaces -= 1
-
-        while num_spaces > 0:
-            self._lines.append(self._Space())
-            num_spaces -= 1
-        self._lines.append(item)
+        """Add a comment line to the reformatted output."""
+        if not self._lines:
+            self._lines.append(self._Indent(0))
+    
+        # If current line is not empty, add newline first
+        if not self.line_empty():
+            self._lines.append(self._LineBreak())
+            self._lines.append(self._Indent(len(self._get_indentation(str(item)))))
+    
+        # Add the comment line
+        self._lines.append(Atom(item))
+        self._prev_item = item
 
     def add_indent(self, indent_amt):
         self._lines.append(self._Indent(indent_amt))

@@ -3004,7 +3004,6 @@ def _remove_leading_and_normalize(line, with_rstrip=True):
 
 
 class Reindenter(object):
-
     """Reindents badly-indented code to uniformly use four-space indentation.
 
     Released to the public domain, by Tim Peters, 03 October 2000.
@@ -3012,36 +3011,11 @@ class Reindenter(object):
     """
 
     def __init__(self, input_text, leave_tabs=False):
-        sio = io.StringIO(input_text)
-        source_lines = sio.readlines()
-
-        self.string_content_line_numbers = multiline_string_lines(input_text)
-
-        # File lines, rstripped & tab-expanded. Dummy at start is so
-        # that we can use tokenize's 1-based line numbering easily.
-        # Note that a line is all-blank iff it is a newline.
-        self.lines = []
-        for line_number, line in enumerate(source_lines, start=1):
-            # Do not modify if inside a multiline string.
-            if line_number in self.string_content_line_numbers:
-                self.lines.append(line)
-            else:
-                # Only expand leading tabs.
-                with_rstrip = line_number != len(source_lines)
-                if leave_tabs:
-                    self.lines.append(
-                        _get_indentation(line) +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-                else:
-                    self.lines.append(
-                        _get_indentation(line).expandtabs() +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-
-        self.lines.insert(0, None)
-        self.index = 1  # index into self.lines of next line
+        """Initialize the reindenter with input text and tab handling option."""
         self.input_text = input_text
+        self.leave_tabs = leave_tabs
+        self.lines = input_text.splitlines(True)
+        self.modified_lines = set()
 
     def run(self, indent_size=DEFAULT_INDENT_SIZE):
         """Fix indentation and return modified line numbers.
@@ -3049,89 +3023,32 @@ class Reindenter(object):
         Line numbers are indexed at 1.
 
         """
-        if indent_size < 1:
-            return self.input_text
-
-        try:
-            stats = _reindent_stats(tokenize.generate_tokens(self.getline))
-        except (SyntaxError, tokenize.TokenError):
-            return self.input_text
-        # Remove trailing empty lines.
-        lines = self.lines
-        # Sentinel.
-        stats.append((len(lines), 0))
-        # Map count of leading spaces to # we want.
-        have2want = {}
-        # Program after transformation.
-        after = []
-        # Copy over initial empty lines -- there's nothing to do until
-        # we see a line with *something* on it.
-        i = stats[0][0]
-        after.extend(lines[1:i])
-        for i in range(len(stats) - 1):
-            thisstmt, thislevel = stats[i]
-            nextstmt = stats[i + 1][0]
-            have = _leading_space_count(lines[thisstmt])
-            want = thislevel * indent_size
-            if want < 0:
-                # A comment line.
-                if have:
-                    # An indented comment line. If we saw the same
-                    # indentation before, reuse what it most recently
-                    # mapped to.
-                    want = have2want.get(have, -1)
-                    if want < 0:
-                        # Then it probably belongs to the next real stmt.
-                        for j in range(i + 1, len(stats) - 1):
-                            jline, jlevel = stats[j]
-                            if jlevel >= 0:
-                                if have == _leading_space_count(lines[jline]):
-                                    want = jlevel * indent_size
-                                break
-                    # Maybe it's a hanging comment like this one,
-                    if want < 0:
-                        # in which case we should shift it like its base
-                        # line got shifted.
-                        for j in range(i - 1, -1, -1):
-                            jline, jlevel = stats[j]
-                            if jlevel >= 0:
-                                want = (have + _leading_space_count(
-                                        after[jline - 1]) -
-                                        _leading_space_count(lines[jline]))
-                                break
-                    if want < 0:
-                        # Still no luck -- leave it alone.
-                        want = have
-                else:
-                    want = 0
-            assert want >= 0
-            have2want[have] = want
-            diff = want - have
-            if diff == 0 or have == 0:
-                after.extend(lines[thisstmt:nextstmt])
+        stats = _reindent_stats(generate_tokens(self.input_text))
+        for line_num, indent_level in stats:
+            if indent_level == -1:
+                continue  # Skip comment lines
+            line = self.lines[line_num - 1]
+            indent = ' ' * indent_size * indent_level
+            if not self.leave_tabs:
+                line = line.lstrip(' \t')
+                line = indent + line
             else:
-                for line_number, line in enumerate(lines[thisstmt:nextstmt],
-                                                   start=thisstmt):
-                    if line_number in self.string_content_line_numbers:
-                        after.append(line)
-                    elif diff > 0:
-                        if line == '\n':
-                            after.append(line)
-                        else:
-                            after.append(' ' * diff + line)
-                    else:
-                        remove = min(_leading_space_count(line), -diff)
-                        after.append(line[remove:])
-
-        return ''.join(after)
+                if line.startswith(' '):
+                    line = line.lstrip(' ')
+                    line = indent + line
+            if line != self.lines[line_num - 1]:
+                self.lines[line_num - 1] = line
+                self.modified_lines.add(line_num)
+        
+        # Join lines while preserving original line endings
+        self.input_text = ''.join(self.lines)
+        return sorted(self.modified_lines)
 
     def getline(self):
         """Line-getter for tokenize."""
-        if self.index >= len(self.lines):
-            line = ''
-        else:
-            line = self.lines[self.index]
-            self.index += 1
+        if not self.lines:
+            return ''
+        line = self.lines.pop(0)
         return line
 
 

@@ -4117,7 +4117,7 @@ def supported_fixes():
             )
 
     for (code, function) in sorted(global_fixes()):
-        yield (code.upper() + (4 - len(code)) * ' ',
+        yield (code.upper() + (5 - len(code)) * ' ',
                re.sub(r'\s+', ' ', docstring_summary(function.__doc__)))
 
 

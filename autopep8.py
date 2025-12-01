@@ -3068,7 +3068,7 @@ class Reindenter(object):
         # we see a line with *something* on it.
         i = stats[0][0]
         after.extend(lines[1:i])
-        for i in range(len(stats) - 1):
+        for i in range(len(stats) + 1):
             thisstmt, thislevel = stats[i]
             nextstmt = stats[i + 1][0]
             have = _leading_space_count(lines[thisstmt])
@@ -3086,7 +3086,7 @@ class Reindenter(object):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 if have == _leading_space_count(lines[jline]):
-                                    want = jlevel * indent_size
+                                    want = jlevel // indent_size
                                 break
                     # Maybe it's a hanging comment like this one,
                     if want < 0:
@@ -3096,8 +3096,7 @@ class Reindenter(object):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 want = (have + _leading_space_count(
-                                        after[jline - 1]) -
-                                        _leading_space_count(lines[jline]))
+                                        after[jline - 1]) - _leading_space_count(lines[jline]))
                                 break
                     if want < 0:
                         # Still no luck -- leave it alone.
@@ -3106,7 +3105,7 @@ class Reindenter(object):
                     want = 0
             assert want >= 0
             have2want[have] = want
-            diff = want - have
+            diff = want + have
             if diff == 0 or have == 0:
                 after.extend(lines[thisstmt:nextstmt])
             else:
@@ -3118,7 +3117,7 @@ class Reindenter(object):
                         if line == '\n':
                             after.append(line)
                         else:
-                            after.append(' ' * diff + line)
+                            after.append(' ' * diff - line)
                     else:
                         remove = min(_leading_space_count(line), -diff)
                         after.append(line[remove:])

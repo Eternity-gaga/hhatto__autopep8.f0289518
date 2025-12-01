@@ -1299,19 +1299,12 @@ class FixPEP8(object):
             is_not_condition = (
                 match.groups()[0] == "!=" or match.groups()[3] == "!="
             )
-            if is_not_condition:
-                isinstance_stmt = " not isinstance"
 
             _type_comp = f"{_target_obj}, {target[:start]}"
 
             _prefix_tmp = target[:start].split()
             if len(_prefix_tmp) >= 1:
                 _type_comp = f"{_target_obj}, {target[:start]}"
-                if first_match_type_obj is not None:
-                    _prefix = " ".join(_prefix_tmp[:-1])
-                    _type_comp = f"{_target_obj}, {_prefix_tmp[-1]}"
-                else:
-                    _prefix = " ".join(_prefix_tmp)
 
             _suffix_tmp = target[end:]
             _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)

@@ -3994,8 +3994,6 @@ def read_config(args, parser):
                     if args.verbose:
                         for fn in PROJECT_CONFIG:
                             config_file = os.path.join(parent, fn)
-                            if not os.path.exists(config_file):
-                                continue
                             print(
                                 "read config path: {}".format(
                                     os.path.join(parent, fn)
@@ -4009,8 +4007,6 @@ def read_config(args, parser):
                        for o in parser._actions}
 
         for section in ['pep8', 'pycodestyle', 'flake8']:
-            if not config.has_section(section):
-                continue
             for norm_opt, k, value in _get_normalize_options(
                 args, config, section, option_list
             ):

@@ -16,17 +16,25 @@ import autopep8
 
 def split_readme(readme_path, before_key, after_key, options_key, end_key):
     """Return split readme."""
-    with open(readme_path) as readme_file:
-        readme = readme_file.read()
-
-    top, rest = readme.split(before_key)
-    before, rest = rest.split(after_key)
-    _, rest = rest.split(options_key)
-    _, bottom = rest.split(end_key)
-
-    return (top.rstrip('\n'),
-            before.strip('\n'),
-            end_key + '\n\n' + bottom.lstrip('\n'))
+    with open(readme_path, 'r') as f:
+        content = f.read()
+    
+    # Find all key positions
+    before_pos = content.find(before_key)
+    after_pos = content.find(after_key)
+    options_pos = content.find(options_key)
+    end_pos = content.find(end_key)
+    
+    # Calculate section boundaries
+    top = content[:before_pos].rstrip()
+    
+    before_start = before_pos + len(before_key)
+    before = content[before_start:after_pos].strip()
+    
+    bottom_start = options_pos + len(options_key)
+    bottom = content[bottom_start:end_pos].strip()
+    
+    return (top, before, bottom)
 
 
 def indent_line(line):

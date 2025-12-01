@@ -3494,23 +3494,15 @@ def fix_code(source, options=None, encoding=None, apply_config=False):
     "encoding" will be used to decode "source" if it is a byte string.
 
     """
+    if isinstance(source, bytes):
+        if encoding is None:
+            encoding = get_encoding()
+        source = source.decode(encoding)
+
     options = _get_options(options, apply_config)
-    # normalize
-    options.ignore = [opt.upper() for opt in options.ignore]
-    options.select = [opt.upper() for opt in options.select]
-
-    # check ignore args
-    # NOTE: If W50x is not included, add W50x because the code
-    #       correction result is indefinite.
-    ignore_opt = options.ignore
-    if not {"W50", "W503", "W504"} & set(ignore_opt):
-        options.ignore.append("W50")
-
-    if not isinstance(source, str):
-        source = source.decode(encoding or get_encoding())
-
-    sio = io.StringIO(source)
-    return fix_lines(sio.readlines(), options=options)
+    fixed_source = apply_global_fixes(source, options)
+    fixed_source = fix_lines(fixed_source.splitlines(True), options)
+    return fixed_source
 
 
 def _get_options(raw_options, apply_config):

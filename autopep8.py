@@ -1926,63 +1926,6 @@ def _shorten_line(tokens, source, indentation, indent_word,
     Multiple candidates will be yielded.
 
     """
-    for (token_type,
-         token_string,
-         start_offset,
-         end_offset) in token_offsets(tokens):
-
-        if (
-            token_type == tokenize.COMMENT and
-            not is_probably_part_of_multiline(previous_line) and
-            not is_probably_part_of_multiline(source) and
-            not source[start_offset + 1:].strip().lower().startswith(
-                ('noqa', 'pragma:', 'pylint:'))
-        ):
-            # Move inline comments to previous line.
-            first = source[:start_offset]
-            second = source[start_offset:]
-            yield (indentation + second.strip() + '\n' +
-                   indentation + first.strip() + '\n')
-        elif token_type == token.OP and token_string != '=':
-            # Don't break on '=' after keyword as this violates PEP 8.
-
-            assert token_type != token.INDENT
-
-            first = source[:end_offset]
-
-            second_indent = indentation
-            if (first.rstrip().endswith('(') and
-                    source[end_offset:].lstrip().startswith(')')):
-                pass
-            elif first.rstrip().endswith('('):
-                second_indent += indent_word
-            elif '(' in first:
-                second_indent += ' ' * (1 + first.find('('))
-            else:
-                second_indent += indent_word
-
-            second = (second_indent + source[end_offset:].lstrip())
-            if (
-                not second.strip() or
-                second.lstrip().startswith('#')
-            ):
-                continue
-
-            # Do not begin a line with a comma
-            if second.lstrip().startswith(','):
-                continue
-            # Do end a line with a dot
-            if first.rstrip().endswith('.'):
-                continue
-            if token_string in '+-*/':
-                fixed = first + ' \\' + '\n' + second
-            else:
-                fixed = first + '\n' + second
-
-            # Only fix if syntax is okay.
-            if check_syntax(normalize_multiline(fixed)
-                            if aggressive else fixed):
-                yield indentation + fixed
 
 
 def _is_binary_operator(token_type, text):

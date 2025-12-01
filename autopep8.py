@@ -2961,25 +2961,22 @@ def fix_whitespace(line, offset, replacement):
 def _execute_pep8(pep8_options, source):
     """Execute pycodestyle via python method calls."""
     class QuietReport(pycodestyle.BaseReport):
-
         """Version of checker that does not print."""
 
         def __init__(self, options):
             super(QuietReport, self).__init__(options)
-            self.__full_error_results = []
+            self._results = []
 
         def error(self, line_number, offset, text, check):
             """Collect errors."""
-            code = super(QuietReport, self).error(line_number,
-                                                  offset,
-                                                  text,
-                                                  check)
+            code = super(QuietReport, self).error(line_number, offset, text, check)
             if code:
-                self.__full_error_results.append(
-                    {'id': code,
-                     'line': line_number,
-                     'column': offset + 1,
-                     'info': text})
+                self._results.append({
+                    'id': code,
+                    'line': line_number,
+                    'column': offset + 1,  # pycodestyle uses 0-based columns
+                    'info': text,
+                })
 
         def full_error_results(self):
             """Return error results in detail.
@@ -2988,7 +2985,7 @@ def _execute_pep8(pep8_options, source):
             dictionary contains 'id', 'line', 'column', and 'info'.
 
             """
-            return self.__full_error_results
+            return self._results
 
     checker = pycodestyle.Checker('', lines=source, reporter=QuietReport,
                                   **pep8_options)

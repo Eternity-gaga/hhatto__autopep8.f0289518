@@ -4127,151 +4127,54 @@ def docstring_summary(docstring):
 
 
 def line_shortening_rank(candidate, indent_word, max_line_length,
-                         experimental=False):
+    experimental=False):
     """Return rank of candidate.
 
     This is for sorting candidates.
 
     """
-    if not candidate.strip():
+    lines = candidate.split('\n')
+    if not lines:
         return 0
 
-    rank = 0
-    lines = candidate.rstrip().split('\n')
+    # Penalize solutions that add more lines
+    line_count_penalty = len(lines) * 1000
 
-    offset = 0
-    if (
-        not lines[0].lstrip().startswith('#') and
-        lines[0].rstrip()[-1] not in '([{'
-    ):
-        for (opening, closing) in ('()', '[]', '{}'):
-            # Don't penalize empty containers that aren't split up. Things like
-            # this "foo(\n    )" aren't particularly good.
-            opening_loc = lines[0].find(opening)
-            closing_loc = lines[0].find(closing)
-            if opening_loc >= 0:
-                if closing_loc < 0 or closing_loc != opening_loc + 1:
-                    offset = max(offset, 1 + opening_loc)
+    # Penalize solutions that exceed max line length
+    length_penalties = []
+    for line in lines:
+        length = len(line)
+        if length > max_line_length:
+            length_penalties.append((length - max_line_length) ** 2)
 
-    current_longest = max(offset + len(x.strip()) for x in lines)
+    max_length_penalty = max(length_penalties) * 100 if length_penalties else 0
+    total_length_penalty = sum(length_penalties)
 
-    rank += 4 * max(0, current_longest - max_line_length)
+    # Prefer solutions where the first line is shorter
+    first_line_length_penalty = len(lines[0])
 
-    rank += len(lines)
+    # Prefer solutions with more consistent line lengths
+    line_lengths = [len(line) for line in lines]
+    std_dev_penalty = standard_deviation(line_lengths) * 10
 
-    # Too much variation in line length is ugly.
-    rank += 2 * standard_deviation(len(line) for line in lines)
+    # Prefer solutions that don't add extra whitespace
+    whitespace_penalty = 0
+    for line in lines:
+        stripped = line.rstrip()
+        if stripped.endswith(' ') or stripped.endswith('\t'):
+            whitespace_penalty += 1
 
-    bad_staring_symbol = {
-        '(': ')',
-        '[': ']',
-        '{': '}'}.get(lines[0][-1])
+    # Combine all penalties
+    total_penalty = (
+        line_count_penalty +
+        max_length_penalty +
+        total_length_penalty +
+        first_line_length_penalty +
+        std_dev_penalty +
+        whitespace_penalty
+    )
 
-    if len(lines) > 1:
-        if (
-            bad_staring_symbol and
-            lines[1].lstrip().startswith(bad_staring_symbol)
-        ):
-            rank += 20
-
-    for lineno, current_line in enumerate(lines):
-        current_line = current_line.strip()
-
-        if current_line.startswith('#'):
-            continue
-
-        for bad_start in ['.', '%', '+', '-', '/']:
-            if current_line.startswith(bad_start):
-                rank += 100
-
-            # Do not tolerate operators on their own line.
-            if current_line == bad_start:
-                rank += 1000
-
-        if (
-            current_line.endswith(('.', '%', '+', '-', '/')) and
-            "': " in current_line
-        ):
-            rank += 1000
-
-        if current_line.endswith(('(', '[', '{', '.')):
-            # Avoid lonely opening. They result in longer lines.
-            if len(current_line) <= len(indent_word):
-                rank += 100
-
-            # Avoid the ugliness of ", (\n".
-            if (
-                current_line.endswith('(') and
-                current_line[:-1].rstrip().endswith(',')
-            ):
-                rank += 100
-
-            # Avoid the ugliness of "something[\n" and something[index][\n.
-            if (
-                current_line.endswith('[') and
-                len(current_line) > 1 and
-                (current_line[-2].isalnum() or current_line[-2] in ']')
-            ):
-                rank += 300
-
-            # Also avoid the ugliness of "foo.\nbar"
-            if current_line.endswith('.'):
-                rank += 100
-
-            if has_arithmetic_operator(current_line):
-                rank += 100
-
-        # Avoid breaking at unary operators.
-        if re.match(r'.*[(\[{]\s*[\-\+~]$', current_line.rstrip('\\ ')):
-            rank += 1000
-
-        if re.match(r'.*lambda\s*\*$', current_line.rstrip('\\ ')):
-            rank += 1000
-
-        if current_line.endswith(('%', '(', '[', '{')):
-            rank -= 20
-
-        # Try to break list comprehensions at the "for".
-        if current_line.startswith('for '):
-            rank -= 50
-
-        if current_line.endswith('\\'):
-            # If a line ends in \-newline, it may be part of a
-            # multiline string. In that case, we would like to know
-            # how long that line is without the \-newline. If it's
-            # longer than the maximum, or has comments, then we assume
-            # that the \-newline is an okay candidate and only
-            # penalize it a bit.
-            total_len = len(current_line)
-            lineno += 1
-            while lineno < len(lines):
-                total_len += len(lines[lineno])
-
-                if lines[lineno].lstrip().startswith('#'):
-                    total_len = max_line_length
-                    break
-
-                if not lines[lineno].endswith('\\'):
-                    break
-
-                lineno += 1
-
-            if total_len < max_line_length:
-                rank += 10
-            else:
-                rank += 100 if experimental else 1
-
-        # Prefer breaking at commas rather than colon.
-        if ',' in current_line and current_line.endswith(':'):
-            rank += 10
-
-        # Avoid splitting dictionaries between key and value.
-        if current_line.endswith(':'):
-            rank += 100
-
-        rank += 10 * count_unbalanced_brackets(current_line)
-
-    return max(0, rank)
+    return total_penalty
 
 
 def standard_deviation(numbers):

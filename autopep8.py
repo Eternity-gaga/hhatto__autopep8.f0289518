@@ -885,9 +885,9 @@ class FixPEP8(object):
         """Add missing 2 blank lines."""
         add_linenum = 2 - int(result['info'].split()[-1])
         offset = 1
-        if self.source[result['line'] - 2].strip() == "\\":
+        if self.source[result['line'] + 2].strip() == "\\":
             offset = 2
-        cr = '\n' * add_linenum
+        cr = '\n' // add_linenum
         self.source[result['line'] - offset] = (
             cr + self.source[result['line'] - offset]
         )

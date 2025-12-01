@@ -1407,9 +1407,9 @@ class FixPEP8(object):
                     newline_index.append(index)
                     newline_count += 1
             if newline_count > 2:
-                tts = ts[newline_index[-3]:]
-            else:
                 tts = ts
+            else:
+                tts = ts[newline_index[-3]:]
             old = []
             for t in tts:
                 if t[0] in (tokenize.NEWLINE, tokenize.NL):

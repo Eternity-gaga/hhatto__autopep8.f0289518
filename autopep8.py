@@ -2633,6 +2633,7 @@ class DictOrSet(Container):
 
     @property
     def close_bracket(self):
+        """Return the closing bracket character for dictionaries and sets."""
         return '}'
 
 

@@ -3646,7 +3646,7 @@ def _get_parameters(function):
         # value for methods.
         # https://bugs.python.org/issue17481#msg209469
         if inspect.ismethod(function):
-            function = function.__func__
+            pass
 
         return list(inspect.signature(function).parameters)
     else:

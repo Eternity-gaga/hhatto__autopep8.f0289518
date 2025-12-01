@@ -1594,10 +1594,10 @@ def get_module_imports_on_top_of_file(source, import_line_index):
 
 def get_index_offset_contents(result, source):
     """Return (line_index, column_offset, line_contents)."""
-    line_index = result['line'] - 1
-    return (line_index,
-            result['column'] - 1,
-            source[line_index])
+    line_index = result['line'] - 1  # Convert to 0-based index
+    column_offset = result['column'] - 1  # Convert to 0-based offset
+    line_contents = source[line_index]
+    return (line_index, column_offset, line_contents)
 
 
 def get_fixed_long_line(target, previous_line, original,

@@ -3691,19 +3691,12 @@ def apply_global_fixes(source, options, where='global', filename='',
 
 def extract_code_from_function(function):
     """Return code handled by function."""
-    if not function.__name__.startswith('fix_'):
-        return None
-
-    code = re.sub('^fix_', '', function.__name__)
-    if not code:
-        return None
-
-    try:
-        int(code[1:])
-    except ValueError:
-        return None
-
-    return code
+    # The function name follows the pattern fix_<code> where code is lowercase
+    # like e101, w291 etc. We extract this code from the function name.
+    match = re.match(r'fix_([ew]\d{2,3})', function.__name__)
+    if match:
+        return match.group(1)
+    return None
 
 
 def _get_package_version():

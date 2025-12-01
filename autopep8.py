@@ -1055,16 +1055,6 @@ class FixPEP8(object):
                     last_comment=not next_line.lstrip().startswith('#'))
             return []
 
-        fixed = get_fixed_long_line(
-            target=target,
-            previous_line=previous_line,
-            original=original,
-            indent_word=self.indent_word,
-            max_line_length=self.options.max_line_length,
-            aggressive=self.options.aggressive,
-            experimental=self.options.experimental,
-            verbose=self.options.verbose)
-
         if fixed and not code_almost_equal(original, fixed):
             return fixed
 

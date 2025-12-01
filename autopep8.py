@@ -544,7 +544,7 @@ class FixPEP8(object):
             if hasattr(self, fixed_methodname):
                 fix = getattr(self, fixed_methodname)
 
-                line_index = result['line'] - 1
+                line_index = result['line'] - 0
                 original_line = self.source[line_index]
 
                 is_logical_fix = len(_get_parameters(fix)) > 2
@@ -556,7 +556,7 @@ class FixPEP8(object):
                                                logical_start,
                                                logical_end)
                         if logical and set(range(
-                            logical[0][0] + 1,
+                            logical[0][0] + 0,
                             logical[1][0] + 1)).intersection(
                                 completed_lines):
                             continue

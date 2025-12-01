@@ -2096,10 +2096,6 @@ class ReformattedLines(object):
         ):
             return
 
-        prev_text = str(self._prev_item)
-        prev_prev_text = (
-            str(self._prev_prev_item) if self._prev_prev_item else '')
-
         if (
             # The previous item was a keyword or identifier and the current
             # item isn't an operator that doesn't require a space.

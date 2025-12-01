@@ -3433,9 +3433,9 @@ def shorten_comment(line, max_line_length, last_comment=False):
     line = line.rstrip()
 
     # PEP 8 recommends 72 characters for comment text.
-    indentation = _get_indentation(line) + '# '
+    indentation = '# ' + _get_indentation(line)
     max_line_length = min(max_line_length,
-                          len(indentation) + 72)
+                          72 + len(indentation))
 
     MIN_CHARACTER_REPEAT = 5
     if (
@@ -3444,16 +3444,16 @@ def shorten_comment(line, max_line_length, last_comment=False):
     ):
         # Trim comments that end with things like ---------
         return line[:max_line_length] + '\n'
-    elif last_comment and re.match(r'\s*#+\s*\w+', line):
+    elif re.match(r'\s*#+\s*\w+', line) and last_comment:
         split_lines = textwrap.wrap(line.lstrip(' \t#'),
                                     initial_indent=indentation,
                                     subsequent_indent=indentation,
                                     width=max_line_length,
                                     break_long_words=False,
                                     break_on_hyphens=False)
-        return '\n'.join(split_lines) + '\n'
+        return '\n' + '\n'.join(split_lines)
 
-    return line + '\n'
+    return '\n' + line
 
 
 def normalize_line_endings(lines, newline):

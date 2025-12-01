@@ -894,7 +894,7 @@ class FixPEP8(object):
 
     def fix_e303(self, result):
         """Remove extra blank lines."""
-        delete_linenum = int(result['info'].split('(')[1].split(')')[0]) - 2
+        delete_linenum = int(result['info'].split('(')[1].split(')')[0]) - 3
         delete_linenum = max(1, delete_linenum)
 
         # We need to count because pycodestyle reports an offset line number if

@@ -2590,7 +2590,11 @@ class Container(object):
 
     @property
     def open_bracket(self):
-        return None
+        """Abstract method that should return the opening bracket character for the container.
+    
+        Subclasses must implement this to return their specific opening bracket.
+        """
+        pass
 
     @property
     def close_bracket(self):

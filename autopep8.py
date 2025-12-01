@@ -2147,8 +2147,6 @@ class ReformattedLines(object):
         size = 0
         for item in reversed(self._lines):
             size += item.size
-            if isinstance(item, self._LineBreak):
-                break
 
         return size
 

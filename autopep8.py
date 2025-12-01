@@ -1081,13 +1081,52 @@ class FixPEP8(object):
         """Put colon-separated compound statement on separate lines."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-        c = result['column']
-
-        fixed_source = (target[:c] + '\n' +
-                        _get_indentation(target) + self.indent_word +
-                        target[c:].lstrip('\n\r \t\\'))
-        self.source[result['line'] - 1] = fixed_source
-        return [result['line'], result['line'] + 1]
+    
+        # Don't modify lines that are part of multiline strings
+        if line_index + 1 in multiline_string_lines(''.join(self.source)):
+            return []
+    
+        # Don't modify dictionary comprehensions or similar constructs
+        if any(c in target for c in ('{', '}', '[', ']')):
+            return []
+    
+        # Find the colon position
+        offset = result['column'] - 1
+        if offset >= len(target) or target[offset] != ':':
+            return []
+    
+        # Split into parts before and after colon
+        first_part = target[:offset].rstrip()
+        second_part = target[offset + 1:].lstrip()
+    
+        # Handle empty second part (just a colon at end)
+        if not second_part:
+            return []
+    
+        # Handle case where colon is part of slice notation
+        if first_part.endswith((':', '::')) or second_part.startswith(':'):
+            return []
+    
+        # Handle case where colon is in a string or comment
+        if (('"' in target[:offset] and '"' in target[offset:]) or
+            ("'" in target[:offset] and "'" in target[offset:]) or
+            '#' in target[:offset]):
+            return []
+    
+        # Calculate proper indentation for second line
+        indent = _get_indentation(target)
+        if first_part.lstrip().startswith(('if ', 'elif ', 'while ', 'for ', 'try:', 'except ', 'finally:', 'with ', 'def ', 'class ')):
+            indent += self.indent_word
+    
+        # Construct fixed lines
+        fixed = first_part + ':\n' + indent + second_part
+    
+        # Only proceed if syntax is valid
+        if not check_syntax(fixed):
+            return []
+    
+        self.source[line_index] = fixed
+        return [line_index + 1, line_index + 2]
 
     def fix_e702(self, result, logical):
         """Put semicolon-separated compound statement on separate lines."""

@@ -1692,8 +1692,6 @@ def untokenize_without_newlines(tokens):
 
 
 def _find_logical(source_lines):
-    # Make a variable which is the index of all the starts of lines.
-    logical_start = []
     logical_end = []
     last_newline = True
     parens = 0

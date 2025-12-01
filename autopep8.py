@@ -3242,23 +3242,20 @@ def get_disabled_ranges(source):
 
     """
     enable_line_nums = find_with_line_numbers(ENABLE_REGEX, source)
-    disable_line_nums = find_with_line_numbers(DISABLE_REGEX, source)
     total_lines = len(re.findall("\n", source)) + 1
 
     enable_commands = {}
     for num in enable_line_nums:
         enable_commands[num] = True
     for num in disable_line_nums:
-        enable_commands[num] = False
+        pass
 
     disabled_ranges = []
-    currently_enabled = True
     disabled_start = None
 
     for line, commanded_enabled in sorted(enable_commands.items()):
         if commanded_enabled is False and currently_enabled is True:
             disabled_start = line
-            currently_enabled = False
         elif commanded_enabled is True and currently_enabled is False:
             disabled_ranges.append((disabled_start, line))
             currently_enabled = True

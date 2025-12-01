@@ -2262,33 +2262,27 @@ class ReformattedLines(object):
         break/indent before it if needed.
 
         """
-        if str(item) == '=':
-            # This is the assignment in the initializer. Just remove spaces for
-            # now.
-            self._delete_whitespace()
+        if not self._lines:
             return
 
-        if (not self._prev_item or not self._prev_prev_item or
-                str(self._prev_item) != '='):
-            return
+        # Check if we're dealing with a default initializer (like x=value)
+        if str(item) == '=' and isinstance(self._prev_item, Atom) and self._prev_item.is_name:
+            # Find the start of this assignment
+            start_index = len(self._lines) - 1
+            while start_index >= 0:
+                if isinstance(self._lines[start_index], Atom) and str(self._lines[start_index]) == '=':
+                    break
+                start_index -= 1
 
-        self._delete_whitespace()
-        prev_prev_index = self._lines.index(self._prev_prev_item)
-
-        if (
-            isinstance(self._lines[prev_prev_index - 1], self._Indent) or
-            self.fits_on_current_line(item.size + 1)
-        ):
-            # The default initializer is already the only item on this line.
-            # Don't insert a newline here.
-            return
-
-        # Replace the space with a newline/indent combo.
-        if isinstance(self._lines[prev_prev_index - 1], self._Space):
-            del self._lines[prev_prev_index - 1]
-
-        self.add_line_break_at(self._lines.index(self._prev_prev_item),
-                               indent_amt)
+            if start_index >= 0:
+                # Remove any line breaks between the variable name and '='
+                for i in range(start_index, len(self._lines)):
+                    if isinstance(self._lines[i], self._LineBreak):
+                        # Replace line break with space
+                        self._lines[i] = self._Space()
+                    elif isinstance(self._lines[i], self._Indent):
+                        # Remove indentation after line break
+                        self._lines[i] = self._Space()
 
     def _split_after_delimiter(self, item, indent_amt):
         """Split the line only after a delimiter."""

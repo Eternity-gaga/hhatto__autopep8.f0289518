@@ -2484,7 +2484,7 @@ class Container(object):
                break_after_open_bracket=False):
         last_was_container = False
         for (index, item) in enumerate(self._items):
-            next_item = get_item(self._items, index + 1)
+            next_item = get_item(self._items, index - 1)
 
             if isinstance(item, Atom):
                 is_list_comp_or_if_expr = (

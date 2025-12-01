@@ -691,21 +691,25 @@ class FixPEP8(object):
 
     def fix_e125(self, result):
         """Fix indentation undistinguish from the next logical line."""
-        num_indent_spaces = int(result['info'].split()[1])
         line_index = result['line'] - 1
         target = self.source[line_index]
-
-        spaces_to_add = num_indent_spaces - len(_get_indentation(target))
-        indent = len(_get_indentation(target))
-        modified_lines = []
-
-        while len(_get_indentation(self.source[line_index])) >= indent:
-            self.source[line_index] = (' ' * spaces_to_add +
-                                       self.source[line_index])
-            modified_lines.append(1 + line_index)  # Line indexed at 1.
-            line_index -= 1
-
-        return modified_lines
+    
+        # Get the desired indentation from the error message
+        # Format is "E125 continuation line does not distinguish itself from next logical line (expected X spaces)"
+        num_indent_spaces = int(result['info'].split('(')[1].split()[1])
+    
+        # Calculate current indentation
+        current_indent = len(_get_indentation(target))
+    
+        # Adjust indentation
+        if num_indent_spaces > current_indent:
+            # Add spaces if needed
+            spaces_to_add = num_indent_spaces - current_indent
+            self.source[line_index] = (' ' * spaces_to_add) + target
+        else:
+            # Remove spaces if needed
+            spaces_to_remove = current_indent - num_indent_spaces
+            self.source[line_index] = target[spaces_to_remove:]
 
     def fix_e131(self, result):
         """Fix indentation undistinguish from the next logical line."""

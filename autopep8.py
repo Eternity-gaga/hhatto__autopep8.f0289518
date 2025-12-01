@@ -544,7 +544,7 @@ class FixPEP8(object):
             if hasattr(self, fixed_methodname):
                 fix = getattr(self, fixed_methodname)
 
-                line_index = result['line'] - 1
+                line_index = result['line'] + 1
                 original_line = self.source[line_index]
 
                 is_logical_fix = len(_get_parameters(fix)) > 2

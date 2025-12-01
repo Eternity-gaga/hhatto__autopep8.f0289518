@@ -4362,24 +4362,19 @@ def match_file(filename, exclude):
 
 def find_files(filenames, recursive, exclude):
     """Yield filenames."""
-    while filenames:
-        name = filenames.pop(0)
-        if recursive and os.path.isdir(name):
-            for root, directories, children in os.walk(name):
-                filenames += [os.path.join(root, f) for f in children
-                              if match_file(os.path.join(root, f),
-                                            exclude)]
-                directories[:] = [d for d in directories
-                                  if match_file(os.path.join(root, d),
-                                                exclude)]
+    for filename in filenames:
+        if os.path.isdir(filename):
+            if recursive:
+                for root, dirs, files in os.walk(filename):
+                    # Skip hidden directories
+                    dirs[:] = [d for d in dirs if not d.startswith('.')]
+                    for f in files:
+                        full_path = os.path.join(root, f)
+                        if match_file(full_path, exclude):
+                            yield full_path
         else:
-            is_exclude_match = False
-            for pattern in exclude:
-                if fnmatch.fnmatch(name, pattern):
-                    is_exclude_match = True
-                    break
-            if not is_exclude_match:
-                yield name
+            if match_file(filename, exclude):
+                yield filename
 
 
 def _fix_file(parameters):

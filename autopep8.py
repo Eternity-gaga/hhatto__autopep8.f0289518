@@ -1142,14 +1142,26 @@ class FixPEP8(object):
 
     def fix_e704(self, result):
         """Fix multiple statements on one line def"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        match = STARTSWITH_DEF_REGEX.match(target)
-        if match:
-            self.source[line_index] = '{}\n{}{}'.format(
-                match.group(0),
-                _get_indentation(target) + self.indent_word,
-                target[match.end(0):].lstrip())
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Check if this is a function/class definition with multiple statements
+        if not (target.lstrip().startswith(('def ', 'class ', 'async def ')) and ';' in target):
+            return []
+    
+        # Split at first semicolon
+        def_part, rest = target.split(';', 1)
+        def_part = def_part.rstrip()
+        rest = rest.lstrip()
+    
+        # Get indentation
+        indent = _get_indentation(target)
+    
+        # Reconstruct lines
+        self.source[line_index] = def_part + '\n'
+        self.source.insert(line_index + 1, indent + self.indent_word + rest)
+    
+        return [line_index + 1, line_index + 2]
 
     def fix_e711(self, result):
         """Fix comparison with None."""

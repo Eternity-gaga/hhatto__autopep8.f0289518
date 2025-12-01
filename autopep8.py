@@ -1986,8 +1986,20 @@ def _shorten_line(tokens, source, indentation, indent_word,
 
 
 def _is_binary_operator(token_type, text):
-    return ((token_type == tokenize.OP or text in ['and', 'or']) and
-            text not in '()[]{},:.;@=%~')
+    """Return True if token is a binary operator."""
+    if token_type != tokenize.OP:
+        return False
+        
+    binary_operators = {
+        '+', '-', '*', '/', '//', '%', '**',  # Arithmetic
+        '<<', '>>', '&', '|', '^', '~',       # Bitwise
+        '<', '>', '<=', '>=', '==', '!=',     # Comparison
+        'and', 'or', 'not', 'in', 'is',       # Logical/membership
+        '=', '+=', '-=', '*=', '/=', '%=',     # Assignment
+        '&=', '|=', '^=', '<<=', '>>=', '**=', '//='
+    }
+    
+    return text in binary_operators
 
 
 # A convenient way to handle tokens.

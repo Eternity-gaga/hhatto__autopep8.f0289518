@@ -2345,9 +2345,8 @@ class ReformattedLines(object):
 
     def _delete_whitespace(self):
         """Delete all whitespace from the end of the line."""
-        while isinstance(self._lines[-1], (self._Space, self._LineBreak,
-                                           self._Indent)):
-            del self._lines[-1]
+        while self._lines and isinstance(self._lines[-1], (self._Space, self._LineBreak)):
+            self._lines.pop()
 
 
 class Atom(object):

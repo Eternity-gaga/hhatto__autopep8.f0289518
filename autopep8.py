@@ -321,9 +321,6 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 # Visual indent is verified.
                 indent[depth] = start[1]
             elif visual_indent in (text, str):
-                # Ignore token lined up with matching one from a previous line.
-                pass
-            else:
                 one_indented = (indent_level + rel_indent[open_row] +
                                 DEFAULT_INDENT_SIZE)
                 # Indent is broken.
@@ -340,6 +337,9 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                     error = ('E121', one_indented)
 
                 yield (start, '{} {}'.format(*error))
+            else:
+                # Ignore token lined up with matching one from a previous line.
+                pass
 
         # Look for visual indenting.
         if (

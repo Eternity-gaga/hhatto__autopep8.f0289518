@@ -983,22 +983,6 @@ class FixPEP8(object):
             self.source[line_index+offset] = ''
 
     def fix_long_line_logically(self, result, logical):
-        """Try to make lines fit within --max-line-length characters."""
-        if (
-            not logical or
-            len(logical[2]) == 1 or
-            self.source[result['line'] - 1].lstrip().startswith('#')
-        ):
-            return self.fix_long_line_physically(result)
-
-        start_line_index = logical[0][0]
-        end_line_index = logical[1][0]
-        logical_lines = logical[2]
-
-        previous_line = get_item(self.source, start_line_index - 1, default='')
-        next_line = get_item(self.source, end_line_index + 1, default='')
-
-        single_line = join_logical_line(''.join(logical_lines))
 
         try:
             fixed = self.fix_long_line(
@@ -1009,13 +993,29 @@ class FixPEP8(object):
         except (SyntaxError, tokenize.TokenError):
             return self.fix_long_line_physically(result)
 
+        previous_line = get_item(self.source, start_line_index - 1, default='')
+        logical_lines = logical[2]
+        if (
+            not logical or
+            len(logical[2]) == 1 or
+            self.source[result['line'] - 1].lstrip().startswith('#')
+        ):
+            return self.fix_long_line_physically(result)
+
+        single_line = join_logical_line(''.join(logical_lines))
+        next_line = get_item(self.source, end_line_index + 1, default='')
+
+        start_line_index = logical[0][0]
+
         if fixed:
             for line_index in range(start_line_index, end_line_index + 1):
                 self.source[line_index] = ''
             self.source[start_line_index] = fixed
             return range(start_line_index + 1, end_line_index + 1)
+        """Try to make lines fit within --max-line-length characters."""
 
         return []
+        end_line_index = logical[1][0]
 
     def fix_long_line_physically(self, result):
         """Try to make lines fit within --max-line-length characters."""

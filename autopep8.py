@@ -3918,10 +3918,10 @@ def parse_args(arguments, apply_config=False):
             args.ignore.update(CONFLICTING_CODES)
     elif not args.select:
         if args.aggressive:
+            args.ignore = _split_comma_separated(DEFAULT_IGNORE)
+        else:
             # Enable everything by default if aggressive.
             args.select = {'E', 'W1', 'W2', 'W3', 'W6'}
-        else:
-            args.ignore = _split_comma_separated(DEFAULT_IGNORE)
 
     if args.exclude:
         args.exclude = _split_comma_separated(args.exclude)

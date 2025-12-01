@@ -2228,7 +2228,7 @@ class ReformattedLines(object):
             if str(container)[0] == '(' and self._prev_item.is_name:
                 # Don't split before the opening bracket of a call.
                 break_after_open_bracket = True
-                actual_indent = indent_amt + 4
+                actual_indent = indent_amt + 3
             elif (
                 break_after_open_bracket or
                 str(self._prev_item) not in '([{'

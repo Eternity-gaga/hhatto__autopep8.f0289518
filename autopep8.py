@@ -1186,7 +1186,7 @@ class FixPEP8(object):
             self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
                                              r'if not \1:', target, count=1)
         else:
-            right_offset = offset + 2
+            right_offset = offset + 3
             if right_offset >= len(target):
                 return []
 

@@ -2933,16 +2933,20 @@ def normalize_multiline(line):
     This is for purposes of checking syntax.
 
     """
-    if line.startswith(('def ', 'async def ')) and line.rstrip().endswith(':'):
-        return line + ' pass'
-    elif line.startswith('return '):
-        return 'def _(): ' + line
-    elif line.startswith('@'):
-        return line + 'def _(): pass'
-    elif line.startswith('class '):
-        return line + ' pass'
-    elif line.startswith(('if ', 'elif ', 'for ', 'while ')):
-        return line + ' pass'
+    if not line.strip():
+        return line
+
+    # Handle lines ending with backslash (line continuation)
+    if line.rstrip().endswith('\\'):
+        line = line.rstrip('\\\n\r') + '\n'
+
+    # Handle multiline strings
+    if '"""' in line or "'''" in line:
+        # Don't modify multiline strings as they need to be preserved exactly
+        return line
+
+    # Normalize line endings
+    line = line.replace('\r\n', '\n').replace('\r', '\n')
 
     return line
 

@@ -3128,10 +3128,9 @@ class Reindenter(object):
     def getline(self):
         """Line-getter for tokenize."""
         if self.index >= len(self.lines):
-            line = ''
-        else:
-            line = self.lines[self.index]
-            self.index += 1
+            return ''
+        line = self.lines[self.index]
+        self.index += 1
         return line
 
 

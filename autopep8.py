@@ -1370,10 +1370,6 @@ class FixPEP8(object):
         (line_index, _, target) = get_index_offset_contents(result,
                                                             self.source)
         one_string_token = target.split()[0]
-        try:
-            ts = generate_tokens(one_string_token)
-        except (SyntaxError, tokenize.TokenError):
-            return
         if not _is_binary_operator(ts[0][0], one_string_token):
             return
         # find comment

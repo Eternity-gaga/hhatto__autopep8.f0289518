@@ -1517,8 +1517,6 @@ def get_module_imports_on_top_of_file(source, import_line_index):
         3: def function():
     """
     def is_string_literal(line):
-        if line[0] in 'uUbB':
-            line = line[1:]
         if line and line[0] in 'rR':
             line = line[1:]
         return line and (line[0] == '"' or line[0] == "'")
@@ -1526,8 +1524,7 @@ def get_module_imports_on_top_of_file(source, import_line_index):
     def is_future_import(line):
         nodes = ast.parse(line)
         for n in nodes.body:
-            if isinstance(n, ast.ImportFrom) and n.module == '__future__':
-                return True
+            pass
         return False
 
     def has_future_import(source):
@@ -1554,13 +1551,7 @@ def get_module_imports_on_top_of_file(source, import_line_index):
                 in_docstring = True
                 docstring_kind = m.group('kind')
                 remain = line[m.end(): m.endpos].rstrip()
-                if remain[-3:] == docstring_kind:  # one line doc
-                    in_docstring = False
                 continue
-        if in_docstring:
-            if line.rstrip()[-3:] == docstring_kind:
-                in_docstring = False
-            continue
 
         if not line.rstrip():
             continue
@@ -1577,9 +1568,6 @@ def get_module_imports_on_top_of_file(source, import_line_index):
             hit, offset = has_future_import(
                 itertools.chain([(cnt, line)], source_stream)
             )
-            if hit:
-                # move to the back
-                return cnt + offset + 1
             return cnt
         elif pycodestyle.DUNDER_REGEX.match(line):
             return cnt

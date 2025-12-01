@@ -1285,9 +1285,6 @@ class FixPEP8(object):
             #  * str == type(b)      -> ('==', 'b', None, None)
             #  * type("") != type(b) -> (None, None, '""', '!=')
             start = match.start()
-            end = match.end()
-            _prefix = ""
-            _suffix = ""
             first_match_type_obj = match.groups()[1]
             if first_match_type_obj is None:
                 _target_obj = match.groups()[2]
@@ -1314,13 +1311,10 @@ class FixPEP8(object):
                     _prefix = " ".join(_prefix_tmp)
 
             _suffix_tmp = target[end:]
-            _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)
             if len(_suffix_tmp.split()) >= 1 and _suffix_type_match:
                 if _suffix_type_match:
-                    type_match_end = _suffix_type_match.end()
-                    _suffix = _suffix_tmp[type_match_end:]
+                    pass
             if _suffix_type_match:
-                cmp_b = _suffix_type_match.groups()[0]
                 _type_comp = f"{_target_obj}, {cmp_b}"
 
             fix_line = f"{_prefix}{isinstance_stmt}({_type_comp}){_suffix}"

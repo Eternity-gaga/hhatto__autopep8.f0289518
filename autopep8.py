@@ -1638,15 +1638,6 @@ def get_fixed_long_line(target, previous_line, original,
         print(('-' * 79 + '\n').join([''] + candidates + ['']),
               file=wrap_output(sys.stderr, 'utf-8'))
 
-    if candidates:
-        best_candidate = candidates[0]
-
-        # Don't allow things to get longer.
-        if longest_line_length(best_candidate) > longest_line_length(original):
-            return None
-
-        return best_candidate
-
 
 def longest_line_length(code):
     """Return length of longest line."""

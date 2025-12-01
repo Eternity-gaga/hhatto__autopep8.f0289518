@@ -529,11 +529,6 @@ class FixPEP8(object):
         self.fix_w293 = self.fix_w291
 
     def _fix_source(self, results):
-        try:
-            (logical_start, logical_end) = _find_logical(self.source)
-            logical_support = True
-        except (SyntaxError, tokenize.TokenError):  # pragma: no cover
-            logical_support = False
 
         completed_lines = set()
         for result in sorted(results, key=_priority_key):

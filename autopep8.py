@@ -2058,11 +2058,50 @@ class ReformattedLines(object):
     # Public Methods
 
     def add(self, obj, indent_amt, break_after_open_bracket):
-        if isinstance(obj, Atom):
-            self._add_item(obj, indent_amt)
-            return
+        """Add an item to the line.
 
-        self._add_container(obj, indent_amt, break_after_open_bracket)
+        Reflow the line to get the best formatting after the item is
+        inserted. The bracket depth indicates if the item is being
+        inserted inside of a container or not.
+
+        """
+        if obj.is_fstring_start:
+            self._in_fstring = True
+        elif self._prev_item and self._prev_item.is_fstring_end:
+            self._in_fstring = False
+
+        if self._prev_item and self._prev_item.is_string and obj.is_string:
+            # Place consecutive string literals on separate lines.
+            self._lines.append(self._LineBreak())
+            self._lines.append(self._Indent(indent_amt))
+
+        item_text = str(obj)
+        if self._lines and self._bracket_depth:
+            # Adding the item into a container.
+            self._prevent_default_initializer_splitting(obj, indent_amt)
+
+            if item_text in '.,)]}':
+                self._split_after_delimiter(obj, indent_amt)
+
+        elif self._lines and not self.line_empty():
+            # Adding the item outside of a container.
+            if self.fits_on_current_line(len(item_text)):
+                self._enforce_space(obj)
+
+            else:
+                # Line break for the new item.
+                self._lines.append(self._LineBreak())
+                self._lines.append(self._Indent(indent_amt))
+
+        self._lines.append(obj)
+        self._prev_item, self._prev_prev_item = obj, self._prev_item
+
+        if item_text in '([{' and not self._in_fstring:
+            self._bracket_depth += 1
+
+        elif item_text in '}])' and not self._in_fstring:
+            self._bracket_depth -= 1
+            assert self._bracket_depth >= 0
 
     def add_comment(self, item):
         num_spaces = 2

@@ -4444,7 +4444,6 @@ def is_python_file(filename):
             text = f.read(MAX_PYTHON_FILE_DETECTION_BYTES)
             if not text:
                 return False
-            first_line = text.splitlines()[0]
     except (IOError, IndexError):
         return False
 

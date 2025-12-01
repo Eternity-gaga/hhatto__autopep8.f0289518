@@ -2177,43 +2177,30 @@ class ReformattedLines(object):
         inserted inside of a container or not.
 
         """
+        self._enforce_space(item)
+    
+        if isinstance(item, Atom):
+            if item.is_comma:
+                self._lines.append(item)
+                return
+            
+            if item.is_colon:
+                self._split_after_delimiter(item, indent_amt)
+            
+            if item.is_string:
+                self._prevent_default_initializer_splitting(item, indent_amt)
+            
+        self._lines.append(item)
+    
+        # Keep track of previous items for context
+        self._prev_prev_item = self._prev_item
+        self._prev_item = item
+    
+        # Track f-string state
         if item.is_fstring_start:
             self._in_fstring = True
-        elif self._prev_item and self._prev_item.is_fstring_end:
+        elif item.is_fstring_end:
             self._in_fstring = False
-
-        if self._prev_item and self._prev_item.is_string and item.is_string:
-            # Place consecutive string literals on separate lines.
-            self._lines.append(self._LineBreak())
-            self._lines.append(self._Indent(indent_amt))
-
-        item_text = str(item)
-        if self._lines and self._bracket_depth:
-            # Adding the item into a container.
-            self._prevent_default_initializer_splitting(item, indent_amt)
-
-            if item_text in '.,)]}':
-                self._split_after_delimiter(item, indent_amt)
-
-        elif self._lines and not self.line_empty():
-            # Adding the item outside of a container.
-            if self.fits_on_current_line(len(item_text)):
-                self._enforce_space(item)
-
-            else:
-                # Line break for the new item.
-                self._lines.append(self._LineBreak())
-                self._lines.append(self._Indent(indent_amt))
-
-        self._lines.append(item)
-        self._prev_item, self._prev_prev_item = item, self._prev_item
-
-        if item_text in '([{' and not self._in_fstring:
-            self._bracket_depth += 1
-
-        elif item_text in '}])' and not self._in_fstring:
-            self._bracket_depth -= 1
-            assert self._bracket_depth >= 0
 
     def _add_container(self, container, indent_amt, break_after_open_bracket):
         actual_indent = indent_amt + 1

@@ -1657,10 +1657,14 @@ def longest_line_length(code):
 
 def join_logical_line(logical_line):
     """Return single line based on logical line input."""
-    indentation = _get_indentation(logical_line)
-
-    return indentation + untokenize_without_newlines(
-        generate_tokens(logical_line.lstrip())) + '\n'
+    # Join the lines with spaces, then remove any line continuation backslashes
+    # and surrounding whitespace
+    joined = ' '.join(line.strip() for line in logical_line)
+    # Remove any backslash line continuations
+    joined = joined.replace('\\\n', ' ').replace('\\', '')
+    # Collapse multiple spaces into one
+    joined = ' '.join(joined.split())
+    return joined
 
 
 def untokenize_without_newlines(tokens):

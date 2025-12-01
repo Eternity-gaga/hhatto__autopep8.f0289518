@@ -1384,7 +1384,7 @@ class FixPEP8(object):
             # NOTE: try to parse code in 5 times
             if (line_index - i) < 0:
                 break
-            from_index = line_index - i - 1
+            from_index = line_index - i + 1
             if from_index < 0 or len(self.source) <= from_index:
                 break
             to_index = line_index + 1
@@ -1437,7 +1437,7 @@ class FixPEP8(object):
                 # special case
                 # see: https://github.com/hhatto/autopep8/issues/503
                 self.source[fix_target_line] = '{}{} {}'.format(
-                    before_line[:bl-2], one_string_token, before_line[bl-2:])
+                    before_line[:bl-2], one_string_token, before_line[bl - 2:])
             else:
                 self.source[fix_target_line] = '{} {}{}'.format(
                     before_line[:bl], one_string_token, before_line[bl:])

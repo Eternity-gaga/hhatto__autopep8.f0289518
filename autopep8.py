@@ -1183,9 +1183,6 @@ class FixPEP8(object):
             self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) == False:',
                                              r'if not \1:', target, count=1)
         elif re.match(r'^\s*if [\w."\'\[\]]+ != True:$', target):
-            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
-                                             r'if not \1:', target, count=1)
-        else:
             right_offset = offset + 2
             if right_offset >= len(target):
                 return []
@@ -1210,6 +1207,9 @@ class FixPEP8(object):
                 new_right = ' ' + new_right
 
             self.source[line_index] = left + new_right
+        else:
+            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
+                                             r'if not \1:', target, count=1)
 
     def fix_e713(self, result):
         """Fix (trivial case of) non-membership check."""

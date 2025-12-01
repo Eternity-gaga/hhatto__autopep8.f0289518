@@ -2657,61 +2657,77 @@ class IfExpression(Container):
 
 def _parse_container(tokens, index, for_or_if=None):
     """Parse a high-level container, such as a list, tuple, etc."""
-
-    # Store the opening bracket.
-    items = [Atom(Token(*tokens[index]))]
+    container_tokens = []
+    bracket_stack = []
+    start_token = tokens[index]
+    start_bracket = start_token[1]
+    end_bracket = {'(': ')', '[': ']', '{': '}'}[start_bracket]
+    
+    # Special handling for list comprehensions and if expressions
+    is_list_comp = (start_bracket == '[' and for_or_if == 'for')
+    is_if_expr = (start_bracket == '(' and for_or_if == 'if')
+    
+    container_tokens.append(Atom(Token(*tokens[index])))
     index += 1
-
-    num_tokens = len(tokens)
-    while index < num_tokens:
-        tok = Token(*tokens[index])
-
-        if tok.token_string in ',)]}':
-            # First check if we're at the end of a list comprehension or
-            # if-expression. Don't add the ending token as part of the list
-            # comprehension or if-expression, because they aren't part of those
-            # constructs.
-            if for_or_if == 'for':
-                return (ListComprehension(items), index - 1)
-
-            elif for_or_if == 'if':
-                return (IfExpression(items), index - 1)
-
-            # We've reached the end of a container.
-            items.append(Atom(tok))
-
-            # If not, then we are at the end of a container.
-            if tok.token_string == ')':
-                # The end of a tuple.
-                return (Tuple(items), index)
-
-            elif tok.token_string == ']':
-                # The end of a list.
-                return (List(items), index)
-
-            elif tok.token_string == '}':
-                # The end of a dictionary or set.
-                return (DictOrSet(items), index)
-
-        elif tok.token_string in '([{':
-            # A sub-container is being defined.
+    bracket_stack.append(start_bracket)
+    
+    while index < len(tokens) and bracket_stack:
+        token_type, token_string, _, _, _ = tokens[index]
+        
+        if token_string == start_bracket:
+            bracket_stack.append(start_bracket)
+        elif token_string == end_bracket:
+            bracket_stack.pop()
+        
+        # Handle nested containers
+        if token_string in '([{':
             (container, index) = _parse_container(tokens, index)
-            items.append(container)
-
-        elif tok.token_string == 'for':
-            (container, index) = _parse_container(tokens, index, 'for')
-            items.append(container)
-
-        elif tok.token_string == 'if':
-            (container, index) = _parse_container(tokens, index, 'if')
-            items.append(container)
-
-        else:
-            items.append(Atom(tok))
-
+            container_tokens.append(container)
+            continue
+        
+        # Check for list comprehension or if expression keywords
+        if is_list_comp and token_string == 'for':
+            # Parse the rest as a list comprehension
+            while index < len(tokens) and bracket_stack:
+                token_type, token_string, _, _, _ = tokens[index]
+                if token_string == end_bracket:
+                    bracket_stack.pop()
+                    break
+                if token_string in '([{':
+                    (container, index) = _parse_container(tokens, index)
+                    container_tokens.append(container)
+                    continue
+                container_tokens.append(Atom(Token(*tokens[index])))
+                index += 1
+            return (ListComprehension(container_tokens), index)
+        
+        if is_if_expr and token_string == 'if':
+            # Parse the rest as an if expression
+            while index < len(tokens) and bracket_stack:
+                token_type, token_string, _, _, _ = tokens[index]
+                if token_string == end_bracket:
+                    bracket_stack.pop()
+                    break
+                if token_string in '([{':
+                    (container, index) = _parse_container(tokens, index)
+                    container_tokens.append(container)
+                    continue
+                container_tokens.append(Atom(Token(*tokens[index])))
+                index += 1
+            return (IfExpression(container_tokens), index)
+        
+        container_tokens.append(Atom(Token(*tokens[index])))
         index += 1
-
-    return (None, None)
+    
+    # Determine container type based on opening bracket
+    if start_bracket == '(':
+        return (Tuple(container_tokens), index)
+    elif start_bracket == '[':
+        return (List(container_tokens), index)
+    elif start_bracket == '{':
+        return (DictOrSet(container_tokens), index)
+    
+    return (None, index)
 
 
 def _parse_tokens(tokens):

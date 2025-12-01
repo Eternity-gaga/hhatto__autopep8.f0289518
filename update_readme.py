@@ -31,9 +31,9 @@ def split_readme(readme_path, before_key, after_key, options_key, end_key):
 
 def indent_line(line):
     """Indent non-empty lines."""
-    if line:
-        return 4 * ' ' + line
-
+    """TODO: Implement this function"""
+    if line.strip():
+        return '    ' + line
     return line
 
 

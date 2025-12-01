@@ -2578,6 +2578,7 @@ class Container(object):
 
     @property
     def is_name(self):
+        """Return whether this container is a name token."""
         return False
 
     @property

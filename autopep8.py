@@ -2552,8 +2552,8 @@ class Container(object):
 
                     prev_item = item
                     continue
-            elif (str(item) not in ['.', '=', ':', 'not'] and
-                  not item.is_name and not item.is_string):
+            elif (not item.is_string and str(item) not in ['.', '=', ':', 'not'] and
+                  not item.is_name):
                 break
 
             if str(item) == '.':

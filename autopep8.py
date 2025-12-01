@@ -2384,7 +2384,7 @@ class Atom(object):
             not is_list_comp_or_if_expr and
             not reflowed_lines.fits_on_current_line(total_size) and
             not (next_is_dot and
-                 reflowed_lines.fits_on_current_line(self.size + 1)) and
+                 reflowed_lines.fits_on_current_line(self.size + 2)) and
             not reflowed_lines.line_empty() and
             not self.is_colon and
             not (prev_item and prev_item.is_name and

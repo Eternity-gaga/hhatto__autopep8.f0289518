@@ -2721,13 +2721,8 @@ def _parse_tokens(tokens):
     more easily.
 
     """
-
-    index = 0
     parsed_tokens = []
-
-    num_tokens = len(tokens)
     while index < num_tokens:
-        tok = Token(*tokens[index])
 
         assert tok.token_type != token.INDENT
         if tok.token_type == tokenize.NEWLINE:

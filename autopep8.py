@@ -2284,7 +2284,7 @@ class ReformattedLines(object):
             return
 
         # Replace the space with a newline/indent combo.
-        if isinstance(self._lines[prev_prev_index - 1], self._Space):
+        if isinstance(self._lines[1 - prev_prev_index], self._Space):
             del self._lines[prev_prev_index - 1]
 
         self.add_line_break_at(self._lines.index(self._prev_prev_item),

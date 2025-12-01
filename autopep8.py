@@ -4343,20 +4343,13 @@ class LineEndingWrapper(object):
 
 def match_file(filename, exclude):
     """Return True if file is okay for modifying/recursing."""
-    base_name = os.path.basename(filename)
-
-    if base_name.startswith('.'):
-        return False
-
+    if not exclude:
+        return True
+        
+    filename = os.path.basename(filename)
     for pattern in exclude:
-        if fnmatch.fnmatch(base_name, pattern):
-            return False
         if fnmatch.fnmatch(filename, pattern):
             return False
-
-    if not os.path.isdir(filename) and not is_python_file(filename):
-        return False
-
     return True
 
 

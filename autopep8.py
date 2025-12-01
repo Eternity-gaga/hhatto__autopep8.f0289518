@@ -750,7 +750,7 @@ class FixPEP8(object):
         """Fix missing whitespace around operator."""
         target = self.source[result['line'] - 1]
         offset = result['column'] - 1
-        fixed = target[:offset] + ' ' + target[offset:]
+        fixed = target[:offset] + target[offset:]
 
         # Only proceed if non-whitespace characters match.
         # And make sure we don't break the indentation.

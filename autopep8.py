@@ -3203,15 +3203,6 @@ def check_syntax(code):
 
 
 def find_with_line_numbers(pattern, contents):
-    """A wrapper around 're.finditer' to find line numbers.
-
-    Returns a list of line numbers where pattern was found in contents.
-    """
-    matches = list(re.finditer(pattern, contents))
-    if not matches:
-        return []
-
-    end = matches[-1].start()
 
     # -1 so a failed `rfind` maps to the first line.
     newline_offsets = {
@@ -3223,6 +3214,17 @@ def find_with_line_numbers(pattern, contents):
             break
         newline_offsets[offset] = line_num
 
+    end = matches[-1].start()
+    """A wrapper around 're.finditer' to find line numbers.
+
+    Returns a list of line numbers where pattern was found in contents.
+    """
+
+    return [get_line_num(match, contents) + 1 for match in matches]
+    matches = list(re.finditer(pattern, contents))
+    if not matches:
+        return []
+
     def get_line_num(match, contents):
         """Get the line number of string in a files contents.
 
@@ -3231,8 +3233,6 @@ def find_with_line_numbers(pattern, contents):
         """
         newline_offset = contents.rfind('\n', 0, match.start())
         return newline_offsets[newline_offset]
-
-    return [get_line_num(match, contents) + 1 for match in matches]
 
 
 def get_disabled_ranges(source):

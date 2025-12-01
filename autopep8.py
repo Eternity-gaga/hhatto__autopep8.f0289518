@@ -2644,8 +2644,6 @@ class ListComprehension(Container):
     def size(self):
         length = 0
         for item in self._items:
-            if isinstance(item, IfExpression):
-                break
             length += item.size
         return length
 

@@ -984,36 +984,69 @@ class FixPEP8(object):
 
     def fix_long_line_logically(self, result, logical):
         """Try to make lines fit within --max-line-length characters."""
-        if (
-            not logical or
-            len(logical[2]) == 1 or
-            self.source[result['line'] - 1].lstrip().startswith('#')
-        ):
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        if not logical:
+            return []
+
+        logical_lines = logical[2]
+        if len(logical_lines) == 1:
+            # Single line, use physical fixer
             return self.fix_long_line_physically(result)
 
-        start_line_index = logical[0][0]
-        end_line_index = logical[1][0]
-        logical_lines = logical[2]
-
-        previous_line = get_item(self.source, start_line_index - 1, default='')
-        next_line = get_item(self.source, end_line_index + 1, default='')
-
-        single_line = join_logical_line(''.join(logical_lines))
+        # Join the logical line without newlines
+        joined_line = ''.join([line.lstrip() for line in logical_lines])
+    
+        # Get indentation from first line
+        indentation = _get_indentation(logical_lines[0])
+        indent_word = self.indent_word
 
         try:
-            fixed = self.fix_long_line(
-                target=single_line,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=''.join(logical_lines))
+            tokens = list(generate_tokens(joined_line))
         except (SyntaxError, tokenize.TokenError):
-            return self.fix_long_line_physically(result)
+            return []
 
-        if fixed:
-            for line_index in range(start_line_index, end_line_index + 1):
-                self.source[line_index] = ''
-            self.source[start_line_index] = fixed
-            return range(start_line_index + 1, end_line_index + 1)
+        # Generate candidates by breaking at logical points
+        candidates = shorten_line(
+            tokens=tokens,
+            source=joined_line,
+            indent=indentation,
+            indent_word=indent_word,
+            max_line_length=self.options.max_line_length,
+            aggressive=self.options.aggressive,
+            experimental=self.options.experimental,
+            previous_line=get_item(self.source, line_index - 1, default='')
+        )
+
+        # Find the best candidate
+        best_candidate = None
+        for candidate in candidates:
+            if not candidate:
+                continue
+            
+            # Only consider candidates that are better than original
+            if (longest_line_length(candidate) <= self.options.max_line_length and
+                    (not best_candidate or
+                     line_shortening_rank(
+                         candidate, indent_word, self.options.max_line_length,
+                         experimental=self.options.experimental) <
+                     line_shortening_rank(
+                         best_candidate, indent_word, self.options.max_line_length,
+                         experimental=self.options.experimental))):
+                best_candidate = candidate
+
+        if best_candidate:
+            # Split the candidate back into original line structure
+            lines = best_candidate.split('\n')
+            modified_lines = []
+            for i, line in enumerate(lines):
+                modified_line_index = line_index + i
+                if modified_line_index < len(self.source):
+                    self.source[modified_line_index] = line + '\n'
+                    modified_lines.append(modified_line_index + 1)  # 1-based index
+        
+            return modified_lines
 
         return []
 

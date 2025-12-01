@@ -3012,36 +3012,17 @@ class Reindenter(object):
     """
 
     def __init__(self, input_text, leave_tabs=False):
-        sio = io.StringIO(input_text)
-        source_lines = sio.readlines()
+        """Initialize the reindenter with the text to reindent.
 
-        self.string_content_line_numbers = multiline_string_lines(input_text)
-
-        # File lines, rstripped & tab-expanded. Dummy at start is so
-        # that we can use tokenize's 1-based line numbering easily.
-        # Note that a line is all-blank iff it is a newline.
-        self.lines = []
-        for line_number, line in enumerate(source_lines, start=1):
-            # Do not modify if inside a multiline string.
-            if line_number in self.string_content_line_numbers:
-                self.lines.append(line)
-            else:
-                # Only expand leading tabs.
-                with_rstrip = line_number != len(source_lines)
-                if leave_tabs:
-                    self.lines.append(
-                        _get_indentation(line) +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-                else:
-                    self.lines.append(
-                        _get_indentation(line).expandtabs() +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-
-        self.lines.insert(0, None)
-        self.index = 1  # index into self.lines of next line
+        Args:
+            input_text: The text to reindent.
+            leave_tabs: If True, leave tabs as is instead of converting to spaces.
+        """
         self.input_text = input_text
+        self.leave_tabs = leave_tabs
+        self.lines = input_text.splitlines(True)
+        self.string_content_line_numbers = set()
+        self.index = 0
 
     def run(self, indent_size=DEFAULT_INDENT_SIZE):
         """Fix indentation and return modified line numbers.

@@ -2262,11 +2262,6 @@ class ReformattedLines(object):
         break/indent before it if needed.
 
         """
-        if str(item) == '=':
-            # This is the assignment in the initializer. Just remove spaces for
-            # now.
-            self._delete_whitespace()
-            return
 
         if (not self._prev_item or not self._prev_prev_item or
                 str(self._prev_item) != '='):

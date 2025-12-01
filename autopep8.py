@@ -913,9 +913,25 @@ class FixPEP8(object):
 
     def fix_e304(self, result):
         """Remove blank line following function decorator."""
-        line = result['line'] - 2
-        if not self.source[line].strip():
-            self.source[line] = ''
+        line_index = result['line'] - 1
+        target_line = self.source[line_index]
+    
+        # Check if this is a decorator line
+        if not target_line.lstrip().startswith('@'):
+            return []
+        
+        # Look for blank line after decorator
+        next_line_index = line_index + 1
+        if next_line_index >= len(self.source):
+            return []
+        
+        next_line = self.source[next_line_index]
+        if not next_line.strip():  # If blank line
+            # Remove the blank line
+            self.source[next_line_index] = ''
+            return [next_line_index + 1]  # Return modified line number (1-based)
+        
+        return []
 
     def fix_e305(self, result):
         """Add missing 2 blank lines after end of function or class."""

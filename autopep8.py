@@ -4098,12 +4098,6 @@ def decode_filename(filename):
 
 
 def supported_fixes():
-    """Yield pep8 error codes that autopep8 fixes.
-
-    Each item we yield is a tuple of the code followed by its
-    description.
-
-    """
     yield ('E101', docstring_summary(reindent.__doc__))
 
     instance = FixPEP8(filename=None, options=None, contents='')
@@ -4119,6 +4113,12 @@ def supported_fixes():
     for (code, function) in sorted(global_fixes()):
         yield (code.upper() + (4 - len(code)) * ' ',
                re.sub(r'\s+', ' ', docstring_summary(function.__doc__)))
+    """Yield pep8 error codes that autopep8 fixes.
+
+    Each item we yield is a tuple of the code followed by its
+    description.
+
+    """
 
 
 def docstring_summary(docstring):

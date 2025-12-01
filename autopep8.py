@@ -758,6 +758,8 @@ class FixPEP8(object):
             fixed.replace(' ', '') == target.replace(' ', '') and
             _get_indentation(fixed) == _get_indentation(target)
         ):
+            return []
+        else:
             self.source[result['line'] - 1] = fixed
             error_code = result.get('id', 0)
             try:
@@ -780,8 +782,6 @@ class FixPEP8(object):
                 offset = e[0][1]
                 fixed = fixed[:offset] + ' ' + fixed[offset:]
             self.source[result['line'] - 1] = fixed
-        else:
-            return []
 
     def fix_e231(self, result):
         """Add missing whitespace."""

@@ -2574,7 +2574,8 @@ class Container(object):
 
     @property
     def is_keyword(self):
-        return False
+        """Return True if token is a Python keyword."""
+        return keyword.iskeyword(self._atom.token_string)
 
     @property
     def is_name(self):

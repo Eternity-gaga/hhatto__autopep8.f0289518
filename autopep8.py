@@ -2153,9 +2153,14 @@ class ReformattedLines(object):
         return size
 
     def line_empty(self):
-        return (self._lines and
-                isinstance(self._lines[-1],
-                           (self._LineBreak, self._Indent)))
+        """Return True if current line is empty (only whitespace or newlines)."""
+        for item in reversed(self._lines):
+            if isinstance(item, (self._Space, self._Indent)):
+                continue
+            if isinstance(item, self._LineBreak):
+                return True
+            return False
+        return True
 
     def emit(self):
         string = ''

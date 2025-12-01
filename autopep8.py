@@ -465,69 +465,6 @@ class FixPEP8(object):
 
     """
 
-    def __init__(self, filename,
-                 options,
-                 contents=None,
-                 long_line_ignore_cache=None):
-        self.filename = filename
-        if contents is None:
-            self.source = readlines_from_file(filename)
-        else:
-            sio = io.StringIO(contents)
-            self.source = sio.readlines()
-        self.options = options
-        self.indent_word = _get_indentword(''.join(self.source))
-
-        # collect imports line
-        self.imports = {}
-        for i, line in enumerate(self.source):
-            if (line.find("import ") == 0 or line.find("from ") == 0) and \
-                    line not in self.imports:
-                # collect only import statements that first appeared
-                self.imports[line] = i
-
-        self.long_line_ignore_cache = (
-            set() if long_line_ignore_cache is None
-            else long_line_ignore_cache)
-
-        # Many fixers are the same even though pycodestyle categorizes them
-        # differently.
-        self.fix_e115 = self.fix_e112
-        self.fix_e121 = self._fix_reindent
-        self.fix_e122 = self._fix_reindent
-        self.fix_e123 = self._fix_reindent
-        self.fix_e124 = self._fix_reindent
-        self.fix_e126 = self._fix_reindent
-        self.fix_e127 = self._fix_reindent
-        self.fix_e128 = self._fix_reindent
-        self.fix_e129 = self._fix_reindent
-        self.fix_e133 = self.fix_e131
-        self.fix_e202 = self.fix_e201
-        self.fix_e203 = self.fix_e201
-        self.fix_e211 = self.fix_e201
-        self.fix_e221 = self.fix_e271
-        self.fix_e222 = self.fix_e271
-        self.fix_e223 = self.fix_e271
-        self.fix_e226 = self.fix_e225
-        self.fix_e227 = self.fix_e225
-        self.fix_e228 = self.fix_e225
-        self.fix_e241 = self.fix_e271
-        self.fix_e242 = self.fix_e224
-        self.fix_e252 = self.fix_e225
-        self.fix_e261 = self.fix_e262
-        self.fix_e272 = self.fix_e271
-        self.fix_e273 = self.fix_e271
-        self.fix_e274 = self.fix_e271
-        self.fix_e275 = self.fix_e271
-        self.fix_e306 = self.fix_e301
-        self.fix_e501 = (
-            self.fix_long_line_logically if
-            options and (options.aggressive >= 2 or options.experimental) else
-            self.fix_long_line_physically)
-        self.fix_e703 = self.fix_e702
-        self.fix_w292 = self.fix_w291
-        self.fix_w293 = self.fix_w291
-
     def _fix_source(self, results):
         try:
             (logical_start, logical_end) = _find_logical(self.source)
@@ -595,54 +532,6 @@ class FixPEP8(object):
                                                      info),
                           file=sys.stderr)
 
-    def fix(self):
-        """Return a version of the source code with PEP 8 violations fixed."""
-        pep8_options = {
-            'ignore': self.options.ignore,
-            'select': self.options.select,
-            'max_line_length': self.options.max_line_length,
-            'hang_closing': self.options.hang_closing,
-        }
-        results = _execute_pep8(pep8_options, self.source)
-
-        if self.options.verbose:
-            progress = {}
-            for r in results:
-                if r['id'] not in progress:
-                    progress[r['id']] = set()
-                progress[r['id']].add(r['line'])
-            print('--->  {n} issue(s) to fix {progress}'.format(
-                n=len(results), progress=progress), file=sys.stderr)
-
-        if self.options.line_range:
-            start, end = self.options.line_range
-            results = [r for r in results
-                       if start <= r['line'] <= end]
-
-        self._fix_source(filter_results(source=''.join(self.source),
-                                        results=results,
-                                        aggressive=self.options.aggressive))
-
-        if self.options.line_range:
-            # If number of lines has changed then change line_range.
-            count = sum(sline.count('\n')
-                        for sline in self.source[start - 1:end])
-            self.options.line_range[1] = start + count - 1
-
-        return ''.join(self.source)
-
-    def _fix_reindent(self, result):
-        """Fix a badly indented line.
-
-        This is done by adding or removing from its initial indent only.
-
-        """
-        num_indent_spaces = int(result['info'].split()[1])
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        self.source[line_index] = ' ' * num_indent_spaces + target.lstrip()
-
     def fix_e112(self, result):
         """Fix under-indented comments."""
         line_index = result['line'] - 1
@@ -654,13 +543,16 @@ class FixPEP8(object):
 
         self.source[line_index] = self.indent_word + target
 
-    def fix_e113(self, result):
-        """Fix unexpected indentation."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        indent = _get_indentation(target)
-        stripped = target.lstrip()
-        self.source[line_index] = indent[1:] + stripped
+    def fix_e704(self, result):
+        """Fix multiple statements on one line def"""
+        (line_index, _, target) = get_index_offset_contents(result,
+                                                            self.source)
+        match = STARTSWITH_DEF_REGEX.match(target)
+        if match:
+            self.source[line_index] = '{}\n{}{}'.format(
+                match.group(0),
+                _get_indentation(target) + self.indent_word,
+                target[match.end(0):].lstrip())
 
     def fix_e116(self, result):
         """Fix over-indented comments."""
@@ -676,695 +568,11 @@ class FixPEP8(object):
 
         self.source[line_index] = indent[1:] + stripped
 
-    def fix_e117(self, result):
-        """Fix over-indented."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        indent = _get_indentation(target)
-        if indent == '\t':
-            return []
-
-        stripped = target.lstrip()
-
-        self.source[line_index] = indent[1:] + stripped
-
-    def fix_e125(self, result):
-        """Fix indentation undistinguish from the next logical line."""
-        num_indent_spaces = int(result['info'].split()[1])
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        spaces_to_add = num_indent_spaces - len(_get_indentation(target))
-        indent = len(_get_indentation(target))
-        modified_lines = []
-
-        while len(_get_indentation(self.source[line_index])) >= indent:
-            self.source[line_index] = (' ' * spaces_to_add +
-                                       self.source[line_index])
-            modified_lines.append(1 + line_index)  # Line indexed at 1.
-            line_index -= 1
-
-        return modified_lines
-
-    def fix_e131(self, result):
-        """Fix indentation undistinguish from the next logical line."""
-        num_indent_spaces = int(result['info'].split()[1])
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        spaces_to_add = num_indent_spaces - len(_get_indentation(target))
-
-        indent_length = len(_get_indentation(target))
-        spaces_to_add = num_indent_spaces - indent_length
-        if num_indent_spaces == 0 and indent_length == 0:
-            spaces_to_add = 4
-
-        if spaces_to_add >= 0:
-            self.source[line_index] = (' ' * spaces_to_add +
-                                       self.source[line_index])
-        else:
-            offset = abs(spaces_to_add)
-            self.source[line_index] = self.source[line_index][offset:]
-
-    def fix_e201(self, result):
-        """Remove extraneous whitespace."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        offset = result['column'] - 1
-
-        fixed = fix_whitespace(target,
-                               offset=offset,
-                               replacement='')
-
-        self.source[line_index] = fixed
-
-    def fix_e224(self, result):
-        """Remove extraneous whitespace around operator."""
-        target = self.source[result['line'] - 1]
-        offset = result['column'] - 1
-        fixed = target[:offset] + target[offset:].replace('\t', ' ')
-        self.source[result['line'] - 1] = fixed
-
-    def fix_e225(self, result):
-        """Fix missing whitespace around operator."""
-        target = self.source[result['line'] - 1]
-        offset = result['column'] - 1
-        fixed = target[:offset] + ' ' + target[offset:]
-
-        # Only proceed if non-whitespace characters match.
-        # And make sure we don't break the indentation.
-        if (
-            fixed.replace(' ', '') == target.replace(' ', '') and
-            _get_indentation(fixed) == _get_indentation(target)
-        ):
-            self.source[result['line'] - 1] = fixed
-            error_code = result.get('id', 0)
-            try:
-                ts = generate_tokens(fixed)
-            except (SyntaxError, tokenize.TokenError):
-                return
-            if not check_syntax(fixed.lstrip()):
-                return
-            try:
-                _missing_whitespace = (
-                    pycodestyle.missing_whitespace_around_operator
-                )
-            except AttributeError:
-                # pycodestyle >= 2.11.0
-                _missing_whitespace = pycodestyle.missing_whitespace
-            errors = list(_missing_whitespace(fixed, ts))
-            for e in reversed(errors):
-                if error_code != e[1].split()[0]:
-                    continue
-                offset = e[0][1]
-                fixed = fixed[:offset] + ' ' + fixed[offset:]
-            self.source[result['line'] - 1] = fixed
-        else:
-            return []
-
-    def fix_e231(self, result):
-        """Add missing whitespace."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        offset = result['column']
-        fixed = target[:offset].rstrip() + ' ' + target[offset:].lstrip()
-        self.source[line_index] = fixed
-
-    def fix_e251(self, result):
-        """Remove whitespace around parameter '=' sign."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        # This is necessary since pycodestyle sometimes reports columns that
-        # goes past the end of the physical line. This happens in cases like,
-        # foo(bar\n=None)
-        c = min(result['column'] - 1,
-                len(target) - 1)
-
-        if target[c].strip():
-            fixed = target
-        else:
-            fixed = target[:c].rstrip() + target[c:].lstrip()
-
-        # There could be an escaped newline
-        #
-        #     def foo(a=\
-        #             1)
-        if fixed.endswith(('=\\\n', '=\\\r\n', '=\\\r')):
-            self.source[line_index] = fixed.rstrip('\n\r \t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
-            return [line_index + 1, line_index + 2]  # Line indexed at 1
-
-        self.source[result['line'] - 1] = fixed
-
-    def fix_e262(self, result):
-        """Fix spacing after inline comment hash."""
-        target = self.source[result['line'] - 1]
-        offset = result['column']
-
-        code = target[:offset].rstrip(' \t#')
-        comment = target[offset:].lstrip(' \t#')
-
-        fixed = code + ('  # ' + comment if comment.strip() else '\n')
-
-        self.source[result['line'] - 1] = fixed
-
-    def fix_e265(self, result):
-        """Fix spacing after block comment hash."""
-        target = self.source[result['line'] - 1]
-
-        indent = _get_indentation(target)
-        line = target.lstrip(' \t')
-        pos = next((index for index, c in enumerate(line) if c != '#'))
-        hashes = line[:pos]
-        comment = line[pos:].lstrip(' \t')
-
-        # Ignore special comments, even in the middle of the file.
-        if comment.startswith('!'):
-            return
-
-        fixed = indent + hashes + (' ' + comment if comment.strip() else '\n')
-
-        self.source[result['line'] - 1] = fixed
-
-    def fix_e266(self, result):
-        """Fix too many block comment hashes."""
-        target = self.source[result['line'] - 1]
-
-        # Leave stylistic outlined blocks alone.
-        if target.strip().endswith('#'):
-            return
-
-        indentation = _get_indentation(target)
-        fixed = indentation + '# ' + target.lstrip('# \t')
-
-        self.source[result['line'] - 1] = fixed
-
-    def fix_e271(self, result):
-        """Fix extraneous whitespace around keywords."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        offset = result['column'] - 1
-
-        fixed = fix_whitespace(target,
-                               offset=offset,
-                               replacement=' ')
-
-        if fixed == target:
-            return []
-        else:
-            self.source[line_index] = fixed
-
-    def fix_e301(self, result):
-        """Add missing blank line."""
-        cr = '\n'
-        self.source[result['line'] - 1] = cr + self.source[result['line'] - 1]
-
-    def fix_e302(self, result):
-        """Add missing 2 blank lines."""
-        add_linenum = 2 - int(result['info'].split()[-1])
-        offset = 1
-        if self.source[result['line'] - 2].strip() == "\\":
-            offset = 2
-        cr = '\n' * add_linenum
-        self.source[result['line'] - offset] = (
-            cr + self.source[result['line'] - offset]
-        )
-
-    def fix_e303(self, result):
-        """Remove extra blank lines."""
-        delete_linenum = int(result['info'].split('(')[1].split(')')[0]) - 2
-        delete_linenum = max(1, delete_linenum)
-
-        # We need to count because pycodestyle reports an offset line number if
-        # there are comments.
-        cnt = 0
-        line = result['line'] - 2
-        modified_lines = []
-        while cnt < delete_linenum and line >= 0:
-            if not self.source[line].strip():
-                self.source[line] = ''
-                modified_lines.append(1 + line)  # Line indexed at 1
-                cnt += 1
-            line -= 1
-
-        return modified_lines
-
     def fix_e304(self, result):
         """Remove blank line following function decorator."""
         line = result['line'] - 2
         if not self.source[line].strip():
             self.source[line] = ''
-
-    def fix_e305(self, result):
-        """Add missing 2 blank lines after end of function or class."""
-        add_delete_linenum = 2 - int(result['info'].split()[-1])
-        cnt = 0
-        offset = result['line'] - 2
-        modified_lines = []
-        if add_delete_linenum < 0:
-            # delete cr
-            add_delete_linenum = abs(add_delete_linenum)
-            while cnt < add_delete_linenum and offset >= 0:
-                if not self.source[offset].strip():
-                    self.source[offset] = ''
-                    modified_lines.append(1 + offset)  # Line indexed at 1
-                    cnt += 1
-                offset -= 1
-        else:
-            # add cr
-            cr = '\n'
-            # check comment line
-            while True:
-                if offset < 0:
-                    break
-                line = self.source[offset].lstrip()
-                if not line:
-                    break
-                if line[0] != '#':
-                    break
-                offset -= 1
-            offset += 1
-            self.source[offset] = cr + self.source[offset]
-            modified_lines.append(1 + offset)   # Line indexed at 1.
-        return modified_lines
-
-    def fix_e401(self, result):
-        """Put imports on separate lines."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        offset = result['column'] - 1
-
-        if not target.lstrip().startswith('import'):
-            return []
-
-        indentation = re.split(pattern=r'\bimport\b',
-                               string=target, maxsplit=1)[0]
-        fixed = (target[:offset].rstrip('\t ,') + '\n' +
-                 indentation + 'import ' + target[offset:].lstrip('\t ,'))
-        self.source[line_index] = fixed
-
-    def fix_e402(self, result):
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-        for i in range(1, 100):
-            line = "".join(self.source[line_index:line_index+i])
-            try:
-                generate_tokens("".join(line))
-            except (SyntaxError, tokenize.TokenError):
-                continue
-            break
-        if not (target in self.imports and self.imports[target] != line_index):
-            mod_offset = get_module_imports_on_top_of_file(self.source,
-                                                           line_index)
-            self.source[mod_offset] = line + self.source[mod_offset]
-        for offset in range(i):
-            self.source[line_index+offset] = ''
-
-    def fix_long_line_logically(self, result, logical):
-        """Try to make lines fit within --max-line-length characters."""
-        if (
-            not logical or
-            len(logical[2]) == 1 or
-            self.source[result['line'] - 1].lstrip().startswith('#')
-        ):
-            return self.fix_long_line_physically(result)
-
-        start_line_index = logical[0][0]
-        end_line_index = logical[1][0]
-        logical_lines = logical[2]
-
-        previous_line = get_item(self.source, start_line_index - 1, default='')
-        next_line = get_item(self.source, end_line_index + 1, default='')
-
-        single_line = join_logical_line(''.join(logical_lines))
-
-        try:
-            fixed = self.fix_long_line(
-                target=single_line,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=''.join(logical_lines))
-        except (SyntaxError, tokenize.TokenError):
-            return self.fix_long_line_physically(result)
-
-        if fixed:
-            for line_index in range(start_line_index, end_line_index + 1):
-                self.source[line_index] = ''
-            self.source[start_line_index] = fixed
-            return range(start_line_index + 1, end_line_index + 1)
-
-        return []
-
-    def fix_long_line_physically(self, result):
-        """Try to make lines fit within --max-line-length characters."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        previous_line = get_item(self.source, line_index - 1, default='')
-        next_line = get_item(self.source, line_index + 1, default='')
-
-        try:
-            fixed = self.fix_long_line(
-                target=target,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=target)
-        except (SyntaxError, tokenize.TokenError):
-            return []
-
-        if fixed:
-            self.source[line_index] = fixed
-            return [line_index + 1]
-
-        return []
-
-    def fix_long_line(self, target, previous_line,
-                      next_line, original):
-        cache_entry = (target, previous_line, next_line)
-        if cache_entry in self.long_line_ignore_cache:
-            return []
-
-        if target.lstrip().startswith('#'):
-            if self.options.aggressive:
-                # Wrap commented lines.
-                return shorten_comment(
-                    line=target,
-                    max_line_length=self.options.max_line_length,
-                    last_comment=not next_line.lstrip().startswith('#'))
-            return []
-
-        fixed = get_fixed_long_line(
-            target=target,
-            previous_line=previous_line,
-            original=original,
-            indent_word=self.indent_word,
-            max_line_length=self.options.max_line_length,
-            aggressive=self.options.aggressive,
-            experimental=self.options.experimental,
-            verbose=self.options.verbose)
-
-        if fixed and not code_almost_equal(original, fixed):
-            return fixed
-
-        self.long_line_ignore_cache.add(cache_entry)
-        return None
-
-    def fix_e502(self, result):
-        """Remove extraneous escape of newline."""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        self.source[line_index] = target.rstrip('\n\r \t\\') + '\n'
-
-    def fix_e701(self, result):
-        """Put colon-separated compound statement on separate lines."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-        c = result['column']
-
-        fixed_source = (target[:c] + '\n' +
-                        _get_indentation(target) + self.indent_word +
-                        target[c:].lstrip('\n\r \t\\'))
-        self.source[result['line'] - 1] = fixed_source
-        return [result['line'], result['line'] + 1]
-
-    def fix_e702(self, result, logical):
-        """Put semicolon-separated compound statement on separate lines."""
-        if not logical:
-            return []  # pragma: no cover
-        logical_lines = logical[2]
-
-        # Avoid applying this when indented.
-        # https://docs.python.org/reference/compound_stmts.html
-        for line in logical_lines:
-            if (
-                result['id'] == 'E702'
-                and ':' in line
-                and pycodestyle.STARTSWITH_INDENT_STATEMENT_REGEX.match(line)
-            ):
-                if self.options.verbose:
-                    print(
-                        '---> avoid fixing {error} with '
-                        'other compound statements'.format(error=result['id']),
-                        file=sys.stderr
-                    )
-                return []
-
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        if target.rstrip().endswith('\\'):
-            # Normalize '1; \\\n2' into '1; 2'.
-            self.source[line_index] = target.rstrip('\n \r\t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
-            return [line_index + 1, line_index + 2]
-
-        if target.rstrip().endswith(';'):
-            self.source[line_index] = target.rstrip('\n \r\t;') + '\n'
-            return [line_index + 1]
-
-        offset = result['column'] - 1
-        first = target[:offset].rstrip(';').rstrip()
-        second = (_get_indentation(logical_lines[0]) +
-                  target[offset:].lstrip(';').lstrip())
-
-        # Find inline comment.
-        inline_comment = None
-        if target[offset:].lstrip(';').lstrip()[:2] == '# ':
-            inline_comment = target[offset:].lstrip(';')
-
-        if inline_comment:
-            self.source[line_index] = first + inline_comment
-        else:
-            self.source[line_index] = first + '\n' + second
-        return [line_index + 1]
-
-    def fix_e704(self, result):
-        """Fix multiple statements on one line def"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        match = STARTSWITH_DEF_REGEX.match(target)
-        if match:
-            self.source[line_index] = '{}\n{}{}'.format(
-                match.group(0),
-                _get_indentation(target) + self.indent_word,
-                target[match.end(0):].lstrip())
-
-    def fix_e711(self, result):
-        """Fix comparison with None."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        right_offset = offset + 2
-        if right_offset >= len(target):
-            return []
-
-        left = target[:offset].rstrip()
-        center = target[offset:right_offset]
-        right = target[right_offset:].lstrip()
-
-        if center.strip() == '==':
-            new_center = 'is'
-        elif center.strip() == '!=':
-            new_center = 'is not'
-        else:
-            return []
-
-        self.source[line_index] = ' '.join([left, new_center, right])
-
-    def fix_e712(self, result):
-        """Fix (trivial case of) comparison with boolean."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        # Handle very easy "not" special cases.
-        if re.match(r'^\s*if [\w."\'\[\]]+ == False:$', target):
-            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) == False:',
-                                             r'if not \1:', target, count=1)
-        elif re.match(r'^\s*if [\w."\'\[\]]+ != True:$', target):
-            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
-                                             r'if not \1:', target, count=1)
-        else:
-            right_offset = offset + 2
-            if right_offset >= len(target):
-                return []
-
-            left = target[:offset].rstrip()
-            center = target[offset:right_offset]
-            right = target[right_offset:].lstrip()
-
-            # Handle simple cases only.
-            new_right = None
-            if center.strip() == '==':
-                if re.match(r'\bTrue\b', right):
-                    new_right = re.sub(r'\bTrue\b *', '', right, count=1)
-            elif center.strip() == '!=':
-                if re.match(r'\bFalse\b', right):
-                    new_right = re.sub(r'\bFalse\b *', '', right, count=1)
-
-            if new_right is None:
-                return []
-
-            if new_right[0].isalnum():
-                new_right = ' ' + new_right
-
-            self.source[line_index] = left + new_right
-
-    def fix_e713(self, result):
-        """Fix (trivial case of) non-membership check."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        # to convert once 'not in' -> 'in'
-        before_target = target[:offset]
-        target = target[offset:]
-        match_notin = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
-        notin_pos_start, notin_pos_end = 0, 0
-        if match_notin:
-            notin_pos_start = match_notin.start(1)
-            notin_pos_end = match_notin.end()
-            target = '{}{} {}'.format(
-                target[:notin_pos_start], 'in', target[notin_pos_end:])
-
-        # fix 'not in'
-        match = COMPARE_NEGATIVE_REGEX.search(target)
-        if match:
-            if match.group(3) == 'in':
-                pos_start = match.start(1)
-                new_target = '{5}{0}{1} {2} {3} {4}'.format(
-                    target[:pos_start], match.group(2), match.group(1),
-                    match.group(3), target[match.end():], before_target)
-                if match_notin:
-                    # revert 'in' -> 'not in'
-                    pos_start = notin_pos_start + offset
-                    pos_end = notin_pos_end + offset - 4     # len('not ')
-                    new_target = '{}{} {}'.format(
-                        new_target[:pos_start], 'not in', new_target[pos_end:])
-                self.source[line_index] = new_target
-
-    def fix_e714(self, result):
-        """Fix object identity should be 'is not' case."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        # to convert once 'is not' -> 'is'
-        before_target = target[:offset]
-        target = target[offset:]
-        match_isnot = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
-        isnot_pos_start, isnot_pos_end = 0, 0
-        if match_isnot:
-            isnot_pos_start = match_isnot.start(1)
-            isnot_pos_end = match_isnot.end()
-            target = '{}{} {}'.format(
-                target[:isnot_pos_start], 'in', target[isnot_pos_end:])
-
-        match = COMPARE_NEGATIVE_REGEX.search(target)
-        if match:
-            if match.group(3).startswith('is'):
-                pos_start = match.start(1)
-                new_target = '{5}{0}{1} {2} {3} {4}'.format(
-                    target[:pos_start], match.group(2), match.group(3),
-                    match.group(1), target[match.end():], before_target)
-                if match_isnot:
-                    # revert 'is' -> 'is not'
-                    pos_start = isnot_pos_start + offset
-                    pos_end = isnot_pos_end + offset - 4     # len('not ')
-                    new_target = '{}{} {}'.format(
-                        new_target[:pos_start], 'is not', new_target[pos_end:])
-                self.source[line_index] = new_target
-
-    def fix_e721(self, result):
-        """fix comparison type"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        match = COMPARE_TYPE_REGEX.search(target)
-        if match:
-            # NOTE: match objects
-            #  * type(a) == type(b)  -> (None, None, 'a', '==')
-            #  * str == type(b)      -> ('==', 'b', None, None)
-            #  * type("") != type(b) -> (None, None, '""', '!=')
-            start = match.start()
-            end = match.end()
-            _prefix = ""
-            _suffix = ""
-            first_match_type_obj = match.groups()[1]
-            if first_match_type_obj is None:
-                _target_obj = match.groups()[2]
-            else:
-                _target_obj = match.groups()[1]
-                _suffix = target[end:]
-
-            isinstance_stmt = " isinstance"
-            is_not_condition = (
-                match.groups()[0] == "!=" or match.groups()[3] == "!="
-            )
-            if is_not_condition:
-                isinstance_stmt = " not isinstance"
-
-            _type_comp = f"{_target_obj}, {target[:start]}"
-
-            _prefix_tmp = target[:start].split()
-            if len(_prefix_tmp) >= 1:
-                _type_comp = f"{_target_obj}, {target[:start]}"
-                if first_match_type_obj is not None:
-                    _prefix = " ".join(_prefix_tmp[:-1])
-                    _type_comp = f"{_target_obj}, {_prefix_tmp[-1]}"
-                else:
-                    _prefix = " ".join(_prefix_tmp)
-
-            _suffix_tmp = target[end:]
-            _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)
-            if len(_suffix_tmp.split()) >= 1 and _suffix_type_match:
-                if _suffix_type_match:
-                    type_match_end = _suffix_type_match.end()
-                    _suffix = _suffix_tmp[type_match_end:]
-            if _suffix_type_match:
-                cmp_b = _suffix_type_match.groups()[0]
-                _type_comp = f"{_target_obj}, {cmp_b}"
-
-            fix_line = f"{_prefix}{isinstance_stmt}({_type_comp}){_suffix}"
-            self.source[line_index] = fix_line
-
-    def fix_e722(self, result):
-        """fix bare except"""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        match = BARE_EXCEPT_REGEX.search(target)
-        if match:
-            self.source[line_index] = '{}{}{}'.format(
-                target[:result['column'] - 1], "except BaseException:",
-                target[match.end():])
-
-    def fix_e731(self, result):
-        """Fix do not assign a lambda expression check."""
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        match = LAMBDA_REGEX.search(target)
-        if match:
-            end = match.end()
-            self.source[line_index] = '{}def {}({}): return {}'.format(
-                target[:match.start(0)], match.group(1), match.group(2),
-                target[end:].lstrip())
-
-    def fix_w291(self, result):
-        """Remove trailing whitespace."""
-        fixed_line = self.source[result['line'] - 1].rstrip()
-        self.source[result['line'] - 1] = fixed_line + '\n'
-
-    def fix_w391(self, _):
-        """Remove trailing blank lines."""
-        blank_count = 0
-        for line in reversed(self.source):
-            line = line.rstrip()
-            if line:
-                break
-            else:
-                blank_count += 1
-
-        original_length = len(self.source)
-        self.source = self.source[:original_length - blank_count]
-        return range(1, 1 + original_length)
 
     def fix_w503(self, result):
         (line_index, _, target) = get_index_offset_contents(result,
@@ -1442,6 +650,456 @@ class FixPEP8(object):
                 self.source[fix_target_line] = '{} {}{}'.format(
                     before_line[:bl], one_string_token, before_line[bl:])
 
+    def fix_e702(self, result, logical):
+        """Put semicolon-separated compound statement on separate lines."""
+        if not logical:
+            return []  # pragma: no cover
+        logical_lines = logical[2]
+
+        # Avoid applying this when indented.
+        # https://docs.python.org/reference/compound_stmts.html
+        for line in logical_lines:
+            if (
+                result['id'] == 'E702'
+                and ':' in line
+                and pycodestyle.STARTSWITH_INDENT_STATEMENT_REGEX.match(line)
+            ):
+                if self.options.verbose:
+                    print(
+                        '---> avoid fixing {error} with '
+                        'other compound statements'.format(error=result['id']),
+                        file=sys.stderr
+                    )
+                return []
+
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        if target.rstrip().endswith('\\'):
+            # Normalize '1; \\\n2' into '1; 2'.
+            self.source[line_index] = target.rstrip('\n \r\t\\')
+            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            return [line_index + 1, line_index + 2]
+
+        if target.rstrip().endswith(';'):
+            self.source[line_index] = target.rstrip('\n \r\t;') + '\n'
+            return [line_index + 1]
+
+        offset = result['column'] - 1
+        first = target[:offset].rstrip(';').rstrip()
+        second = (_get_indentation(logical_lines[0]) +
+                  target[offset:].lstrip(';').lstrip())
+
+        # Find inline comment.
+        inline_comment = None
+        if target[offset:].lstrip(';').lstrip()[:2] == '# ':
+            inline_comment = target[offset:].lstrip(';')
+
+        if inline_comment:
+            self.source[line_index] = first + inline_comment
+        else:
+            self.source[line_index] = first + '\n' + second
+        return [line_index + 1]
+
+    def fix_e402(self, result):
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+        for i in range(1, 100):
+            line = "".join(self.source[line_index:line_index+i])
+            try:
+                generate_tokens("".join(line))
+            except (SyntaxError, tokenize.TokenError):
+                continue
+            break
+        if not (target in self.imports and self.imports[target] != line_index):
+            mod_offset = get_module_imports_on_top_of_file(self.source,
+                                                           line_index)
+            self.source[mod_offset] = line + self.source[mod_offset]
+        for offset in range(i):
+            self.source[line_index+offset] = ''
+
+    def fix_e731(self, result):
+        """Fix do not assign a lambda expression check."""
+        (line_index, _, target) = get_index_offset_contents(result,
+                                                            self.source)
+        match = LAMBDA_REGEX.search(target)
+        if match:
+            end = match.end()
+            self.source[line_index] = '{}def {}({}): return {}'.format(
+                target[:match.start(0)], match.group(1), match.group(2),
+                target[end:].lstrip())
+
+    def _fix_reindent(self, result):
+        """Fix a badly indented line.
+
+        This is done by adding or removing from its initial indent only.
+
+        """
+        num_indent_spaces = int(result['info'].split()[1])
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        self.source[line_index] = ' ' * num_indent_spaces + target.lstrip()
+
+    def fix_e701(self, result):
+        """Put colon-separated compound statement on separate lines."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        c = result['column']
+
+        fixed_source = (target[:c] + '\n' +
+                        _get_indentation(target) + self.indent_word +
+                        target[c:].lstrip('\n\r \t\\'))
+        self.source[result['line'] - 1] = fixed_source
+        return [result['line'], result['line'] + 1]
+
+    def fix_w391(self, _):
+        """Remove trailing blank lines."""
+        blank_count = 0
+        for line in reversed(self.source):
+            line = line.rstrip()
+            if line:
+                break
+            else:
+                blank_count += 1
+
+        original_length = len(self.source)
+        self.source = self.source[:original_length - blank_count]
+        return range(1, 1 + original_length)
+
+    def fix_e713(self, result):
+        """Fix (trivial case of) non-membership check."""
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+
+        # to convert once 'not in' -> 'in'
+        before_target = target[:offset]
+        target = target[offset:]
+        match_notin = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
+        notin_pos_start, notin_pos_end = 0, 0
+        if match_notin:
+            notin_pos_start = match_notin.start(1)
+            notin_pos_end = match_notin.end()
+            target = '{}{} {}'.format(
+                target[:notin_pos_start], 'in', target[notin_pos_end:])
+
+        # fix 'not in'
+        match = COMPARE_NEGATIVE_REGEX.search(target)
+        if match:
+            if match.group(3) == 'in':
+                pos_start = match.start(1)
+                new_target = '{5}{0}{1} {2} {3} {4}'.format(
+                    target[:pos_start], match.group(2), match.group(1),
+                    match.group(3), target[match.end():], before_target)
+                if match_notin:
+                    # revert 'in' -> 'not in'
+                    pos_start = notin_pos_start + offset
+                    pos_end = notin_pos_end + offset - 4     # len('not ')
+                    new_target = '{}{} {}'.format(
+                        new_target[:pos_start], 'not in', new_target[pos_end:])
+                self.source[line_index] = new_target
+
+    def fix_e266(self, result):
+        """Fix too many block comment hashes."""
+        target = self.source[result['line'] - 1]
+
+        # Leave stylistic outlined blocks alone.
+        if target.strip().endswith('#'):
+            return
+
+        indentation = _get_indentation(target)
+        fixed = indentation + '# ' + target.lstrip('# \t')
+
+        self.source[result['line'] - 1] = fixed
+
+    def fix_e302(self, result):
+        """Add missing 2 blank lines."""
+        add_linenum = 2 - int(result['info'].split()[-1])
+        offset = 1
+        if self.source[result['line'] - 2].strip() == "\\":
+            offset = 2
+        cr = '\n' * add_linenum
+        self.source[result['line'] - offset] = (
+            cr + self.source[result['line'] - offset]
+        )
+
+    def fix_w605(self, result):
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+        self.source[line_index] = '{}\\{}'.format(
+            target[:offset + 1], target[offset + 1:])
+
+    def fix_long_line_logically(self, result, logical):
+        """Try to make lines fit within --max-line-length characters."""
+        if (
+            not logical or
+            len(logical[2]) == 1 or
+            self.source[result['line'] - 1].lstrip().startswith('#')
+        ):
+            return self.fix_long_line_physically(result)
+
+        start_line_index = logical[0][0]
+        end_line_index = logical[1][0]
+        logical_lines = logical[2]
+
+        previous_line = get_item(self.source, start_line_index - 1, default='')
+        next_line = get_item(self.source, end_line_index + 1, default='')
+
+        single_line = join_logical_line(''.join(logical_lines))
+
+        try:
+            fixed = self.fix_long_line(
+                target=single_line,
+                previous_line=previous_line,
+                next_line=next_line,
+                original=''.join(logical_lines))
+        except (SyntaxError, tokenize.TokenError):
+            return self.fix_long_line_physically(result)
+
+        if fixed:
+            for line_index in range(start_line_index, end_line_index + 1):
+                self.source[line_index] = ''
+            self.source[start_line_index] = fixed
+            return range(start_line_index + 1, end_line_index + 1)
+
+        return []
+
+    def fix_e722(self, result):
+        """fix bare except"""
+        (line_index, _, target) = get_index_offset_contents(result,
+                                                            self.source)
+        match = BARE_EXCEPT_REGEX.search(target)
+        if match:
+            self.source[line_index] = '{}{}{}'.format(
+                target[:result['column'] - 1], "except BaseException:",
+                target[match.end():])
+
+    def fix_e711(self, result):
+        """Fix comparison with None."""
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+
+        right_offset = offset + 2
+        if right_offset >= len(target):
+            return []
+
+        left = target[:offset].rstrip()
+        center = target[offset:right_offset]
+        right = target[right_offset:].lstrip()
+
+        if center.strip() == '==':
+            new_center = 'is'
+        elif center.strip() == '!=':
+            new_center = 'is not'
+        else:
+            return []
+
+        self.source[line_index] = ' '.join([left, new_center, right])
+
+    def fix_e301(self, result):
+        """Add missing blank line."""
+        cr = '\n'
+        self.source[result['line'] - 1] = cr + self.source[result['line'] - 1]
+
+    def fix_e125(self, result):
+        """Fix indentation undistinguish from the next logical line."""
+        num_indent_spaces = int(result['info'].split()[1])
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        spaces_to_add = num_indent_spaces - len(_get_indentation(target))
+        indent = len(_get_indentation(target))
+        modified_lines = []
+
+        while len(_get_indentation(self.source[line_index])) >= indent:
+            self.source[line_index] = (' ' * spaces_to_add +
+                                       self.source[line_index])
+            modified_lines.append(1 + line_index)  # Line indexed at 1.
+            line_index -= 1
+
+        return modified_lines
+
+    def fix(self):
+        """Return a version of the source code with PEP 8 violations fixed."""
+        pep8_options = {
+            'ignore': self.options.ignore,
+            'select': self.options.select,
+            'max_line_length': self.options.max_line_length,
+            'hang_closing': self.options.hang_closing,
+        }
+        results = _execute_pep8(pep8_options, self.source)
+
+        if self.options.verbose:
+            progress = {}
+            for r in results:
+                if r['id'] not in progress:
+                    progress[r['id']] = set()
+                progress[r['id']].add(r['line'])
+            print('--->  {n} issue(s) to fix {progress}'.format(
+                n=len(results), progress=progress), file=sys.stderr)
+
+        if self.options.line_range:
+            start, end = self.options.line_range
+            results = [r for r in results
+                       if start <= r['line'] <= end]
+
+        self._fix_source(filter_results(source=''.join(self.source),
+                                        results=results,
+                                        aggressive=self.options.aggressive))
+
+        if self.options.line_range:
+            # If number of lines has changed then change line_range.
+            count = sum(sline.count('\n')
+                        for sline in self.source[start - 1:end])
+            self.options.line_range[1] = start + count - 1
+
+        return ''.join(self.source)
+
+    def fix_long_line_physically(self, result):
+        """Try to make lines fit within --max-line-length characters."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        previous_line = get_item(self.source, line_index - 1, default='')
+        next_line = get_item(self.source, line_index + 1, default='')
+
+        try:
+            fixed = self.fix_long_line(
+                target=target,
+                previous_line=previous_line,
+                next_line=next_line,
+                original=target)
+        except (SyntaxError, tokenize.TokenError):
+            return []
+
+        if fixed:
+            self.source[line_index] = fixed
+            return [line_index + 1]
+
+        return []
+
+    def fix_e714(self, result):
+        """Fix object identity should be 'is not' case."""
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+
+        # to convert once 'is not' -> 'is'
+        before_target = target[:offset]
+        target = target[offset:]
+        match_isnot = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
+        isnot_pos_start, isnot_pos_end = 0, 0
+        if match_isnot:
+            isnot_pos_start = match_isnot.start(1)
+            isnot_pos_end = match_isnot.end()
+            target = '{}{} {}'.format(
+                target[:isnot_pos_start], 'in', target[isnot_pos_end:])
+
+        match = COMPARE_NEGATIVE_REGEX.search(target)
+        if match:
+            if match.group(3).startswith('is'):
+                pos_start = match.start(1)
+                new_target = '{5}{0}{1} {2} {3} {4}'.format(
+                    target[:pos_start], match.group(2), match.group(3),
+                    match.group(1), target[match.end():], before_target)
+                if match_isnot:
+                    # revert 'is' -> 'is not'
+                    pos_start = isnot_pos_start + offset
+                    pos_end = isnot_pos_end + offset - 4     # len('not ')
+                    new_target = '{}{} {}'.format(
+                        new_target[:pos_start], 'is not', new_target[pos_end:])
+                self.source[line_index] = new_target
+
+    def fix_e303(self, result):
+        """Remove extra blank lines."""
+        delete_linenum = int(result['info'].split('(')[1].split(')')[0]) - 2
+        delete_linenum = max(1, delete_linenum)
+
+        # We need to count because pycodestyle reports an offset line number if
+        # there are comments.
+        cnt = 0
+        line = result['line'] - 2
+        modified_lines = []
+        while cnt < delete_linenum and line >= 0:
+            if not self.source[line].strip():
+                self.source[line] = ''
+                modified_lines.append(1 + line)  # Line indexed at 1
+                cnt += 1
+            line -= 1
+
+        return modified_lines
+
+    def fix_e251(self, result):
+        """Remove whitespace around parameter '=' sign."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        # This is necessary since pycodestyle sometimes reports columns that
+        # goes past the end of the physical line. This happens in cases like,
+        # foo(bar\n=None)
+        c = min(result['column'] - 1,
+                len(target) - 1)
+
+        if target[c].strip():
+            fixed = target
+        else:
+            fixed = target[:c].rstrip() + target[c:].lstrip()
+
+        # There could be an escaped newline
+        #
+        #     def foo(a=\
+        #             1)
+        if fixed.endswith(('=\\\n', '=\\\r\n', '=\\\r')):
+            self.source[line_index] = fixed.rstrip('\n\r \t\\')
+            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            return [line_index + 1, line_index + 2]  # Line indexed at 1
+
+        self.source[result['line'] - 1] = fixed
+
+    def fix_e305(self, result):
+        """Add missing 2 blank lines after end of function or class."""
+        add_delete_linenum = 2 - int(result['info'].split()[-1])
+        cnt = 0
+        offset = result['line'] - 2
+        modified_lines = []
+        if add_delete_linenum < 0:
+            # delete cr
+            add_delete_linenum = abs(add_delete_linenum)
+            while cnt < add_delete_linenum and offset >= 0:
+                if not self.source[offset].strip():
+                    self.source[offset] = ''
+                    modified_lines.append(1 + offset)  # Line indexed at 1
+                    cnt += 1
+                offset -= 1
+        else:
+            # add cr
+            cr = '\n'
+            # check comment line
+            while True:
+                if offset < 0:
+                    break
+                line = self.source[offset].lstrip()
+                if not line:
+                    break
+                if line[0] != '#':
+                    break
+                offset -= 1
+            offset += 1
+            self.source[offset] = cr + self.source[offset]
+            modified_lines.append(1 + offset)   # Line indexed at 1.
+        return modified_lines
+
+    def fix_e262(self, result):
+        """Fix spacing after inline comment hash."""
+        target = self.source[result['line'] - 1]
+        offset = result['column']
+
+        code = target[:offset].rstrip(' \t#')
+        comment = target[offset:].lstrip(' \t#')
+
+        fixed = code + ('  # ' + comment if comment.strip() else '\n')
+
+        self.source[result['line'] - 1] = fixed
+
     def fix_w504(self, result):
         (line_index, _, target) = get_index_offset_contents(result,
                                                             self.source)
@@ -1500,11 +1158,353 @@ class FixPEP8(object):
             next_line[:next_line_indent], target_operator,
             next_line[next_line_indent:])
 
-    def fix_w605(self, result):
+    def fix_e265(self, result):
+        """Fix spacing after block comment hash."""
+        target = self.source[result['line'] - 1]
+
+        indent = _get_indentation(target)
+        line = target.lstrip(' \t')
+        pos = next((index for index, c in enumerate(line) if c != '#'))
+        hashes = line[:pos]
+        comment = line[pos:].lstrip(' \t')
+
+        # Ignore special comments, even in the middle of the file.
+        if comment.startswith('!'):
+            return
+
+        fixed = indent + hashes + (' ' + comment if comment.strip() else '\n')
+
+        self.source[result['line'] - 1] = fixed
+
+    def fix_e712(self, result):
+        """Fix (trivial case of) comparison with boolean."""
         (line_index, offset, target) = get_index_offset_contents(result,
                                                                  self.source)
-        self.source[line_index] = '{}\\{}'.format(
-            target[:offset + 1], target[offset + 1:])
+
+        # Handle very easy "not" special cases.
+        if re.match(r'^\s*if [\w."\'\[\]]+ == False:$', target):
+            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) == False:',
+                                             r'if not \1:', target, count=1)
+        elif re.match(r'^\s*if [\w."\'\[\]]+ != True:$', target):
+            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
+                                             r'if not \1:', target, count=1)
+        else:
+            right_offset = offset + 2
+            if right_offset >= len(target):
+                return []
+
+            left = target[:offset].rstrip()
+            center = target[offset:right_offset]
+            right = target[right_offset:].lstrip()
+
+            # Handle simple cases only.
+            new_right = None
+            if center.strip() == '==':
+                if re.match(r'\bTrue\b', right):
+                    new_right = re.sub(r'\bTrue\b *', '', right, count=1)
+            elif center.strip() == '!=':
+                if re.match(r'\bFalse\b', right):
+                    new_right = re.sub(r'\bFalse\b *', '', right, count=1)
+
+            if new_right is None:
+                return []
+
+            if new_right[0].isalnum():
+                new_right = ' ' + new_right
+
+            self.source[line_index] = left + new_right
+
+    def fix_e117(self, result):
+        """Fix over-indented."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        indent = _get_indentation(target)
+        if indent == '\t':
+            return []
+
+        stripped = target.lstrip()
+
+        self.source[line_index] = indent[1:] + stripped
+
+    def fix_e502(self, result):
+        """Remove extraneous escape of newline."""
+        (line_index, _, target) = get_index_offset_contents(result,
+                                                            self.source)
+        self.source[line_index] = target.rstrip('\n\r \t\\') + '\n'
+
+    def fix_long_line(self, target, previous_line,
+                      next_line, original):
+        cache_entry = (target, previous_line, next_line)
+        if cache_entry in self.long_line_ignore_cache:
+            return []
+
+        if target.lstrip().startswith('#'):
+            if self.options.aggressive:
+                # Wrap commented lines.
+                return shorten_comment(
+                    line=target,
+                    max_line_length=self.options.max_line_length,
+                    last_comment=not next_line.lstrip().startswith('#'))
+            return []
+
+        fixed = get_fixed_long_line(
+            target=target,
+            previous_line=previous_line,
+            original=original,
+            indent_word=self.indent_word,
+            max_line_length=self.options.max_line_length,
+            aggressive=self.options.aggressive,
+            experimental=self.options.experimental,
+            verbose=self.options.verbose)
+
+        if fixed and not code_almost_equal(original, fixed):
+            return fixed
+
+        self.long_line_ignore_cache.add(cache_entry)
+        return None
+
+    def __init__(self, filename,
+                 options,
+                 contents=None,
+                 long_line_ignore_cache=None):
+        self.filename = filename
+        if contents is None:
+            self.source = readlines_from_file(filename)
+        else:
+            sio = io.StringIO(contents)
+            self.source = sio.readlines()
+        self.options = options
+        self.indent_word = _get_indentword(''.join(self.source))
+
+        # collect imports line
+        self.imports = {}
+        for i, line in enumerate(self.source):
+            if (line.find("import ") == 0 or line.find("from ") == 0) and \
+                    line not in self.imports:
+                # collect only import statements that first appeared
+                self.imports[line] = i
+
+        self.long_line_ignore_cache = (
+            set() if long_line_ignore_cache is None
+            else long_line_ignore_cache)
+
+        # Many fixers are the same even though pycodestyle categorizes them
+        # differently.
+        self.fix_e115 = self.fix_e112
+        self.fix_e121 = self._fix_reindent
+        self.fix_e122 = self._fix_reindent
+        self.fix_e123 = self._fix_reindent
+        self.fix_e124 = self._fix_reindent
+        self.fix_e126 = self._fix_reindent
+        self.fix_e127 = self._fix_reindent
+        self.fix_e128 = self._fix_reindent
+        self.fix_e129 = self._fix_reindent
+        self.fix_e133 = self.fix_e131
+        self.fix_e202 = self.fix_e201
+        self.fix_e203 = self.fix_e201
+        self.fix_e211 = self.fix_e201
+        self.fix_e221 = self.fix_e271
+        self.fix_e222 = self.fix_e271
+        self.fix_e223 = self.fix_e271
+        self.fix_e226 = self.fix_e225
+        self.fix_e227 = self.fix_e225
+        self.fix_e228 = self.fix_e225
+        self.fix_e241 = self.fix_e271
+        self.fix_e242 = self.fix_e224
+        self.fix_e252 = self.fix_e225
+        self.fix_e261 = self.fix_e262
+        self.fix_e272 = self.fix_e271
+        self.fix_e273 = self.fix_e271
+        self.fix_e274 = self.fix_e271
+        self.fix_e275 = self.fix_e271
+        self.fix_e306 = self.fix_e301
+        self.fix_e501 = (
+            self.fix_long_line_logically if
+            options and (options.aggressive >= 2 or options.experimental) else
+            self.fix_long_line_physically)
+        self.fix_e703 = self.fix_e702
+        self.fix_w292 = self.fix_w291
+        self.fix_w293 = self.fix_w291
+
+    def fix_e271(self, result):
+        """Fix extraneous whitespace around keywords."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        offset = result['column'] - 1
+
+        fixed = fix_whitespace(target,
+                               offset=offset,
+                               replacement=' ')
+
+        if fixed == target:
+            return []
+        else:
+            self.source[line_index] = fixed
+
+    def fix_e131(self, result):
+        """Fix indentation undistinguish from the next logical line."""
+        num_indent_spaces = int(result['info'].split()[1])
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+
+        spaces_to_add = num_indent_spaces - len(_get_indentation(target))
+
+        indent_length = len(_get_indentation(target))
+        spaces_to_add = num_indent_spaces - indent_length
+        if num_indent_spaces == 0 and indent_length == 0:
+            spaces_to_add = 4
+
+        if spaces_to_add >= 0:
+            self.source[line_index] = (' ' * spaces_to_add +
+                                       self.source[line_index])
+        else:
+            offset = abs(spaces_to_add)
+            self.source[line_index] = self.source[line_index][offset:]
+
+    def fix_e113(self, result):
+        """Fix unexpected indentation."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        indent = _get_indentation(target)
+        stripped = target.lstrip()
+        self.source[line_index] = indent[1:] + stripped
+
+    def fix_w291(self, result):
+        """Remove trailing whitespace."""
+        fixed_line = self.source[result['line'] - 1].rstrip()
+        self.source[result['line'] - 1] = fixed_line + '\n'
+
+    def fix_e225(self, result):
+        """Fix missing whitespace around operator."""
+        target = self.source[result['line'] - 1]
+        offset = result['column'] - 1
+        fixed = target[:offset] + ' ' + target[offset:]
+
+        # Only proceed if non-whitespace characters match.
+        # And make sure we don't break the indentation.
+        if (
+            fixed.replace(' ', '') == target.replace(' ', '') and
+            _get_indentation(fixed) == _get_indentation(target)
+        ):
+            self.source[result['line'] - 1] = fixed
+            error_code = result.get('id', 0)
+            try:
+                ts = generate_tokens(fixed)
+            except (SyntaxError, tokenize.TokenError):
+                return
+            if not check_syntax(fixed.lstrip()):
+                return
+            try:
+                _missing_whitespace = (
+                    pycodestyle.missing_whitespace_around_operator
+                )
+            except AttributeError:
+                # pycodestyle >= 2.11.0
+                _missing_whitespace = pycodestyle.missing_whitespace
+            errors = list(_missing_whitespace(fixed, ts))
+            for e in reversed(errors):
+                if error_code != e[1].split()[0]:
+                    continue
+                offset = e[0][1]
+                fixed = fixed[:offset] + ' ' + fixed[offset:]
+            self.source[result['line'] - 1] = fixed
+        else:
+            return []
+
+    def fix_e201(self, result):
+        """Remove extraneous whitespace."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        offset = result['column'] - 1
+
+        fixed = fix_whitespace(target,
+                               offset=offset,
+                               replacement='')
+
+        self.source[line_index] = fixed
+
+    def fix_e231(self, result):
+        """Add missing whitespace."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        offset = result['column']
+        fixed = target[:offset].rstrip() + ' ' + target[offset:].lstrip()
+        self.source[line_index] = fixed
+
+    def fix_e224(self, result):
+        """Remove extraneous whitespace around operator."""
+        target = self.source[result['line'] - 1]
+        offset = result['column'] - 1
+        fixed = target[:offset] + target[offset:].replace('\t', ' ')
+        self.source[result['line'] - 1] = fixed
+
+    def fix_e721(self, result):
+        """fix comparison type"""
+        (line_index, _, target) = get_index_offset_contents(result,
+                                                            self.source)
+        match = COMPARE_TYPE_REGEX.search(target)
+        if match:
+            # NOTE: match objects
+            #  * type(a) == type(b)  -> (None, None, 'a', '==')
+            #  * str == type(b)      -> ('==', 'b', None, None)
+            #  * type("") != type(b) -> (None, None, '""', '!=')
+            start = match.start()
+            end = match.end()
+            _prefix = ""
+            _suffix = ""
+            first_match_type_obj = match.groups()[1]
+            if first_match_type_obj is None:
+                _target_obj = match.groups()[2]
+            else:
+                _target_obj = match.groups()[1]
+                _suffix = target[end:]
+
+            isinstance_stmt = " isinstance"
+            is_not_condition = (
+                match.groups()[0] == "!=" or match.groups()[3] == "!="
+            )
+            if is_not_condition:
+                isinstance_stmt = " not isinstance"
+
+            _type_comp = f"{_target_obj}, {target[:start]}"
+
+            _prefix_tmp = target[:start].split()
+            if len(_prefix_tmp) >= 1:
+                _type_comp = f"{_target_obj}, {target[:start]}"
+                if first_match_type_obj is not None:
+                    _prefix = " ".join(_prefix_tmp[:-1])
+                    _type_comp = f"{_target_obj}, {_prefix_tmp[-1]}"
+                else:
+                    _prefix = " ".join(_prefix_tmp)
+
+            _suffix_tmp = target[end:]
+            _suffix_type_match = TYPE_REGEX.search(_suffix_tmp)
+            if len(_suffix_tmp.split()) >= 1 and _suffix_type_match:
+                if _suffix_type_match:
+                    type_match_end = _suffix_type_match.end()
+                    _suffix = _suffix_tmp[type_match_end:]
+            if _suffix_type_match:
+                cmp_b = _suffix_type_match.groups()[0]
+                _type_comp = f"{_target_obj}, {cmp_b}"
+
+            fix_line = f"{_prefix}{isinstance_stmt}({_type_comp}){_suffix}"
+            self.source[line_index] = fix_line
+
+    def fix_e401(self, result):
+        """Put imports on separate lines."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        offset = result['column'] - 1
+
+        if not target.lstrip().startswith('import'):
+            return []
+
+        indentation = re.split(pattern=r'\bimport\b',
+                               string=target, maxsplit=1)[0]
+        fixed = (target[:offset].rstrip('\t ,') + '\n' +
+                 indentation + 'import ' + target[offset:].lstrip('\t ,'))
+        self.source[line_index] = fixed
 
 
 def get_module_imports_on_top_of_file(source, import_line_index):

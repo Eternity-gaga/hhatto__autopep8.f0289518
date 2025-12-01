@@ -2674,9 +2674,6 @@ def _parse_container(tokens, index, for_or_if=None):
             if for_or_if == 'for':
                 return (ListComprehension(items), index - 1)
 
-            elif for_or_if == 'if':
-                return (IfExpression(items), index - 1)
-
             # We've reached the end of a container.
             items.append(Atom(tok))
 

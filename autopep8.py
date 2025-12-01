@@ -3188,10 +3188,13 @@ def _reindent_stats(tokens):
 
 def _leading_space_count(line):
     """Return number of leading spaces in line."""
-    i = 0
-    while i < len(line) and line[i] == ' ':
-        i += 1
-    return i
+    count = 0
+    for char in line:
+        if char == ' ':
+            count += 1
+        else:
+            break
+    return count
 
 
 def check_syntax(code):

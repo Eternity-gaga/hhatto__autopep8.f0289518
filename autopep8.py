@@ -1741,10 +1741,11 @@ def _get_logical(source_lines, result, logical_start, logical_end):
 
 
 def get_item(items, index, default=None):
-    if 0 <= index < len(items):
+    """Return item at index in items or default if index is out of bounds."""
+    try:
         return items[index]
-
-    return default
+    except IndexError:
+        return default
 
 
 def reindent(source, indent_size, leave_tabs=False):

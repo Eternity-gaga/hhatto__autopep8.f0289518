@@ -409,7 +409,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
         pycodestyle.expand_indent(line) == indent_level + DEFAULT_INDENT_SIZE
     ):
         pos = (start[0], indent[0] + 4)
-        desired_indent = indent_level + 2 * DEFAULT_INDENT_SIZE
+        desired_indent = indent_level + DEFAULT_INDENT_SIZE
         if visual_indent:
             yield (pos, 'E129 {}'.format(desired_indent))
         else:

@@ -878,8 +878,39 @@ class FixPEP8(object):
 
     def fix_e301(self, result):
         """Add missing blank line."""
-        cr = '\n'
-        self.source[result['line'] - 1] = cr + self.source[result['line'] - 1]
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Check if this is a method definition line
+        if not (target.lstrip().startswith(('def ', 'async def ')) and 
+                '(self' in target):
+            return []
+    
+        # Find the previous non-empty line
+        prev_line_index = line_index - 1
+        while prev_line_index >= 0 and not self.source[prev_line_index].strip():
+            prev_line_index -= 1
+    
+        if prev_line_index < 0:
+            return []
+    
+        prev_line = self.source[prev_line_index]
+    
+        # Check if previous line is a docstring
+        if not (pycodestyle.DOCSTRING_REGEX.match(prev_line) or
+                prev_line.lstrip().startswith('"""') or 
+                prev_line.lstrip().startswith("'''")):
+            return []
+    
+        # Check if there's already a blank line
+        if line_index - prev_line_index > 1:
+            return []
+    
+        # Add blank line with same indentation
+        indent = _get_indentation(target)
+        self.source[prev_line_index + 1] = indent + '\n'
+    
+        return [prev_line_index + 2]  # Return modified line numbers
 
     def fix_e302(self, result):
         """Add missing 2 blank lines."""

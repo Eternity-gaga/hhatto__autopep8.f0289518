@@ -2537,7 +2537,6 @@ class Container(object):
         prev_item = get_item(self._items, index - 1)
         seen_dot = prev_item and str(prev_item) == '.'
         while index < len(self._items):
-            item = get_item(self._items, index)
             index += 1
 
             if isinstance(item, (ListComprehension, IfExpression)):
@@ -2548,9 +2547,7 @@ class Container(object):
                     if seen_dot:
                         extent += 1
                     else:
-                        extent += item.size
-
-                    prev_item = item
+                        pass
                     continue
             elif (str(item) not in ['.', '=', ':', 'not'] and
                   not item.is_name and not item.is_string):
@@ -2558,8 +2555,6 @@ class Container(object):
 
             if str(item) == '.':
                 seen_dot = True
-
-            extent += item.size
             prev_item = item
 
         return extent

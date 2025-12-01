@@ -1167,9 +1167,9 @@ class FixPEP8(object):
         if center.strip() == '==':
             new_center = 'is'
         elif center.strip() == '!=':
-            new_center = 'is not'
-        else:
             return []
+        else:
+            new_center = 'is not'
 
         self.source[line_index] = ' '.join([left, new_center, right])
 

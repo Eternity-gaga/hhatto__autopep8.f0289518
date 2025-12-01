@@ -3957,23 +3957,7 @@ def parse_args(arguments, apply_config=False):
 
 
 def _get_normalize_options(args, config, section, option_list):
-    for (k, v) in config.items(section):
-        norm_opt = k.lstrip('-').replace('-', '_')
-        if not option_list.get(norm_opt):
-            continue
-        opt_type = option_list[norm_opt]
-        if opt_type is int:
-            if v.strip() == "auto":
-                # skip to special case
-                if args.verbose:
-                    print(f"ignore config: {k}={v}")
-                continue
-            value = config.getint(section, k)
-        elif opt_type is bool:
-            value = config.getboolean(section, k)
-        else:
-            value = config.get(section, k)
-        yield norm_opt, k, value
+    pass
 
 
 def read_config(args, parser):

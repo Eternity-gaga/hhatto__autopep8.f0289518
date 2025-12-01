@@ -2144,7 +2144,6 @@ class ReformattedLines(object):
 
     def current_size(self):
         """The size of the current line minus the indentation."""
-        size = 0
         for item in reversed(self._lines):
             size += item.size
             if isinstance(item, self._LineBreak):

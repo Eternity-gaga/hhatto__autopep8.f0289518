@@ -4029,59 +4029,49 @@ def read_config(args, parser):
 
 def read_pyproject_toml(args, parser):
     """Read pyproject.toml and load configuration."""
-    if sys.version_info >= (3, 11):
-        import tomllib
-    else:
-        import tomli as tomllib
+    if not args.files:
+        return None
 
-    config = None
+    try:
+        # Try to use tomllib from Python 3.11+ first
+        try:
+            import tomllib
+        except ImportError:
+            # Fall back to tomli for older Python versions
+            import tomli as tomllib
 
-    if os.path.exists(args.global_config):
-        with open(args.global_config, "rb") as fp:
-            config = tomllib.load(fp)
-
-    if not args.ignore_local_config:
+        # Find pyproject.toml in project root
         parent = tail = args.files and os.path.abspath(
             os.path.commonprefix(args.files))
         while tail:
-            pyproject_toml = os.path.join(parent, "pyproject.toml")
-            if os.path.exists(pyproject_toml):
-                with open(pyproject_toml, "rb") as fp:
-                    config = tomllib.load(fp)
-                    break
+            pyproject_path = os.path.join(parent, 'pyproject.toml')
+            if os.path.exists(pyproject_path):
+                with open(pyproject_path, 'rb') as f:
+                    pyproject = tomllib.load(f)
+                
+                if 'tool' in pyproject and 'autopep8' in pyproject['tool']:
+                    config = pyproject['tool']['autopep8']
+                    defaults = {}
+                    option_list = {o.dest: o.type or type(o.default)
+                                 for o in parser._actions}
+
+                    for key, value in config.items():
+                        norm_opt = key.replace('-', '_')
+                        if norm_opt in option_list:
+                            if args.verbose:
+                                print(f"enable config: section=tool.autopep8, key={key}, value={value}")
+                            defaults[norm_opt] = value
+
+                    parser.set_defaults(**defaults)
+                    return parser
+                break
             (parent, tail) = os.path.split(parent)
-
-    if not config:
-        return None
-
-    if config.get("tool", {}).get("autopep8") is None:
-        return None
-
-    config = config.get("tool").get("autopep8")
-
-    defaults = {}
-    option_list = {o.dest: o.type or type(o.default)
-                   for o in parser._actions}
-
-    TUPLED_OPTIONS = ("ignore", "select")
-    for (k, v) in config.items():
-        norm_opt = k.lstrip('-').replace('-', '_')
-        if not option_list.get(norm_opt):
-            continue
-        if type(v) in (list, tuple) and norm_opt in TUPLED_OPTIONS:
-            value = ",".join(v)
-        else:
-            value = v
+    except Exception as e:
         if args.verbose:
-            print("enable pyproject.toml config: "
-                  "key={}, value={}".format(k, value))
-        defaults[norm_opt] = value
+            print(f"Error reading pyproject.toml: {e}", file=sys.stderr)
+        pass
 
-    if defaults:
-        # set value when exists key-value in defaults dict
-        parser.set_defaults(**defaults)
-
-    return parser
+    return None
 
 
 def _split_comma_separated(string):

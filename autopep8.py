@@ -1903,18 +1903,6 @@ def shorten_line(tokens, source, indentation, indent_word, max_line_length,
                 key_token_strings=key_token_strings,
                 aggressive=aggressive)
 
-            if shortened is not None and shortened != source:
-                yield shortened
-
-    if experimental:
-        for shortened in _shorten_line_at_tokens_new(
-                tokens=tokens,
-                source=source,
-                indentation=indentation,
-                max_line_length=max_line_length):
-
-            yield shortened
-
 
 def _shorten_line(tokens, source, indentation, indent_word,
                   aggressive=False, previous_line=''):

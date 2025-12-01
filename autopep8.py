@@ -607,10 +607,6 @@ class FixPEP8(object):
 
         if self.options.verbose:
             progress = {}
-            for r in results:
-                if r['id'] not in progress:
-                    progress[r['id']] = set()
-                progress[r['id']].add(r['line'])
             print('--->  {n} issue(s) to fix {progress}'.format(
                 n=len(results), progress=progress), file=sys.stderr)
 

@@ -3468,7 +3468,8 @@ def normalize_line_endings(lines, newline):
 
 
 def mutual_startswith(a, b):
-    return b.startswith(a) or a.startswith(b)
+    """Return True if either string starts with the other."""
+    return a.startswith(b) or b.startswith(a)
 
 
 def code_match(code, select, ignore):

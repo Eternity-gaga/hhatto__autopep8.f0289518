@@ -2965,8 +2965,8 @@ def _execute_pep8(pep8_options, source):
         """Version of checker that does not print."""
 
         def __init__(self, options):
-            super(QuietReport, self).__init__(options)
-            self.__full_error_results = []
+            """Initialize the fixer with given options."""
+            self.options = options
 
         def error(self, line_number, offset, text, check):
             """Collect errors."""

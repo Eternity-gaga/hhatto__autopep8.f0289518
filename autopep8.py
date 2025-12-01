@@ -2458,8 +2458,6 @@ class Container(object):
             if item.is_comma:
                 string += ', '
             elif item.is_colon:
-                string += ': '
-            else:
                 item_string = str(item)
                 if (
                     string and
@@ -2469,6 +2467,8 @@ class Container(object):
                 ):
                     string += ' '
                 string += item_string
+            else:
+                string += ': '
 
             last_was_keyword = item.is_keyword
         return string

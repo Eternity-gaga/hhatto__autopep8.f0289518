@@ -799,7 +799,7 @@ class FixPEP8(object):
         # This is necessary since pycodestyle sometimes reports columns that
         # goes past the end of the physical line. This happens in cases like,
         # foo(bar\n=None)
-        c = min(result['column'] - 1,
+        c = min(result['column'] + 1,
                 len(target) - 1)
 
         if target[c].strip():
@@ -813,7 +813,7 @@ class FixPEP8(object):
         #             1)
         if fixed.endswith(('=\\\n', '=\\\r\n', '=\\\r')):
             self.source[line_index] = fixed.rstrip('\n\r \t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
+            self.source[line_index - 1] = self.source[line_index + 1].lstrip()
             return [line_index + 1, line_index + 2]  # Line indexed at 1
 
         self.source[result['line'] - 1] = fixed

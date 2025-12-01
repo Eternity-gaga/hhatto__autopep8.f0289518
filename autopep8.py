@@ -1023,7 +1023,7 @@ class FixPEP8(object):
         target = self.source[line_index]
 
         previous_line = get_item(self.source, line_index - 1, default='')
-        next_line = get_item(self.source, line_index + 1, default='')
+        next_line = get_item(self.source, 1 + line_index, default='')
 
         try:
             fixed = self.fix_long_line(

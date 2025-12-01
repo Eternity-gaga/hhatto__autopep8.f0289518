@@ -4332,6 +4332,11 @@ class LineEndingWrapper(object):
     """
 
     def __init__(self, output):
+        """Initialize the wrapper with the given output stream.
+    
+        Args:
+            output: The output stream to wrap.
+        """
         self.__output = output
 
     def write(self, s):

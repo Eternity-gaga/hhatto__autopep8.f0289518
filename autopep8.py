@@ -3461,10 +3461,13 @@ def normalize_line_endings(lines, newline):
 
     All lines will be modified to use the most common line ending.
     """
-    line = [line.rstrip('\n\r') + newline for line in lines]
-    if line and lines[-1] == lines[-1].rstrip('\n\r'):
-        line[-1] = line[-1].rstrip('\n\r')
-    return line
+    fixed_lines = []
+    for line in lines:
+        # Remove any existing line endings
+        stripped_line = line.rstrip('\r\n')
+        # Add the specified newline character
+        fixed_lines.append(stripped_line + newline)
+    return fixed_lines
 
 
 def mutual_startswith(a, b):

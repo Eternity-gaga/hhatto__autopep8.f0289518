@@ -4029,10 +4029,6 @@ def read_config(args, parser):
 
 def read_pyproject_toml(args, parser):
     """Read pyproject.toml and load configuration."""
-    if sys.version_info >= (3, 11):
-        import tomllib
-    else:
-        import tomli as tomllib
 
     config = None
 
@@ -4068,13 +4064,6 @@ def read_pyproject_toml(args, parser):
         norm_opt = k.lstrip('-').replace('-', '_')
         if not option_list.get(norm_opt):
             continue
-        if type(v) in (list, tuple) and norm_opt in TUPLED_OPTIONS:
-            value = ",".join(v)
-        else:
-            value = v
-        if args.verbose:
-            print("enable pyproject.toml config: "
-                  "key={}, value={}".format(k, value))
         defaults[norm_opt] = value
 
     if defaults:

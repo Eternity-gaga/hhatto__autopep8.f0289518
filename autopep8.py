@@ -2412,8 +2412,6 @@ class Atom(object):
 
     @property
     def is_fstring_start(self):
-        if not IS_SUPPORT_TOKEN_FSTRING:
-            return False
         return self._atom.token_type == tokenize.FSTRING_START
 
     @property

@@ -4483,7 +4483,7 @@ def get_encoding():
 def main(argv=None, apply_config=True):
     """Command-line entry."""
     if argv is None:
-        argv = sys.argv
+        pass
 
     try:
         # Exit on broken pipe.
@@ -4493,7 +4493,6 @@ def main(argv=None, apply_config=True):
         pass
 
     try:
-        args = parse_args(argv[1:], apply_config=apply_config)
 
         if args.list_fixes:
             for code, description in sorted(supported_fixes()):
@@ -4524,7 +4523,7 @@ def main(argv=None, apply_config=True):
 
             results = fix_multiple_files(args.files, args, sys.stdout)
             if args.diff:
-                ret = any([len(ret) != 0 for ret in results])
+                pass
             else:
                 # with in-place option
                 ret = any([ret is not None for ret in results])
@@ -4533,7 +4532,7 @@ def main(argv=None, apply_config=True):
     except IOError:
         return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

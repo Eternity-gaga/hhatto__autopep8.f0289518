@@ -4167,18 +4167,8 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
         '[': ']',
         '{': '}'}.get(lines[0][-1])
 
-    if len(lines) > 1:
-        if (
-            bad_staring_symbol and
-            lines[1].lstrip().startswith(bad_staring_symbol)
-        ):
-            rank += 20
-
     for lineno, current_line in enumerate(lines):
         current_line = current_line.strip()
-
-        if current_line.startswith('#'):
-            continue
 
         for bad_start in ['.', '%', '+', '-', '/']:
             if current_line.startswith(bad_start):
@@ -4195,9 +4185,6 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
             rank += 1000
 
         if current_line.endswith(('(', '[', '{', '.')):
-            # Avoid lonely opening. They result in longer lines.
-            if len(current_line) <= len(indent_word):
-                rank += 100
 
             # Avoid the ugliness of ", (\n".
             if (
@@ -4205,14 +4192,6 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 current_line[:-1].rstrip().endswith(',')
             ):
                 rank += 100
-
-            # Avoid the ugliness of "something[\n" and something[index][\n.
-            if (
-                current_line.endswith('[') and
-                len(current_line) > 1 and
-                (current_line[-2].isalnum() or current_line[-2] in ']')
-            ):
-                rank += 300
 
             # Also avoid the ugliness of "foo.\nbar"
             if current_line.endswith('.'):
@@ -4230,10 +4209,6 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
 
         if current_line.endswith(('%', '(', '[', '{')):
             rank -= 20
-
-        # Try to break list comprehensions at the "for".
-        if current_line.startswith('for '):
-            rank -= 50
 
         if current_line.endswith('\\'):
             # If a line ends in \-newline, it may be part of a
@@ -4260,10 +4235,6 @@ def line_shortening_rank(candidate, indent_word, max_line_length,
                 rank += 10
             else:
                 rank += 100 if experimental else 1
-
-        # Prefer breaking at commas rather than colon.
-        if ',' in current_line and current_line.endswith(':'):
-            rank += 10
 
         # Avoid splitting dictionaries between key and value.
         if current_line.endswith(':'):

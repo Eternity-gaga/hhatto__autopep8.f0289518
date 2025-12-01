@@ -4434,24 +4434,20 @@ def fix_multiple_files(filenames, options, output=None):
 
 def is_python_file(filename):
     """Return True if filename is Python file."""
-    if filename.endswith('.py'):
+    if not filename:
+        return False
+
+    # Check for standard Python extensions
+    if filename.endswith(('.py', '.pyw')):
         return True
 
+    # Check for Python shebang
     try:
-        with open_with_encoding(
-                filename,
-                limit_byte_check=MAX_PYTHON_FILE_DETECTION_BYTES) as f:
-            text = f.read(MAX_PYTHON_FILE_DETECTION_BYTES)
-            if not text:
-                return False
-            first_line = text.splitlines()[0]
-    except (IOError, IndexError):
+        with open(filename, 'rb') as f:
+            line = f.readline(MAX_PYTHON_FILE_DETECTION_BYTES).decode('utf-8', 'replace')
+            return PYTHON_SHEBANG_REGEX.match(line) is not None
+    except (IOError, UnicodeDecodeError):
         return False
-
-    if not PYTHON_SHEBANG_REGEX.match(first_line):
-        return False
-
-    return True
 
 
 def is_probably_part_of_multiline(line):

@@ -3021,23 +3021,6 @@ class Reindenter(object):
         # that we can use tokenize's 1-based line numbering easily.
         # Note that a line is all-blank iff it is a newline.
         self.lines = []
-        for line_number, line in enumerate(source_lines, start=1):
-            # Do not modify if inside a multiline string.
-            if line_number in self.string_content_line_numbers:
-                self.lines.append(line)
-            else:
-                # Only expand leading tabs.
-                with_rstrip = line_number != len(source_lines)
-                if leave_tabs:
-                    self.lines.append(
-                        _get_indentation(line) +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
-                else:
-                    self.lines.append(
-                        _get_indentation(line).expandtabs() +
-                        _remove_leading_and_normalize(line, with_rstrip)
-                    )
 
         self.lines.insert(0, None)
         self.index = 1  # index into self.lines of next line

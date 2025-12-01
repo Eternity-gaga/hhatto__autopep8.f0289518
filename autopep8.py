@@ -3538,26 +3538,6 @@ def _get_options(raw_options, apply_config):
 
 
 def fix_lines(source_lines, options, filename=''):
-    """Return fixed source code."""
-    # Transform everything to line feed. Then change them back to original
-    # before returning fixed source code.
-    original_newline = find_newline(source_lines)
-    tmp_source = ''.join(normalize_line_endings(source_lines, '\n'))
-
-    # Keep a history to break out of cycles.
-    previous_hashes = set()
-
-    if options.line_range:
-        # Disable "apply_local_fixes()" for now due to issue #175.
-        fixed_source = tmp_source
-    else:
-        # Apply global fixes only once (for efficiency).
-        fixed_source = apply_global_fixes(tmp_source,
-                                          options,
-                                          filename=filename)
-
-    passes = 0
-    long_line_ignore_cache = set()
     while hash(fixed_source) not in previous_hashes:
         if options.pep8_passes >= 0 and passes > options.pep8_passes:
             break
@@ -3574,9 +3554,29 @@ def fix_lines(source_lines, options, filename=''):
             long_line_ignore_cache=long_line_ignore_cache)
 
         fixed_source = fix.fix()
+    # Transform everything to line feed. Then change them back to original
+    # before returning fixed source code.
+    original_newline = find_newline(source_lines)
+    tmp_source = ''.join(normalize_line_endings(source_lines, '\n'))
+    return ''.join(normalize_line_endings(sio.readlines(), original_newline))
+
+    # Keep a history to break out of cycles.
+    previous_hashes = set()
+    long_line_ignore_cache = set()
+
+    passes = 0
+    """Return fixed source code."""
 
     sio = io.StringIO(fixed_source)
-    return ''.join(normalize_line_endings(sio.readlines(), original_newline))
+
+    if options.line_range:
+        # Disable "apply_local_fixes()" for now due to issue #175.
+        fixed_source = tmp_source
+    else:
+        # Apply global fixes only once (for efficiency).
+        fixed_source = apply_global_fixes(tmp_source,
+                                          options,
+                                          filename=filename)
 
 
 def fix_file(filename, options=None, output=None, apply_config=False):

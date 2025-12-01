@@ -39,7 +39,8 @@ def indent_line(line):
 
 def indent(text):
     """Indent text by four spaces."""
-    return '\n'.join(indent_line(line) for line in text.split('\n'))
+    lines = text.splitlines(True)  # Keep line endings
+    return ''.join(indent_line(line) for line in lines)
 
 
 def help_message():

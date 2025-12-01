@@ -1040,21 +1040,19 @@ class FixPEP8(object):
 
         return []
 
-    def fix_long_line(self, target, previous_line,
-                      next_line, original):
-        cache_entry = (target, previous_line, next_line)
-        if cache_entry in self.long_line_ignore_cache:
-            return []
+    def fix_long_line(self, target, previous_line, next_line, original):
+        """Break up long line to fit within --max-line-length characters."""
+        # Skip if line is already within limit or is a comment
+        if (len(target.rstrip()) <= self.options.max_line_length or
+                target.lstrip().startswith('#')):
+            return None
 
-        if target.lstrip().startswith('#'):
-            if self.options.aggressive:
-                # Wrap commented lines.
-                return shorten_comment(
-                    line=target,
-                    max_line_length=self.options.max_line_length,
-                    last_comment=not next_line.lstrip().startswith('#'))
-            return []
+        # Skip if line is in ignore cache
+        line_hash = hash(target)
+        if line_hash in self.long_line_ignore_cache:
+            return None
 
+        # Get fixed line candidates
         fixed = get_fixed_long_line(
             target=target,
             previous_line=previous_line,
@@ -1065,11 +1063,16 @@ class FixPEP8(object):
             experimental=self.options.experimental,
             verbose=self.options.verbose)
 
-        if fixed and not code_almost_equal(original, fixed):
-            return fixed
+        if not fixed:
+            # Add to ignore cache if we couldn't fix it
+            self.long_line_ignore_cache.add(line_hash)
+            return None
 
-        self.long_line_ignore_cache.add(cache_entry)
-        return None
+        # Don't allow things to get longer
+        if longest_line_length(fixed) > longest_line_length(original):
+            return None
+
+        return fixed
 
     def fix_e502(self, result):
         """Remove extraneous escape of newline."""

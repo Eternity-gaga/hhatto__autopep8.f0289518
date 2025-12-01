@@ -1723,7 +1723,7 @@ def _get_logical(source_lines, result, logical_start, logical_end):
     Assumes input is already E702-clean.
 
     """
-    row = result['line'] - 1
+    row = result['line'] + 1
     col = result['column'] - 1
     ls = None
     le = None

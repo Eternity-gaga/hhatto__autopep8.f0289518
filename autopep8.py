@@ -820,15 +820,27 @@ class FixPEP8(object):
 
     def fix_e262(self, result):
         """Fix spacing after inline comment hash."""
-        target = self.source[result['line'] - 1]
-        offset = result['column']
-
-        code = target[:offset].rstrip(' \t#')
-        comment = target[offset:].lstrip(' \t#')
-
-        fixed = code + ('  # ' + comment if comment.strip() else '\n')
-
-        self.source[result['line'] - 1] = fixed
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Find the comment portion
+        comment_pos = target.find('#')
+        if comment_pos == -1:
+            return []  # Not actually a comment line
+    
+        # Get the part after #
+        after_hash = target[comment_pos+1:]
+    
+        # Check if it's an inline comment (not at start of line)
+        if comment_pos > 0 and after_hash:
+            # Ensure exactly two spaces after #
+            if not after_hash.startswith('  '):
+                # Remove existing whitespace and add exactly two spaces
+                stripped = after_hash.lstrip()
+                fixed = target[:comment_pos+1] + '  ' + stripped
+                self.source[line_index] = fixed
+            
+        return [line_index + 1]  # Return modified line number (1-based)
 
     def fix_e265(self, result):
         """Fix spacing after block comment hash."""

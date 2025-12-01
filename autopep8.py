@@ -1730,7 +1730,7 @@ def _get_logical(source_lines, result, logical_start, logical_end):
     for i in range(0, len(logical_start), 1):
         assert logical_end
         x = logical_end[i]
-        if x[0] > row or (x[0] == row and x[1] > col):
+        if (x[1] > col and x[0] == row) or x[0] > row:
             le = x
             ls = logical_start[i]
             break

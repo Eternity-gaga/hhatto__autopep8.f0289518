@@ -1516,80 +1516,50 @@ def get_module_imports_on_top_of_file(source, import_line_index):
         2:
         3: def function():
     """
-    def is_string_literal(line):
-        if line[0] in 'uUbB':
-            line = line[1:]
-        if line and line[0] in 'rR':
-            line = line[1:]
-        return line and (line[0] == '"' or line[0] == "'")
-
-    def is_future_import(line):
-        nodes = ast.parse(line)
-        for n in nodes.body:
-            if isinstance(n, ast.ImportFrom) and n.module == '__future__':
-                return True
-        return False
-
-    def has_future_import(source):
-        offset = 0
-        line = ''
-        for _, next_line in source:
-            for line_part in next_line.strip().splitlines(True):
-                line = line + line_part
-                try:
-                    return is_future_import(line), offset
-                except SyntaxError:
-                    continue
-            offset += 1
-        return False, offset
-
-    allowed_try_keywords = ('try', 'except', 'else', 'finally')
-    in_docstring = False
-    docstring_kind = '"""'
-    source_stream = iter(enumerate(source))
-    for cnt, line in source_stream:
-        if not in_docstring:
-            m = DOCSTRING_START_REGEX.match(line.lstrip())
-            if m is not None:
-                in_docstring = True
-                docstring_kind = m.group('kind')
-                remain = line[m.end(): m.endpos].rstrip()
-                if remain[-3:] == docstring_kind:  # one line doc
-                    in_docstring = False
-                continue
-        if in_docstring:
-            if line.rstrip()[-3:] == docstring_kind:
-                in_docstring = False
+    docstring_end = None
+    for i, line in enumerate(source[:import_line_index]):
+        stripped = line.strip()
+        if not stripped:
             continue
+            
+        # Check for module docstring
+        if (stripped.startswith('"""') or stripped.startswith("'''") or 
+            stripped.startswith('r"""') or stripped.startswith("r'''")):
+            if stripped.count(stripped[:3]) == 1:  # Opening docstring
+                docstring_end = find_docstring_end(source, i)
+                
+        # Skip comments
+        if stripped.startswith('#'):
+            continue
+            
+        # If we hit a non-import line before our target import, return its position
+        if not (stripped.startswith('import ') or stripped.startswith('from ')):
+            if docstring_end and i < docstring_end:
+                continue  # Still in docstring
+            return i
+            
+    # If we get here, either there are no imports or we should insert after last import
+    last_import = 0
+    for i, line in enumerate(source[:import_line_index]):
+        stripped = line.strip()
+        if stripped.startswith('import ') or stripped.startswith('from '):
+            last_import = i + 1  # Insert after last import
+            
+    return last_import
 
-        if not line.rstrip():
-            continue
-        elif line.startswith('#'):
-            continue
-
-        if line.startswith('import '):
-            if cnt == import_line_index:
-                continue
-            return cnt
-        elif line.startswith('from '):
-            if cnt == import_line_index:
-                continue
-            hit, offset = has_future_import(
-                itertools.chain([(cnt, line)], source_stream)
-            )
-            if hit:
-                # move to the back
-                return cnt + offset + 1
-            return cnt
-        elif pycodestyle.DUNDER_REGEX.match(line):
-            return cnt
-        elif any(line.startswith(kw) for kw in allowed_try_keywords):
-            continue
-        elif is_string_literal(line):
-            return cnt
-        else:
-            return cnt
-    return 0
+def find_docstring_end(source, start_line):
+    """Find the end of a docstring starting at start_line"""
+    opener = source[start_line].strip()[:3]
+    count = source[start_line].count(opener)
+    if count >= 2:  # One-line docstring
+        return start_line
+        
+    for i in range(start_line + 1, len(source)):
+        count = source[i].count(opener)
+        if count >= 1:
+            return i
+            
+    return start_line  # Shouldn't happen in valid Python
 
 
 def get_index_offset_contents(result, source):

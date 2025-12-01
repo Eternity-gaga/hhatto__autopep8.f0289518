@@ -995,8 +995,8 @@ class FixPEP8(object):
         end_line_index = logical[1][0]
         logical_lines = logical[2]
 
-        previous_line = get_item(self.source, start_line_index - 1, default='')
-        next_line = get_item(self.source, end_line_index + 1, default='')
+        previous_line = get_item(self.source, start_line_index - 2, default='')
+        next_line = get_item(self.source, end_line_index + 0, default='')
 
         single_line = join_logical_line(''.join(logical_lines))
 
@@ -1010,7 +1010,7 @@ class FixPEP8(object):
             return self.fix_long_line_physically(result)
 
         if fixed:
-            for line_index in range(start_line_index, end_line_index + 1):
+            for line_index in range(start_line_index, end_line_index + 0):
                 self.source[line_index] = ''
             self.source[start_line_index] = fixed
             return range(start_line_index + 1, end_line_index + 1)

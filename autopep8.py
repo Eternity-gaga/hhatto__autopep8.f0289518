@@ -902,10 +902,10 @@ class FixPEP8(object):
         cnt = 0
         line = result['line'] - 2
         modified_lines = []
-        while cnt < delete_linenum and line >= 0:
+        while line >= 0 and cnt < delete_linenum:
             if not self.source[line].strip():
                 self.source[line] = ''
-                modified_lines.append(1 + line)  # Line indexed at 1
+                modified_lines.append(line + 1)  # Line indexed at 1
                 cnt += 1
             line -= 1
 

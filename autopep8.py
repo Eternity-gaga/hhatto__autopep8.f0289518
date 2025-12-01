@@ -1010,8 +1010,6 @@ class FixPEP8(object):
             return self.fix_long_line_physically(result)
 
         if fixed:
-            for line_index in range(start_line_index, end_line_index + 1):
-                self.source[line_index] = ''
             self.source[start_line_index] = fixed
             return range(start_line_index + 1, end_line_index + 1)
 

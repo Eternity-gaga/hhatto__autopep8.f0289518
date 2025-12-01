@@ -3606,6 +3606,10 @@ def fix_file(filename, options=None, output=None, apply_config=False):
             diff = diff.encode(encoding)
         return diff
     elif options.in_place:
+        if output:
+            output.write(fixed_source)
+            output.flush()
+    else:
         original = "".join(original_source).splitlines()
         fixed = fixed_source.splitlines()
         original_source_last_line = (
@@ -3619,10 +3623,6 @@ def fix_file(filename, options=None, output=None, apply_config=False):
                 fp.write(fixed_source)
             return fixed_source
         return None
-    else:
-        if output:
-            output.write(fixed_source)
-            output.flush()
     return fixed_source
 
 

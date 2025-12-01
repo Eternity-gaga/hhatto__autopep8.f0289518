@@ -1532,7 +1532,6 @@ def get_module_imports_on_top_of_file(source, import_line_index):
 
     def has_future_import(source):
         offset = 0
-        line = ''
         for _, next_line in source:
             for line_part in next_line.strip().splitlines(True):
                 line = line + line_part
@@ -1541,6 +1540,7 @@ def get_module_imports_on_top_of_file(source, import_line_index):
                 except SyntaxError:
                     continue
             offset += 1
+        line = ''
         return False, offset
 
     allowed_try_keywords = ('try', 'except', 'else', 'finally')

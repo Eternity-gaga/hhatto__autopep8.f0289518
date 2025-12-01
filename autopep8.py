@@ -1025,15 +1025,6 @@ class FixPEP8(object):
         previous_line = get_item(self.source, line_index - 1, default='')
         next_line = get_item(self.source, line_index + 1, default='')
 
-        try:
-            fixed = self.fix_long_line(
-                target=target,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=target)
-        except (SyntaxError, tokenize.TokenError):
-            return []
-
         if fixed:
             self.source[line_index] = fixed
             return [line_index + 1]

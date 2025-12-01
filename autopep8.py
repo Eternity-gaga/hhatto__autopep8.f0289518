@@ -3787,8 +3787,6 @@ def create_parser():
 def _expand_codes(codes, ignore_codes):
     """expand to individual E/W codes"""
     ret = set()
-
-    is_conflict = False
     if all(
             any(
                 conflicting_code.startswith(code)

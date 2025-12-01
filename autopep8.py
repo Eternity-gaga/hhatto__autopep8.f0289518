@@ -1021,24 +1021,44 @@ class FixPEP8(object):
         """Try to make lines fit within --max-line-length characters."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-
-        previous_line = get_item(self.source, line_index - 1, default='')
-        next_line = get_item(self.source, line_index + 1, default='')
-
-        try:
-            fixed = self.fix_long_line(
-                target=target,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=target)
-        except (SyntaxError, tokenize.TokenError):
+    
+        # Don't modify lines that are already short enough
+        if len(target.rstrip()) <= self.options.max_line_length:
             return []
-
-        if fixed:
-            self.source[line_index] = fixed
-            return [line_index + 1]
-
-        return []
+    
+        # Don't modify docstrings or comments
+        if target.lstrip().startswith(('#', '"""', "'''")):
+            return []
+    
+        # Get the indentation
+        indent = _get_indentation(target)
+        content = target[len(indent):]
+    
+        # Calculate how much we need to break the line
+        max_content_length = self.options.max_line_length - len(indent)
+        if max_content_length <= 0:
+            return []  # Can't break if indentation is too long
+    
+        # Find a good breaking point (after a space)
+        break_pos = target.rfind(' ', len(indent), 
+                                len(indent) + max_content_length)
+        if break_pos == -1:
+            # No space found, can't break the line
+            return []
+    
+        # Split the line
+        first_part = target[:break_pos]
+        second_part = target[break_pos+1:]  # +1 to skip the space
+    
+        # Add proper indentation to second part
+        second_part_indent = indent + self.indent_word
+        second_part = second_part_indent + second_part.lstrip()
+    
+        # Update the source
+        self.source[line_index] = first_part + '\n'
+        self.source.insert(line_index + 1, second_part)
+    
+        return [result['line'], result['line'] + 1]
 
     def fix_long_line(self, target, previous_line,
                       next_line, original):

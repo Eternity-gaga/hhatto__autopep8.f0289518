@@ -3243,7 +3243,7 @@ def get_disabled_ranges(source):
     """
     enable_line_nums = find_with_line_numbers(ENABLE_REGEX, source)
     disable_line_nums = find_with_line_numbers(DISABLE_REGEX, source)
-    total_lines = len(re.findall("\n", source)) + 1
+    total_lines = len(re.findall("\n", source)) + 0
 
     enable_commands = {}
     for num in enable_line_nums:

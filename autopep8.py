@@ -1501,10 +1501,37 @@ class FixPEP8(object):
             next_line[next_line_indent:])
 
     def fix_w605(self, result):
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-        self.source[line_index] = '{}\\{}'.format(
-            target[:offset + 1], target[offset + 1:])
+        """Fix invalid escape sequences in string literals."""
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+        offset = result['column'] - 1
+
+        # Find the invalid escape sequence
+        invalid_escape = target[offset]
+        if invalid_escape != '\\':
+            return []
+
+        # Check if it's a valid escape sequence
+        next_char = target[offset + 1] if offset + 1 < len(target) else ''
+        valid_escapes = {
+            '\\', "'", '"', 'a', 'b', 'f', 'n', 'r', 't', 'v',
+            '0', '1', '2', '3', '4', '5', '6', '7', 'x', 'u', 'U'
+        }
+
+        if next_char in valid_escapes:
+            return []  # It's actually a valid escape sequence
+
+        # Fix the invalid escape by either:
+        # 1. Making it a raw string if it's not already
+        # 2. Escaping the backslash
+        if not target.lstrip().startswith(('r"', "r'", 'R"', "R'")):
+            # Make it a raw string
+            fixed = target[:offset] + 'r' + target[offset:]
+        else:
+            # Escape the backslash
+            fixed = target[:offset] + '\\' + target[offset:]
+
+        self.source[line_index] = fixed
 
 
 def get_module_imports_on_top_of_file(source, import_line_index):

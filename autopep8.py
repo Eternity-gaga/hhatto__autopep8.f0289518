@@ -1268,7 +1268,7 @@ class FixPEP8(object):
                     match.group(1), target[match.end():], before_target)
                 if match_isnot:
                     # revert 'is' -> 'is not'
-                    pos_start = isnot_pos_start + offset
+                    pos_start = offset + isnot_pos_start
                     pos_end = isnot_pos_end + offset - 4     # len('not ')
                     new_target = '{}{} {}'.format(
                         new_target[:pos_start], 'is not', new_target[pos_end:])

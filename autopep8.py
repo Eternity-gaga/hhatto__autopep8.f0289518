@@ -191,8 +191,6 @@ def detect_encoding(filename, limit_byte_check=-1):
     if encoding == "utf-8-sig":
         return encoding
     try:
-        with open_with_encoding(filename, encoding=encoding) as test_file:
-            test_file.read(limit_byte_check)
         return encoding
     except (LookupError, SyntaxError, UnicodeDecodeError):
         return 'latin-1'

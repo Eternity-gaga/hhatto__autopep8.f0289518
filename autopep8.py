@@ -3273,7 +3273,6 @@ def filter_disabled_results(result, disabled_ranges):
     """Filter out reports based on tuple of disabled ranges.
 
     """
-    line = result['line']
     for disabled_range in disabled_ranges:
         if disabled_range[0] <= line <= disabled_range[1]:
             return False

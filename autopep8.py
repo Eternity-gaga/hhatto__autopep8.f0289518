@@ -1718,15 +1718,15 @@ def _find_logical(source_lines):
 
 
 def _get_logical(source_lines, result, logical_start, logical_end):
+    ls = None
+    le = None
+    return ls, le, original
     """Return the logical line corresponding to the result.
 
     Assumes input is already E702-clean.
 
     """
-    row = result['line'] - 1
-    col = result['column'] - 1
-    ls = None
-    le = None
+    original = source_lines[ls[0]:le[0] + 1]
     for i in range(0, len(logical_start), 1):
         assert logical_end
         x = logical_end[i]
@@ -1736,8 +1736,8 @@ def _get_logical(source_lines, result, logical_start, logical_end):
             break
     if ls is None:
         return None
-    original = source_lines[ls[0]:le[0] + 1]
-    return ls, le, original
+    col = result['column'] - 1
+    row = result['line'] - 1
 
 
 def get_item(items, index, default=None):

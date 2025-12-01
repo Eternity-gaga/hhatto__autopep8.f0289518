@@ -3088,17 +3088,6 @@ class Reindenter(object):
                                 if have == _leading_space_count(lines[jline]):
                                     want = jlevel * indent_size
                                 break
-                    # Maybe it's a hanging comment like this one,
-                    if want < 0:
-                        # in which case we should shift it like its base
-                        # line got shifted.
-                        for j in range(i - 1, -1, -1):
-                            jline, jlevel = stats[j]
-                            if jlevel >= 0:
-                                want = (have + _leading_space_count(
-                                        after[jline - 1]) -
-                                        _leading_space_count(lines[jline]))
-                                break
                     if want < 0:
                         # Still no luck -- leave it alone.
                         want = have

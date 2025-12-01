@@ -1443,62 +1443,26 @@ class FixPEP8(object):
                     before_line[:bl], one_string_token, before_line[bl:])
 
     def fix_w504(self, result):
-        (line_index, _, target) = get_index_offset_contents(result,
-                                                            self.source)
-        # NOTE: is not collect pointed out in pycodestyle==2.4.0
-        comment_index = 0
-        operator_position = None    # (start_position, end_position)
-        for i in range(1, 6):
-            to_index = line_index + i
-            try:
-                ts = generate_tokens("".join(self.source[line_index:to_index]))
-            except (SyntaxError, tokenize.TokenError):
-                continue
-            newline_count = 0
-            newline_index = []
-            for index, t in enumerate(ts):
-                if _is_binary_operator(t[0], t[1]):
-                    if t[2][0] == 1 and t[3][0] == 1:
-                        operator_position = (t[2][1], t[3][1])
-                elif t[0] == tokenize.NAME and t[1] in ("and", "or"):
-                    if t[2][0] == 1 and t[3][0] == 1:
-                        operator_position = (t[2][1], t[3][1])
-                elif t[0] in (tokenize.NEWLINE, tokenize.NL):
-                    newline_index.append(index)
-                    newline_count += 1
-            if newline_count > 2:
-                tts = ts[:newline_index[-3]]
-            else:
-                tts = ts
-            old = []
-            for t in tts:
-                if tokenize.COMMENT == t[0] and old:
-                    comment_row, comment_index = old[3]
-                    break
-                old = t
-            break
-        if not operator_position:
+        """Fix line break after binary operator."""
+        (line_index, offset, target) = get_index_offset_contents(result,
+                                                                 self.source)
+        one_string_token = target.split()[0]
+        try:
+            ts = generate_tokens(one_string_token)
+        except (SyntaxError, tokenize.TokenError):
             return
-        target_operator = target[operator_position[0]:operator_position[1]]
+        if not _is_binary_operator(ts[0][0], one_string_token):
+            return
 
-        if comment_index and comment_row == 1:
-            self.source[line_index] = '{}{}'.format(
-                target[:operator_position[0]].rstrip(),
-                target[comment_index:])
-        else:
-            self.source[line_index] = '{}{}{}'.format(
-                target[:operator_position[0]].rstrip(),
-                target[operator_position[1]:].lstrip(),
-                target[operator_position[1]:])
-
-        next_line = self.source[line_index + 1]
-        next_line_indent = 0
-        m = re.match(r'\s*', next_line)
-        if m:
-            next_line_indent = m.span()[1]
-        self.source[line_index + 1] = '{}{} {}'.format(
-            next_line[:next_line_indent], target_operator,
-            next_line[next_line_indent:])
+        # Find the operator and move it to next line
+        i = target.index(one_string_token)
+        self.source[line_index] = '{}{}'.format(
+            target[:i], target[i + len(one_string_token):].lstrip())
+        nl = find_newline(self.source[line_index:line_index+1])
+        before_line = self.source[line_index - 1]
+        bl = before_line.index(nl)
+        self.source[line_index - 1] = '{}{} {}'.format(
+            before_line[:bl], one_string_token, before_line[bl:])
 
     def fix_w605(self, result):
         (line_index, offset, target) = get_index_offset_contents(result,

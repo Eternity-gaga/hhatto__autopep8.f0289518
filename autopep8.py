@@ -3397,10 +3397,6 @@ def commented_out_code_lines(source):
             start_row = t[2][0]
             line = t[4]
 
-            # Ignore inline comments.
-            if not line.lstrip().startswith('#'):
-                continue
-
             if token_type == tokenize.COMMENT:
                 stripped_line = token_string.lstrip('#').strip()
                 with warnings.catch_warnings():
@@ -3409,12 +3405,6 @@ def commented_out_code_lines(source):
                     #   https://bugs.python.org/issue15248
                     #   https://docs.python.org/3.8/whatsnew/3.8.html#other-language-changes
                     warnings.filterwarnings("ignore", category=SyntaxWarning)
-                    if (
-                        ' ' in stripped_line and
-                        '#' not in stripped_line and
-                        check_syntax(stripped_line)
-                    ):
-                        line_numbers.append(start_row)
     except (SyntaxError, tokenize.TokenError):
         pass
 

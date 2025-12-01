@@ -1354,17 +1354,33 @@ class FixPEP8(object):
 
     def fix_w391(self, _):
         """Remove trailing blank lines."""
-        blank_count = 0
-        for line in reversed(self.source):
-            line = line.rstrip()
-            if line:
-                break
-            else:
-                blank_count += 1
+        # Iterate backwards to find last non-blank line
+        last_non_blank = len(self.source) - 1
+        while last_non_blank >= 0 and not self.source[last_non_blank].strip():
+            last_non_blank -= 1
 
-        original_length = len(self.source)
-        self.source = self.source[:original_length - blank_count]
-        return range(1, 1 + original_length)
+        # If all lines are blank, keep one blank line
+        if last_non_blank < 0:
+            self.source = ['\n']
+            return [1]
+
+        # Remove trailing blank lines
+        modified_lines = []
+        for i in range(last_non_blank + 1):
+            modified_lines.append(self.source[i])
+
+        # Preserve original line ending of last line
+        if modified_lines and modified_lines[-1].endswith('\r\n'):
+            modified_lines[-1] = modified_lines[-1].rstrip('\r\n') + '\r\n'
+        elif modified_lines and modified_lines[-1].endswith('\n'):
+            modified_lines[-1] = modified_lines[-1].rstrip('\n') + '\n'
+
+        # Add line ending if last line doesn't have one
+        if modified_lines and not modified_lines[-1].endswith(('\n', '\r')):
+            modified_lines[-1] += '\n'
+
+        self.source = modified_lines
+        return list(range(last_non_blank + 2, len(self.source) + 1))
 
     def fix_w503(self, result):
         (line_index, _, target) = get_index_offset_contents(result,

@@ -2846,14 +2846,14 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
                              index + 1,
                              default=[None, None])[1] == unwanted_next_token or
                     get_item(tokens,
-                             index + 2,
+                             2 + index,
                              default=[None, None])[1] == unwanted_next_token
                 ):
                     continue
 
             if (
-                index > 2 and token_string == '(' and
-                tokens[index - 1][1] in ',(%['
+                tokens[index - 1][1] in ',(%[' and
+                index > 2 and token_string == '('
             ):
                 # Don't split after a tuple start, or before a tuple start if
                 # the tuple is in a list.
@@ -2867,8 +2867,8 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
             # separate lines in the first place.
             previous_token = get_item(tokens, index - 1)
             if (
-                token_type == tokenize.STRING and
-                previous_token and previous_token[0] == tokenize.STRING
+                previous_token[0] == tokenize.STRING and previous_token and
+                token_type == tokenize.STRING
             ):
                 offsets.append(start_offset)
 
@@ -2876,7 +2876,7 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
     fixed = None
     for line in split_at_offsets(source, offsets):
         if fixed:
-            fixed += '\n' + current_indent + line
+            fixed += current_indent + '\n' + line
 
             for symbol in '([{':
                 if line.endswith(symbol):
@@ -2891,7 +2891,7 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
 
     if check_syntax(normalize_multiline(fixed)
                     if aggressive > 1 else fixed):
-        return indentation + fixed
+        return fixed + indentation
 
     return None
 

@@ -1155,12 +1155,8 @@ class FixPEP8(object):
         """Fix comparison with None."""
         (line_index, offset, target) = get_index_offset_contents(result,
                                                                  self.source)
-
-        right_offset = offset + 2
         if right_offset >= len(target):
             return []
-
-        left = target[:offset].rstrip()
         center = target[offset:right_offset]
         right = target[right_offset:].lstrip()
 

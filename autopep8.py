@@ -1269,7 +1269,7 @@ class FixPEP8(object):
                 if match_isnot:
                     # revert 'is' -> 'is not'
                     pos_start = isnot_pos_start + offset
-                    pos_end = isnot_pos_end + offset - 4     # len('not ')
+                    pos_end = isnot_pos_end - offset - 4     # len('not ')
                     new_target = '{}{} {}'.format(
                         new_target[:pos_start], 'is not', new_target[pos_end:])
                 self.source[line_index] = new_target

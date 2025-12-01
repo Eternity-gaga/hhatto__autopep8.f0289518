@@ -2351,96 +2351,76 @@ class ReformattedLines(object):
 
 
 class Atom(object):
-
     """The smallest unbreakable unit that can be reflowed."""
 
     def __init__(self, atom):
         self._atom = atom
+        self.token_type = atom.token_type
+        self.token_string = atom.token_string
+        self.spos = atom.spos
+        self.epos = atom.epos
+        self.line = atom.line
 
     def __repr__(self):
-        return self._atom.token_string
+        return self.token_string
 
     def __len__(self):
-        return self.size
+        return len(self.token_string)
 
-    def reflow(
-        self, reflowed_lines, continued_indent, extent,
-        break_after_open_bracket=False,
-        is_list_comp_or_if_expr=False,
-        next_is_dot=False
-    ):
-        if self._atom.token_type == tokenize.COMMENT:
-            reflowed_lines.add_comment(self)
-            return
-
-        total_size = extent if extent else self.size
-
-        if self._atom.token_string not in ',:([{}])':
-            # Some atoms will need an extra 1-sized space token after them.
-            total_size += 1
-
-        prev_item = reflowed_lines.previous_item()
-        if (
-            not is_list_comp_or_if_expr and
-            not reflowed_lines.fits_on_current_line(total_size) and
-            not (next_is_dot and
-                 reflowed_lines.fits_on_current_line(self.size + 1)) and
-            not reflowed_lines.line_empty() and
-            not self.is_colon and
-            not (prev_item and prev_item.is_name and
-                 str(self) == '(')
-        ):
-            # Start a new line if there is already something on the line and
-            # adding this atom would make it go over the max line length.
-            reflowed_lines.add_line_break(continued_indent)
-        else:
-            reflowed_lines.add_space_if_needed(str(self))
-
+    def reflow(self, reflowed_lines, continued_indent, extent,
+               break_after_open_bracket=False, is_list_comp_or_if_expr=False,
+               next_is_dot=False):
+        reflowed_lines.add_space_if_needed(self.token_string)
         reflowed_lines.add(self, len(continued_indent),
                            break_after_open_bracket)
 
     def emit(self):
-        return self.__repr__()
+        return self.token_string
 
     @property
     def is_keyword(self):
-        return keyword.iskeyword(self._atom.token_string)
+        return (self.token_type == tokenize.NAME and
+                keyword.iskeyword(self.token_string))
 
     @property
     def is_string(self):
-        return self._atom.token_type == tokenize.STRING
+        return self.token_type == tokenize.STRING
 
     @property
     def is_fstring_start(self):
         if not IS_SUPPORT_TOKEN_FSTRING:
             return False
-        return self._atom.token_type == tokenize.FSTRING_START
+        return (self.token_type == tokenize.FSTRING_START or
+                (self.is_string and
+                 self.token_string.startswith(('f"', "f'", 'F"', "F'"))))
 
     @property
     def is_fstring_end(self):
         if not IS_SUPPORT_TOKEN_FSTRING:
             return False
-        return self._atom.token_type == tokenize.FSTRING_END
+        return (self.token_type == tokenize.FSTRING_END or
+                (self.is_string and
+                 self.token_string.endswith(('"', "'"))))
 
     @property
     def is_name(self):
-        return self._atom.token_type == tokenize.NAME
+        return self.token_type == tokenize.NAME and not self.is_keyword
 
     @property
     def is_number(self):
-        return self._atom.token_type == tokenize.NUMBER
+        return self.token_type == tokenize.NUMBER
 
     @property
     def is_comma(self):
-        return self._atom.token_string == ','
+        return self.token_string == ','
 
     @property
     def is_colon(self):
-        return self._atom.token_string == ':'
+        return self.token_string == ':'
 
     @property
     def size(self):
-        return len(self._atom.token_string)
+        return len(self.token_string)
 
 
 class Container(object):

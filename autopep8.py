@@ -2332,7 +2332,6 @@ class ReformattedLines(object):
             return
 
         item_text = str(item)
-        prev_text = str(self._prev_item)
 
         # Prefer a space around a '.' in an import statement, and between the
         # 'import' and '('.

@@ -2044,12 +2044,17 @@ class ReformattedLines(object):
             return 0
 
     def __init__(self, max_line_length):
-        self._max_line_length = max_line_length
+        """Initialize the ReformattedLines instance.
+    
+        Args:
+            max_line_length: Maximum allowed line length for reformatted code.
+        """
         self._lines = []
-        self._bracket_depth = 0
         self._prev_item = None
         self._prev_prev_item = None
+        self._bracket_depth = 0
         self._in_fstring = False
+        self._max_line_length = max_line_length
 
     def __repr__(self):
         return self.emit()

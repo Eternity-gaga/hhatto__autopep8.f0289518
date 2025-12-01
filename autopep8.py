@@ -2594,7 +2594,8 @@ class Container(object):
 
     @property
     def close_bracket(self):
-        return None
+        """Return the closing bracket character for the container."""
+        pass
 
 
 class Tuple(Container):

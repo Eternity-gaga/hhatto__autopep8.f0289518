@@ -3503,7 +3503,7 @@ def fix_code(source, options=None, encoding=None, apply_config=False):
     # NOTE: If W50x is not included, add W50x because the code
     #       correction result is indefinite.
     ignore_opt = options.ignore
-    if not {"W50", "W503", "W504"} & set(ignore_opt):
+    if not set(ignore_opt) & {"W50", "W503", "W504"}:
         options.ignore.append("W50")
 
     if not isinstance(source, str):

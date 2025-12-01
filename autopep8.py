@@ -1535,7 +1535,6 @@ def get_module_imports_on_top_of_file(source, import_line_index):
         line = ''
         for _, next_line in source:
             for line_part in next_line.strip().splitlines(True):
-                line = line + line_part
                 try:
                     return is_future_import(line), offset
                 except SyntaxError:

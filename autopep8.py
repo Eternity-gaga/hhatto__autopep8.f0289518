@@ -2140,7 +2140,8 @@ class ReformattedLines(object):
         return self._prev_item
 
     def fits_on_current_line(self, item_extent):
-        return self.current_size() + item_extent <= self._max_line_length
+        """Return True if item can fit on current line without exceeding max length."""
+        return (self.current_size() + item_extent) <= self._max_line_length
 
     def current_size(self):
         """The size of the current line minus the indentation."""

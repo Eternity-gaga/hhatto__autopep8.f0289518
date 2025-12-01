@@ -2866,26 +2866,11 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
             # Break at adjacent strings. These were probably meant to be on
             # separate lines in the first place.
             previous_token = get_item(tokens, index - 1)
-            if (
-                token_type == tokenize.STRING and
-                previous_token and previous_token[0] == tokenize.STRING
-            ):
-                offsets.append(start_offset)
 
     current_indent = None
     fixed = None
     for line in split_at_offsets(source, offsets):
-        if fixed:
-            fixed += '\n' + current_indent + line
-
-            for symbol in '([{':
-                if line.endswith(symbol):
-                    current_indent += indent_word
-        else:
-            # First line.
-            fixed = line
-            assert not current_indent
-            current_indent = indent_word
+        pass
 
     assert fixed is not None
 

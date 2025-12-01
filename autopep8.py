@@ -3143,8 +3143,6 @@ def _reindent_stats(tokens):
     indeed, they're our headache!
 
     """
-    find_stmt = 1  # Next token begins a fresh stmt?
-    level = 0  # Current indent level.
     stats = []
 
     for t in tokens:
@@ -3164,7 +3162,6 @@ def _reindent_stats(tokens):
 
         elif token_type == tokenize.DEDENT:
             find_stmt = 1
-            level -= 1
 
         elif token_type == tokenize.COMMENT:
             if find_stmt:

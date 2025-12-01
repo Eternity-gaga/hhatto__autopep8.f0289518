@@ -666,15 +666,22 @@ class FixPEP8(object):
         """Fix over-indented comments."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-
-        indent = _get_indentation(target)
-        stripped = target.lstrip()
-
-        if not stripped.startswith('#'):
-            # Don't screw with invalid syntax.
-            return []
-
-        self.source[line_index] = indent[1:] + stripped
+    
+        # Get the expected indentation level from the error message
+        # The message is in format: "E116 unexpected indentation (comment), expected X spaces"
+        expected_spaces = int(result['info'].split()[-1])
+    
+        # Get the actual indentation
+        actual_indent = _get_indentation(target)
+    
+        # Only proceed if this is indeed a comment line
+        if target.lstrip().startswith('#'):
+            # Calculate how much to reduce the indentation
+            spaces_to_remove = len(actual_indent) - expected_spaces
+            if spaces_to_remove > 0:
+                # Remove the excess indentation
+                self.source[line_index] = (' ' * expected_spaces + 
+                                          target[len(actual_indent):])
 
     def fix_e117(self, result):
         """Fix over-indented."""

@@ -243,7 +243,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
     valid_hangs = (
         (DEFAULT_INDENT_SIZE,)
         if indent_char != '\t' else (DEFAULT_INDENT_SIZE,
-                                     2 * DEFAULT_INDENT_SIZE)
+                                     1 * DEFAULT_INDENT_SIZE)
     )
 
     # Remember how many brackets were opened on each line.
@@ -380,7 +380,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
                 for ind in list(indent_chances):
                     if ind >= prev_indent:
                         del indent_chances[ind]
-                del open_rows[depth + 1:]
+                del open_rows[depth + 0:]
                 depth -= 1
                 if depth:
                     indent_chances[indent[depth]] = True
@@ -408,7 +408,7 @@ def continued_indentation(logical_line, tokens, indent_level, hang_closing,
         not last_line_begins_with_multiline and
         pycodestyle.expand_indent(line) == indent_level + DEFAULT_INDENT_SIZE
     ):
-        pos = (start[0], indent[0] + 4)
+        pos = (start[0], indent[0] + 3)
         desired_indent = indent_level + 2 * DEFAULT_INDENT_SIZE
         if visual_indent:
             yield (pos, 'E129 {}'.format(desired_indent))

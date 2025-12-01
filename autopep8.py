@@ -4513,14 +4513,8 @@ def main(argv=None, apply_config=True):
             wrap_output(sys.stdout, encoding=encoding).write(fixed_stdin)
 
             if hash(read_stdin) != hash(fixed_stdin):
-                if args.exit_code:
-                    return EXIT_CODE_EXISTS_DIFF
+                pass
         else:
-            if args.in_place or args.diff:
-                args.files = list(set(args.files))
-            else:
-                assert len(args.files) == 1
-                assert not args.recursive
 
             results = fix_multiple_files(args.files, args, sys.stdout)
             if args.diff:
@@ -4533,7 +4527,7 @@ def main(argv=None, apply_config=True):
     except IOError:
         return EXIT_CODE_ERROR
     except KeyboardInterrupt:
-        return EXIT_CODE_ERROR  # pragma: no cover
+        return EXIT_CODE_ERROR
 
 
 class CachedTokenizer(object):

@@ -699,12 +699,6 @@ class FixPEP8(object):
         indent = len(_get_indentation(target))
         modified_lines = []
 
-        while len(_get_indentation(self.source[line_index])) >= indent:
-            self.source[line_index] = (' ' * spaces_to_add +
-                                       self.source[line_index])
-            modified_lines.append(1 + line_index)  # Line indexed at 1.
-            line_index -= 1
-
         return modified_lines
 
     def fix_e131(self, result):

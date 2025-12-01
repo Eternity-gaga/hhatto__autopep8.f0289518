@@ -169,19 +169,33 @@ def open_with_encoding(filename, mode='r', encoding=None, limit_byte_check=-1):
 
 
 def _detect_encoding_from_file(filename: str):
+    """Detect the encoding of a file by checking for encoding declaration.
+    
+    First checks for PEP 263 encoding declaration (e.g. # -*- coding: utf-8 -*-).
+    If not found, defaults to UTF-8.
+    """
     try:
-        with open(filename) as input_file:
-            for idx, line in enumerate(input_file):
-                if idx == 0 and line[0] == '\ufeff':
-                    return "utf-8-sig"
-                if idx >= 2:
-                    break
-                match = ENCODING_MAGIC_COMMENT.search(line)
-                if match:
-                    return match.groups()[0]
-    except Exception:
+        with open(filename, 'rb') as f:
+            # Read first two lines to check for encoding declaration
+            line1 = f.readline()
+            line2 = f.readline()
+            
+            # Check first line for encoding
+            match = ENCODING_MAGIC_COMMENT.match(line1.decode('ascii', 'ignore'))
+            if not match and line1.startswith(b'\xef\xbb\xbf'):
+                # UTF-8 BOM
+                return 'utf-8-sig'
+            if not match:
+                # Check second line if first line is shebang
+                match = ENCODING_MAGIC_COMMENT.match(line2.decode('ascii', 'ignore'))
+            
+            if match:
+                return match.group(1).lower()
+            
+    except (IOError, UnicodeDecodeError):
         pass
-    # Python3's default encoding
+    
+    # Default to UTF-8 if no encoding specified
     return 'utf-8'
 
 

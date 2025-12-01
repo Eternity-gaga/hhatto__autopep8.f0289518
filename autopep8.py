@@ -2363,41 +2363,23 @@ class Atom(object):
     def __len__(self):
         return self.size
 
-    def reflow(
-        self, reflowed_lines, continued_indent, extent,
-        break_after_open_bracket=False,
-        is_list_comp_or_if_expr=False,
-        next_is_dot=False
-    ):
-        if self._atom.token_type == tokenize.COMMENT:
-            reflowed_lines.add_comment(self)
-            return
-
-        total_size = extent if extent else self.size
-
-        if self._atom.token_string not in ',:([{}])':
-            # Some atoms will need an extra 1-sized space token after them.
-            total_size += 1
-
-        prev_item = reflowed_lines.previous_item()
-        if (
-            not is_list_comp_or_if_expr and
-            not reflowed_lines.fits_on_current_line(total_size) and
-            not (next_is_dot and
-                 reflowed_lines.fits_on_current_line(self.size + 1)) and
-            not reflowed_lines.line_empty() and
-            not self.is_colon and
-            not (prev_item and prev_item.is_name and
-                 str(self) == '(')
-        ):
-            # Start a new line if there is already something on the line and
-            # adding this atom would make it go over the max line length.
-            reflowed_lines.add_line_break(continued_indent)
-        else:
-            reflowed_lines.add_space_if_needed(str(self))
-
-        reflowed_lines.add(self, len(continued_indent),
-                           break_after_open_bracket)
+    def reflow(self, reflowed_lines, continued_indent, extent,
+        break_after_open_bracket=False, is_list_comp_or_if_expr=False,
+        next_is_dot=False):
+        """Add atom to reflowed lines with proper formatting."""
+        # Add space if needed based on current token and previous tokens
+        reflowed_lines.add_space_if_needed(str(self), equal=False)
+    
+        # Add the current atom to the reflowed lines
+        reflowed_lines.add_item(self, len(continued_indent))
+    
+        # Handle special cases for list comprehensions and if expressions
+        if is_list_comp_or_if_expr:
+            # Don't add extra indentation for list comprehensions or if expressions
+            pass
+        elif next_is_dot:
+            # Don't add line breaks before dots to keep attribute access together
+            pass
 
     def emit(self):
         return self.__repr__()

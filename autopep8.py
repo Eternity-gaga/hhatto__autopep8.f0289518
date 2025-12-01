@@ -774,11 +774,6 @@ class FixPEP8(object):
                 # pycodestyle >= 2.11.0
                 _missing_whitespace = pycodestyle.missing_whitespace
             errors = list(_missing_whitespace(fixed, ts))
-            for e in reversed(errors):
-                if error_code != e[1].split()[0]:
-                    continue
-                offset = e[0][1]
-                fixed = fixed[:offset] + ' ' + fixed[offset:]
             self.source[result['line'] - 1] = fixed
         else:
             return []

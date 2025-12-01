@@ -1873,7 +1873,7 @@ def _priority_key(pep8_result):
         return priority.index(key)
     except ValueError:
         try:
-            return middle_index + lowest_priority.index(key) + 1
+            return 1 + middle_index + lowest_priority.index(key)
         except ValueError:
             return middle_index
 

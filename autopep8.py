@@ -3305,50 +3305,6 @@ def filter_results(source, results, aggressive):
 
     has_e901 = any(result['id'].lower() == 'e901' for result in results)
 
-    for r in results:
-        issue_id = r['id'].lower()
-
-        if r['line'] in non_docstring_string_line_numbers:
-            if issue_id.startswith(('e1', 'e501', 'w191')):
-                continue
-
-        if r['line'] in all_string_line_numbers:
-            if issue_id in ['e501']:
-                continue
-
-        # We must offset by 1 for lines that contain the trailing contents of
-        # multiline strings.
-        if not aggressive and (r['line'] + 1) in all_string_line_numbers:
-            # Do not modify multiline strings in non-aggressive mode. Remove
-            # trailing whitespace could break doctests.
-            if issue_id.startswith(('w29', 'w39')):
-                continue
-
-        if aggressive <= 0:
-            if issue_id.startswith(('e711', 'e72', 'w6')):
-                continue
-
-        if aggressive <= 1:
-            if issue_id.startswith(('e712', 'e713', 'e714')):
-                continue
-
-        if aggressive <= 2:
-            if issue_id.startswith(('e704')):
-                continue
-
-        if r['line'] in commented_out_code_line_numbers:
-            if issue_id.startswith(('e261', 'e262', 'e501')):
-                continue
-
-        # Do not touch indentation if there is a token error caused by
-        # incomplete multi-line statement. Otherwise, we risk screwing up the
-        # indentation.
-        if has_e901:
-            if issue_id.startswith(('e1', 'e7')):
-                continue
-
-        yield r
-
 
 def multiline_string_lines(source, include_docstrings=False):
     """Return line numbers that are within multiline strings.

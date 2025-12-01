@@ -3472,20 +3472,34 @@ def mutual_startswith(a, b):
 
 
 def code_match(code, select, ignore):
-    if ignore:
-        assert not isinstance(ignore, str)
-        for ignored_code in [c.strip() for c in ignore]:
-            if mutual_startswith(code.lower(), ignored_code.lower()):
-                return False
-
-    if select:
-        assert not isinstance(select, str)
-        for selected_code in [c.strip() for c in select]:
-            if mutual_startswith(code.lower(), selected_code.lower()):
-                return True
+    """Check if code matches any in select and none in ignore.
+    
+    Args:
+        code: The PEP8 error code to check (e.g., 'E101')
+        select: Set of codes that should be fixed
+        ignore: Set of codes that should be ignored
+    
+    Returns:
+        bool: True if code should be processed, False otherwise
+    """
+    if not code:
         return False
-
-    return True
+        
+    # Check if code is ignored
+    for ignored in ignore:
+        if code.startswith(ignored):
+            return False
+            
+    # If select is empty, process all non-ignored codes
+    if not select:
+        return True
+        
+    # Check if code is selected
+    for selected in select:
+        if code.startswith(selected):
+            return True
+            
+    return False
 
 
 def fix_code(source, options=None, encoding=None, apply_config=False):

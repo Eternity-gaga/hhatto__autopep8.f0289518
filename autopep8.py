@@ -4461,11 +4461,41 @@ def is_probably_part_of_multiline(line):
     at the start of the multiline string, which doesn't work for us.
 
     """
-    return (
-        '"""' in line or
-        "'''" in line or
-        line.rstrip().endswith('\\')
-    )
+    line = line.strip()
+    
+    # Check for triple quotes that aren't closed on same line
+    if ('"""' in line or "'''" in line) and line.count('"""') % 2 != 0:
+        return True
+    if ("'''" in line) and line.count("'''") % 2 != 0:
+        return True
+        
+    # Check for line continuation with backslash
+    if line.endswith('\\'):
+        return True
+        
+    # Check if we're inside parentheses/brackets/braces
+    if (line.count('(') > line.count(')') or 
+        line.count('[') > line.count(']') or 
+        line.count('{') > line.count('}')):
+        return True
+        
+    # Check for string content that's not properly closed
+    in_single_quote = False
+    in_double_quote = False
+    for i, c in enumerate(line):
+        if c == "'" and not in_double_quote:
+            if i > 0 and line[i-1] == '\\':
+                continue
+            in_single_quote = not in_single_quote
+        elif c == '"' and not in_single_quote:
+            if i > 0 and line[i-1] == '\\':
+                continue
+            in_double_quote = not in_double_quote
+            
+    if in_single_quote or in_double_quote:
+        return True
+        
+    return False
 
 
 def wrap_output(output, encoding):

@@ -1095,22 +1095,6 @@ class FixPEP8(object):
             return []  # pragma: no cover
         logical_lines = logical[2]
 
-        # Avoid applying this when indented.
-        # https://docs.python.org/reference/compound_stmts.html
-        for line in logical_lines:
-            if (
-                result['id'] == 'E702'
-                and ':' in line
-                and pycodestyle.STARTSWITH_INDENT_STATEMENT_REGEX.match(line)
-            ):
-                if self.options.verbose:
-                    print(
-                        '---> avoid fixing {error} with '
-                        'other compound statements'.format(error=result['id']),
-                        file=sys.stderr
-                    )
-                return []
-
         line_index = result['line'] - 1
         target = self.source[line_index]
 

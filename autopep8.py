@@ -2017,10 +2017,6 @@ class ReformattedLines(object):
         def emit(self):
             return ' ' * self._indent_amt
 
-        @property
-        def size(self):
-            return self._indent_amt
-
     class _Space(object):
 
         """Represent a space in the atom stream."""
@@ -2038,10 +2034,6 @@ class ReformattedLines(object):
 
         def emit(self):
             return '\n'
-
-        @property
-        def size(self):
-            return 0
 
     def __init__(self, max_line_length):
         self._max_line_length = max_line_length

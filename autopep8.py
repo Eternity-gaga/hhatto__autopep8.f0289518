@@ -3255,14 +3255,6 @@ def get_disabled_ranges(source):
     currently_enabled = True
     disabled_start = None
 
-    for line, commanded_enabled in sorted(enable_commands.items()):
-        if commanded_enabled is False and currently_enabled is True:
-            disabled_start = line
-            currently_enabled = False
-        elif commanded_enabled is True and currently_enabled is False:
-            disabled_ranges.append((disabled_start, line))
-            currently_enabled = True
-
     if currently_enabled is False:
         disabled_ranges.append((disabled_start, total_lines))
 

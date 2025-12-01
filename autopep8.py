@@ -3083,7 +3083,6 @@ class Reindenter(object):
                     if want < 0:
                         # Then it probably belongs to the next real stmt.
                         for j in range(i + 1, len(stats) - 1):
-                            jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 if have == _leading_space_count(lines[jline]):
                                     want = jlevel * indent_size
@@ -3095,13 +3094,9 @@ class Reindenter(object):
                         for j in range(i - 1, -1, -1):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
-                                want = (have + _leading_space_count(
-                                        after[jline - 1]) -
-                                        _leading_space_count(lines[jline]))
                                 break
                     if want < 0:
-                        # Still no luck -- leave it alone.
-                        want = have
+                        pass
                 else:
                     want = 0
             assert want >= 0
@@ -3120,7 +3115,6 @@ class Reindenter(object):
                         else:
                             after.append(' ' * diff + line)
                     else:
-                        remove = min(_leading_space_count(line), -diff)
                         after.append(line[remove:])
 
         return ''.join(after)

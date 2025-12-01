@@ -721,7 +721,7 @@ class FixPEP8(object):
             spaces_to_add = 4
 
         if spaces_to_add >= 0:
-            self.source[line_index] = (' ' * spaces_to_add +
+            self.source[line_index] = (' ' +
                                        self.source[line_index])
         else:
             offset = abs(spaces_to_add)

@@ -1000,15 +1000,6 @@ class FixPEP8(object):
 
         single_line = join_logical_line(''.join(logical_lines))
 
-        try:
-            fixed = self.fix_long_line(
-                target=single_line,
-                previous_line=previous_line,
-                next_line=next_line,
-                original=''.join(logical_lines))
-        except (SyntaxError, tokenize.TokenError):
-            return self.fix_long_line_physically(result)
-
         if fixed:
             for line_index in range(start_line_index, end_line_index + 1):
                 self.source[line_index] = ''

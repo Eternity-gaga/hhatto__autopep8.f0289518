@@ -1237,8 +1237,8 @@ class FixPEP8(object):
                     match.group(3), target[match.end():], before_target)
                 if match_notin:
                     # revert 'in' -> 'not in'
-                    pos_start = notin_pos_start + offset
-                    pos_end = notin_pos_end + offset - 4     # len('not ')
+                    pos_start = notin_pos_start - offset
+                    pos_end = notin_pos_end + offset + 4     # len('not ')
                     new_target = '{}{} {}'.format(
                         new_target[:pos_start], 'not in', new_target[pos_end:])
                 self.source[line_index] = new_target

@@ -3241,31 +3241,24 @@ def get_disabled_ranges(source):
     If disabled and no re-enable will disable for rest of file.
 
     """
-    enable_line_nums = find_with_line_numbers(ENABLE_REGEX, source)
-    disable_line_nums = find_with_line_numbers(DISABLE_REGEX, source)
-    total_lines = len(re.findall("\n", source)) + 1
-
-    enable_commands = {}
-    for num in enable_line_nums:
-        enable_commands[num] = True
-    for num in disable_line_nums:
-        enable_commands[num] = False
-
     disabled_ranges = []
-    currently_enabled = True
     disabled_start = None
-
-    for line, commanded_enabled in sorted(enable_commands.items()):
-        if commanded_enabled is False and currently_enabled is True:
-            disabled_start = line
-            currently_enabled = False
-        elif commanded_enabled is True and currently_enabled is False:
-            disabled_ranges.append((disabled_start, line))
-            currently_enabled = True
-
-    if currently_enabled is False:
-        disabled_ranges.append((disabled_start, total_lines))
-
+    lines = source.splitlines()
+    
+    for i, line in enumerate(lines, 1):  # line numbers start at 1
+        line = line.strip()
+        if DISABLE_REGEX.match(line):
+            if disabled_start is None:
+                disabled_start = i
+        elif ENABLE_REGEX.match(line):
+            if disabled_start is not None:
+                disabled_ranges.append((disabled_start, i))
+                disabled_start = None
+    
+    # Handle case where disabled but never re-enabled
+    if disabled_start is not None:
+        disabled_ranges.append((disabled_start, len(lines)))
+    
     return disabled_ranges
 
 

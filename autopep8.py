@@ -1034,10 +1034,6 @@ class FixPEP8(object):
         except (SyntaxError, tokenize.TokenError):
             return []
 
-        if fixed:
-            self.source[line_index] = fixed
-            return [line_index + 1]
-
         return []
 
     def fix_long_line(self, target, previous_line,

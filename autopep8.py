@@ -2447,8 +2447,23 @@ class Container(object):
 
     """Base class for all container types."""
 
+    @property
+    def is_colon(self):
+        return False
+
+    @property
+    def size(self):
+        return len(self.__repr__())
+
+    def __getitem__(self, idx):
+        return self._items[idx]
+
     def __init__(self, items):
         self._items = items
+
+    @property
+    def is_comma(self):
+        return False
 
     def __repr__(self):
         string = ''
@@ -2473,12 +2488,25 @@ class Container(object):
             last_was_keyword = item.is_keyword
         return string
 
+    @property
+    def is_keyword(self):
+        return False
+
+    @property
+    def open_bracket(self):
+        return None
+
+    @property
+    def is_string(self):
+        return False
+
+    @property
+    def is_name(self):
+        return False
+
     def __iter__(self):
         for element in self._items:
             yield element
-
-    def __getitem__(self, idx):
-        return self._items[idx]
 
     def reflow(self, reflowed_lines, continued_indent,
                break_after_open_bracket=False):
@@ -2527,6 +2555,10 @@ class Container(object):
                 ):
                     reflowed_lines.add_line_break(continued_indent)
 
+    @property
+    def close_bracket(self):
+        return None
+
     def _get_extent(self, index):
         """The extent of the full element.
 
@@ -2563,38 +2595,6 @@ class Container(object):
             prev_item = item
 
         return extent
-
-    @property
-    def is_string(self):
-        return False
-
-    @property
-    def size(self):
-        return len(self.__repr__())
-
-    @property
-    def is_keyword(self):
-        return False
-
-    @property
-    def is_name(self):
-        return False
-
-    @property
-    def is_comma(self):
-        return False
-
-    @property
-    def is_colon(self):
-        return False
-
-    @property
-    def open_bracket(self):
-        return None
-
-    @property
-    def close_bracket(self):
-        return None
 
 
 class Tuple(Container):

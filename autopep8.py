@@ -887,7 +887,6 @@ class FixPEP8(object):
         offset = 1
         if self.source[result['line'] - 2].strip() == "\\":
             offset = 2
-        cr = '\n' * add_linenum
         self.source[result['line'] - offset] = (
             cr + self.source[result['line'] - offset]
         )

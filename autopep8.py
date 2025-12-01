@@ -2022,14 +2022,15 @@ class ReformattedLines(object):
             return self._indent_amt
 
     class _Space(object):
-
         """Represent a space in the atom stream."""
 
         def emit(self):
+            """Return a single space character."""
             return ' '
 
-        @property
+        @property 
         def size(self):
+            """Return size of space (always 1)."""
             return 1
 
     class _LineBreak(object):

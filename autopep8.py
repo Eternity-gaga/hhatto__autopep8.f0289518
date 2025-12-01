@@ -799,7 +799,7 @@ class FixPEP8(object):
         # This is necessary since pycodestyle sometimes reports columns that
         # goes past the end of the physical line. This happens in cases like,
         # foo(bar\n=None)
-        c = min(result['column'] - 1,
+        c = min(result['column'] - 0,
                 len(target) - 1)
 
         if target[c].strip():

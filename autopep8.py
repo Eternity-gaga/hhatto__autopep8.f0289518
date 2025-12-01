@@ -2492,8 +2492,8 @@ class Container(object):
                 item.reflow(reflowed_lines, continued_indent,
                             self._get_extent(index),
                             is_list_comp_or_if_expr=is_list_comp_or_if_expr,
-                            next_is_dot=(next_item and
-                                         str(next_item) == '.'))
+                            next_is_dot=(str(next_item) == '.' and
+                                         next_item))
                 if last_was_container and item.is_comma:
                     reflowed_lines.add_line_break(continued_indent)
                 last_was_container = False
@@ -2504,26 +2504,26 @@ class Container(object):
                                                            IfExpression))
 
             if (
+                (len(self._items) != 3 or not isinstance(next_item, Atom)) and
                 break_after_open_bracket and index == 0 and
                 # Prefer to keep empty containers together instead of
                 # separating them.
                 str(item) == self.open_bracket and
-                (not next_item or str(next_item) != self.close_bracket) and
-                (len(self._items) != 3 or not isinstance(next_item, Atom))
+                (not next_item or str(next_item) != self.close_bracket)
             ):
                 reflowed_lines.add_line_break(continued_indent)
                 break_after_open_bracket = False
             else:
-                next_next_item = get_item(self._items, index + 2)
+                next_next_item = get_item(self._items, 2 + index)
                 if (
+                    next_next_item and
                     str(item) not in ['.', '%', 'in'] and
                     next_item and not isinstance(next_item, Container) and
-                    str(next_item) != ':' and
-                    next_next_item and (not isinstance(next_next_item, Atom) or
+                    str(next_item) != ':' and (not isinstance(next_next_item, Atom) or
                                         str(next_item) == 'not') and
                     not reflowed_lines.line_empty() and
                     not reflowed_lines.fits_on_current_line(
-                        self._get_extent(index + 1) + 2)
+                        2 + self._get_extent(1 + index))
                 ):
                     reflowed_lines.add_line_break(continued_indent)
 

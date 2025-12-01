@@ -3539,44 +3539,24 @@ def _get_options(raw_options, apply_config):
 
 def fix_lines(source_lines, options, filename=''):
     """Return fixed source code."""
-    # Transform everything to line feed. Then change them back to original
-    # before returning fixed source code.
-    original_newline = find_newline(source_lines)
-    tmp_source = ''.join(normalize_line_endings(source_lines, '\n'))
-
-    # Keep a history to break out of cycles.
-    previous_hashes = set()
-
-    if options.line_range:
-        # Disable "apply_local_fixes()" for now due to issue #175.
-        fixed_source = tmp_source
-    else:
-        # Apply global fixes only once (for efficiency).
-        fixed_source = apply_global_fixes(tmp_source,
-                                          options,
-                                          filename=filename)
-
-    passes = 0
-    long_line_ignore_cache = set()
-    while hash(fixed_source) not in previous_hashes:
-        if options.pep8_passes >= 0 and passes > options.pep8_passes:
-            break
-        passes += 1
-
-        previous_hashes.add(hash(fixed_source))
-
-        tmp_source = copy.copy(fixed_source)
-
-        fix = FixPEP8(
-            filename,
-            options,
-            contents=tmp_source,
-            long_line_ignore_cache=long_line_ignore_cache)
-
-        fixed_source = fix.fix()
-
-    sio = io.StringIO(fixed_source)
-    return ''.join(normalize_line_endings(sio.readlines(), original_newline))
+    # Convert list of lines to a single string
+    source = ''.join(source_lines)
+    
+    # Apply global fixes first (like reindentation)
+    fixed_source = apply_global_fixes(source, options, where='top', filename=filename)
+    
+    # Create FixPEP8 instance to handle specific violations
+    fixer = FixPEP8(filename=filename,
+                    options=options,
+                    contents=fixed_source)
+    
+    # Apply all the PEP8 fixes
+    fixed_source = fixer.fix()
+    
+    # Apply global fixes again at the end
+    fixed_source = apply_global_fixes(fixed_source, options, where='bottom', filename=filename)
+    
+    return fixed_source
 
 
 def fix_file(filename, options=None, output=None, apply_config=False):

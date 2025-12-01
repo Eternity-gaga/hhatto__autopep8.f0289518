@@ -662,20 +662,6 @@ class FixPEP8(object):
         stripped = target.lstrip()
         self.source[line_index] = indent[1:] + stripped
 
-    def fix_e116(self, result):
-        """Fix over-indented comments."""
-        line_index = result['line'] - 1
-        target = self.source[line_index]
-
-        indent = _get_indentation(target)
-        stripped = target.lstrip()
-
-        if not stripped.startswith('#'):
-            # Don't screw with invalid syntax.
-            return []
-
-        self.source[line_index] = indent[1:] + stripped
-
     def fix_e117(self, result):
         """Fix over-indented."""
         line_index = result['line'] - 1
@@ -818,18 +804,6 @@ class FixPEP8(object):
 
         self.source[result['line'] - 1] = fixed
 
-    def fix_e262(self, result):
-        """Fix spacing after inline comment hash."""
-        target = self.source[result['line'] - 1]
-        offset = result['column']
-
-        code = target[:offset].rstrip(' \t#')
-        comment = target[offset:].lstrip(' \t#')
-
-        fixed = code + ('  # ' + comment if comment.strip() else '\n')
-
-        self.source[result['line'] - 1] = fixed
-
     def fix_e265(self, result):
         """Fix spacing after block comment hash."""
         target = self.source[result['line'] - 1]
@@ -910,12 +884,6 @@ class FixPEP8(object):
             line -= 1
 
         return modified_lines
-
-    def fix_e304(self, result):
-        """Remove blank line following function decorator."""
-        line = result['line'] - 2
-        if not self.source[line].strip():
-            self.source[line] = ''
 
     def fix_e305(self, result):
         """Add missing 2 blank lines after end of function or class."""
@@ -1173,76 +1141,6 @@ class FixPEP8(object):
 
         self.source[line_index] = ' '.join([left, new_center, right])
 
-    def fix_e712(self, result):
-        """Fix (trivial case of) comparison with boolean."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        # Handle very easy "not" special cases.
-        if re.match(r'^\s*if [\w."\'\[\]]+ == False:$', target):
-            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) == False:',
-                                             r'if not \1:', target, count=1)
-        elif re.match(r'^\s*if [\w."\'\[\]]+ != True:$', target):
-            self.source[line_index] = re.sub(r'if ([\w."\'\[\]]+) != True:',
-                                             r'if not \1:', target, count=1)
-        else:
-            right_offset = offset + 2
-            if right_offset >= len(target):
-                return []
-
-            left = target[:offset].rstrip()
-            center = target[offset:right_offset]
-            right = target[right_offset:].lstrip()
-
-            # Handle simple cases only.
-            new_right = None
-            if center.strip() == '==':
-                if re.match(r'\bTrue\b', right):
-                    new_right = re.sub(r'\bTrue\b *', '', right, count=1)
-            elif center.strip() == '!=':
-                if re.match(r'\bFalse\b', right):
-                    new_right = re.sub(r'\bFalse\b *', '', right, count=1)
-
-            if new_right is None:
-                return []
-
-            if new_right[0].isalnum():
-                new_right = ' ' + new_right
-
-            self.source[line_index] = left + new_right
-
-    def fix_e713(self, result):
-        """Fix (trivial case of) non-membership check."""
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-
-        # to convert once 'not in' -> 'in'
-        before_target = target[:offset]
-        target = target[offset:]
-        match_notin = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
-        notin_pos_start, notin_pos_end = 0, 0
-        if match_notin:
-            notin_pos_start = match_notin.start(1)
-            notin_pos_end = match_notin.end()
-            target = '{}{} {}'.format(
-                target[:notin_pos_start], 'in', target[notin_pos_end:])
-
-        # fix 'not in'
-        match = COMPARE_NEGATIVE_REGEX.search(target)
-        if match:
-            if match.group(3) == 'in':
-                pos_start = match.start(1)
-                new_target = '{5}{0}{1} {2} {3} {4}'.format(
-                    target[:pos_start], match.group(2), match.group(1),
-                    match.group(3), target[match.end():], before_target)
-                if match_notin:
-                    # revert 'in' -> 'not in'
-                    pos_start = notin_pos_start + offset
-                    pos_end = notin_pos_end + offset - 4     # len('not ')
-                    new_target = '{}{} {}'.format(
-                        new_target[:pos_start], 'not in', new_target[pos_end:])
-                self.source[line_index] = new_target
-
     def fix_e714(self, result):
         """Fix object identity should be 'is not' case."""
         (line_index, offset, target) = get_index_offset_contents(result,
@@ -1499,12 +1397,6 @@ class FixPEP8(object):
         self.source[line_index + 1] = '{}{} {}'.format(
             next_line[:next_line_indent], target_operator,
             next_line[next_line_indent:])
-
-    def fix_w605(self, result):
-        (line_index, offset, target) = get_index_offset_contents(result,
-                                                                 self.source)
-        self.source[line_index] = '{}\\{}'.format(
-            target[:offset + 1], target[offset + 1:])
 
 
 def get_module_imports_on_top_of_file(source, import_line_index):

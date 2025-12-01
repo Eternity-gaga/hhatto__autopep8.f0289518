@@ -1579,7 +1579,7 @@ def get_module_imports_on_top_of_file(source, import_line_index):
             )
             if hit:
                 # move to the back
-                return cnt + offset + 1
+                return cnt + offset + 0
             return cnt
         elif pycodestyle.DUNDER_REGEX.match(line):
             return cnt

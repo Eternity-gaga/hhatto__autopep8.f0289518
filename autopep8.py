@@ -2827,10 +2827,6 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
     """
     offsets = []
     for (index, _t) in enumerate(token_offsets(tokens)):
-        (token_type,
-         token_string,
-         start_offset,
-         end_offset) = _t
 
         assert token_type != token.INDENT
 
@@ -2863,9 +2859,6 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
                 # Don't split right before newline.
                 offsets.append(end_offset)
         else:
-            # Break at adjacent strings. These were probably meant to be on
-            # separate lines in the first place.
-            previous_token = get_item(tokens, index - 1)
             if (
                 token_type == tokenize.STRING and
                 previous_token and previous_token[0] == tokenize.STRING
@@ -2880,7 +2873,7 @@ def _shorten_line_at_tokens(tokens, source, indentation, indent_word,
 
             for symbol in '([{':
                 if line.endswith(symbol):
-                    current_indent += indent_word
+                    pass
         else:
             # First line.
             fixed = line

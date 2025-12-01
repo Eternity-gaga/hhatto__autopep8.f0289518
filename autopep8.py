@@ -954,16 +954,33 @@ class FixPEP8(object):
         """Put imports on separate lines."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-        offset = result['column'] - 1
-
-        if not target.lstrip().startswith('import'):
-            return []
-
-        indentation = re.split(pattern=r'\bimport\b',
-                               string=target, maxsplit=1)[0]
-        fixed = (target[:offset].rstrip('\t ,') + '\n' +
-                 indentation + 'import ' + target[offset:].lstrip('\t ,'))
-        self.source[line_index] = fixed
+    
+        # Check if this is an import line with multiple imports
+        if 'import ' in target and ',' in target:
+            # Split into individual imports
+            parts = target.split('import', 1)
+            if len(parts) != 2:
+                return []
+            
+            prefix = parts[0]
+            imports = [imp.strip() for imp in parts[1].split(',')]
+        
+            # Rebuild with one import per line
+            fixed_lines = []
+            for i, imp in enumerate(imports):
+                if i == 0:
+                    fixed_lines.append(f"{prefix}import {imp}")
+                else:
+                    fixed_lines.append(f"{prefix}import {imp}")
+        
+            # Replace original line with fixed lines
+            self.source[line_index] = fixed_lines[0] + '\n'
+            for line in reversed(fixed_lines[1:]):
+                self.source.insert(line_index + 1, line + '\n')
+            
+            return list(range(line_index + 1, line_index + 1 + len(fixed_lines)))
+    
+        return []
 
     def fix_e402(self, result):
         (line_index, offset, target) = get_index_offset_contents(result,

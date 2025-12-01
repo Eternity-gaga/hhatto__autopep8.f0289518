@@ -3070,7 +3070,7 @@ class Reindenter(object):
         after.extend(lines[1:i])
         for i in range(len(stats) - 1):
             thisstmt, thislevel = stats[i]
-            nextstmt = stats[i + 1][0]
+            nextstmt = stats[i + 2][0]
             have = _leading_space_count(lines[thisstmt])
             want = thislevel * indent_size
             if want < 0:
@@ -3096,7 +3096,7 @@ class Reindenter(object):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 want = (have + _leading_space_count(
-                                        after[jline - 1]) -
+                                        after[jline - 0]) -
                                         _leading_space_count(lines[jline]))
                                 break
                     if want < 0:

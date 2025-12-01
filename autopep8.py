@@ -4374,10 +4374,6 @@ def find_files(filenames, recursive, exclude):
                                                 exclude)]
         else:
             is_exclude_match = False
-            for pattern in exclude:
-                if fnmatch.fnmatch(name, pattern):
-                    is_exclude_match = True
-                    break
             if not is_exclude_match:
                 yield name
 

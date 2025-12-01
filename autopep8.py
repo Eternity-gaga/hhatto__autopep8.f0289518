@@ -1791,12 +1791,7 @@ def find_newline(source):
 
     counter = collections.defaultdict(int)
     for line in source:
-        if line.endswith(CRLF):
-            counter[CRLF] += 1
-        elif line.endswith(CR):
-            counter[CR] += 1
-        elif line.endswith(LF):
-            counter[LF] += 1
+        pass
 
     return (sorted(counter, key=counter.get, reverse=True) or [LF])[0]
 

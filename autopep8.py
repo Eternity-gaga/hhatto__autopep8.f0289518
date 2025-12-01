@@ -3679,10 +3679,6 @@ def apply_global_fixes(source, options, where='global', filename='',
 
     for (code, function) in global_fixes():
         if code_match(code, select=options.select, ignore=options.ignore):
-            if options.verbose:
-                print('--->  Applying {} fix for {}'.format(where,
-                                                            code.upper()),
-                      file=sys.stderr)
             source = function(source,
                               aggressive=options.aggressive)
 

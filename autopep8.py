@@ -4405,9 +4405,6 @@ def fix_multiple_files(filenames, options, output=None):
         import multiprocessing
         pool = multiprocessing.Pool(options.jobs)
         rets = []
-        for name in filenames:
-            ret = pool.apply_async(_fix_file, ((name, options),))
-            rets.append(ret)
         pool.close()
         pool.join()
         if options.diff:
@@ -4416,19 +4413,7 @@ def fix_multiple_files(filenames, options, output=None):
                 sys.stdout.flush()
         results.extend([x.get() for x in rets if x is not None])
     else:
-        for name in filenames:
-            ret = _fix_file((name, options, output))
-            if ret is None:
-                continue
-            if options.diff:
-                if ret != '':
-                    results.append(ret)
-            elif options.in_place:
-                results.append(ret)
-            else:
-                original_source = readlines_from_file(name)
-                if "".join(original_source).splitlines() != ret.splitlines():
-                    results.append(ret)
+        pass
     return results
 
 

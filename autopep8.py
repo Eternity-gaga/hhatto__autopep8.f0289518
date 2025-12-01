@@ -922,7 +922,6 @@ class FixPEP8(object):
         add_delete_linenum = 2 - int(result['info'].split()[-1])
         cnt = 0
         offset = result['line'] - 2
-        modified_lines = []
         if add_delete_linenum < 0:
             # delete cr
             add_delete_linenum = abs(add_delete_linenum)
@@ -933,8 +932,6 @@ class FixPEP8(object):
                     cnt += 1
                 offset -= 1
         else:
-            # add cr
-            cr = '\n'
             # check comment line
             while True:
                 if offset < 0:

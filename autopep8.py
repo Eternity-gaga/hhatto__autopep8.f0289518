@@ -2970,16 +2970,13 @@ def _execute_pep8(pep8_options, source):
 
         def error(self, line_number, offset, text, check):
             """Collect errors."""
-            code = super(QuietReport, self).error(line_number,
-                                                  offset,
-                                                  text,
-                                                  check)
-            if code:
-                self.__full_error_results.append(
-                    {'id': code,
-                     'line': line_number,
-                     'column': offset + 1,
-                     'info': text})
+            code = text.split()[0]
+            self.__full_error_results.append({
+                'id': code,
+                'line': line_number,
+                'column': offset + 1,
+                'info': text,
+            })
 
         def full_error_results(self):
             """Return error results in detail.

@@ -2350,7 +2350,7 @@ class ReformattedLines(object):
             del self._lines[-1]
 
 
-class Atom(object):
+class Atom():
 
     """The smallest unbreakable unit that can be reflowed."""
 

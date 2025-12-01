@@ -1374,16 +1374,11 @@ class FixPEP8(object):
             ts = generate_tokens(one_string_token)
         except (SyntaxError, tokenize.TokenError):
             return
-        if not _is_binary_operator(ts[0][0], one_string_token):
-            return
         # find comment
         comment_index = 0
         found_not_comment_only_line = False
         comment_only_linenum = 0
         for i in range(5):
-            # NOTE: try to parse code in 5 times
-            if (line_index - i) < 0:
-                break
             from_index = line_index - i - 1
             if from_index < 0 or len(self.source) <= from_index:
                 break
@@ -1414,8 +1409,6 @@ class FixPEP8(object):
             for t in tts:
                 if t[0] in (tokenize.NEWLINE, tokenize.NL):
                     newline_count -= 1
-                if newline_count <= 1:
-                    break
                 if tokenize.COMMENT == t[0] and old and old[0] != tokenize.NL:
                     comment_index = old[3][1]
                     break

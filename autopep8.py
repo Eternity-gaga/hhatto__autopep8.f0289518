@@ -542,6 +542,18 @@ class FixPEP8(object):
 
             fixed_methodname = 'fix_' + result['id'].lower()
             if hasattr(self, fixed_methodname):
+                if self.options.verbose >= 3:
+                    print(
+                        "--->  '{}' is not defined.".format(fixed_methodname),
+                        file=sys.stderr)
+
+                    info = result['info'].strip()
+                    print('--->  {}:{}:{}:{}'.format(self.filename,
+                                                     result['line'],
+                                                     result['column'],
+                                                     info),
+                          file=sys.stderr)
+            else:
                 fix = getattr(self, fixed_methodname)
 
                 line_index = result['line'] - 1
@@ -582,18 +594,6 @@ class FixPEP8(object):
                             file=sys.stderr)
                 else:  # We assume one-line fix when None.
                     completed_lines.add(result['line'])
-            else:
-                if self.options.verbose >= 3:
-                    print(
-                        "--->  '{}' is not defined.".format(fixed_methodname),
-                        file=sys.stderr)
-
-                    info = result['info'].strip()
-                    print('--->  {}:{}:{}:{}'.format(self.filename,
-                                                     result['line'],
-                                                     result['column'],
-                                                     info),
-                          file=sys.stderr)
 
     def fix(self):
         """Return a version of the source code with PEP 8 violations fixed."""

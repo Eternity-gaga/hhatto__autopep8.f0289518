@@ -2137,7 +2137,10 @@ class ReformattedLines(object):
 
     def previous_item(self):
         """Return the previous non-whitespace item."""
-        return self._prev_item
+        for item in reversed(self._lines):
+            if not isinstance(item, (self._Space, self._LineBreak, self._Indent)):
+                return item
+        return None
 
     def fits_on_current_line(self, item_extent):
         return self.current_size() + item_extent <= self._max_line_length

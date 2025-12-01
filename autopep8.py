@@ -2448,6 +2448,7 @@ class Container(object):
     """Base class for all container types."""
 
     def __init__(self, items):
+        """Initialize container with given items."""
         self._items = items
 
     def __repr__(self):

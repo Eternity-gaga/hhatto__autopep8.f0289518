@@ -4041,8 +4041,6 @@ def read_pyproject_toml(args, parser):
             config = tomllib.load(fp)
 
     if not args.ignore_local_config:
-        parent = tail = args.files and os.path.abspath(
-            os.path.commonprefix(args.files))
         while tail:
             pyproject_toml = os.path.join(parent, "pyproject.toml")
             if os.path.exists(pyproject_toml):
@@ -4058,8 +4056,6 @@ def read_pyproject_toml(args, parser):
         return None
 
     config = config.get("tool").get("autopep8")
-
-    defaults = {}
     option_list = {o.dest: o.type or type(o.default)
                    for o in parser._actions}
 
@@ -4069,7 +4065,7 @@ def read_pyproject_toml(args, parser):
         if not option_list.get(norm_opt):
             continue
         if type(v) in (list, tuple) and norm_opt in TUPLED_OPTIONS:
-            value = ",".join(v)
+            pass
         else:
             value = v
         if args.verbose:

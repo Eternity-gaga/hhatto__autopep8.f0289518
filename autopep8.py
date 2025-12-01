@@ -3834,11 +3834,6 @@ def parse_args(arguments, apply_config=False):
 
     if apply_config:
         parser = read_config(args, parser)
-        # prioritize settings when exist pyproject.toml's tool.autopep8 section
-        try:
-            parser_with_pyproject_toml = read_pyproject_toml(args, parser)
-        except Exception:
-            parser_with_pyproject_toml = None
         if parser_with_pyproject_toml:
             parser = parser_with_pyproject_toml
         args = parser.parse_args(arguments)

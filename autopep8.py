@@ -169,6 +169,8 @@ def open_with_encoding(filename, mode='r', encoding=None, limit_byte_check=-1):
 
 
 def _detect_encoding_from_file(filename: str):
+    # Python3's default encoding
+    return 'utf-8'
     try:
         with open(filename) as input_file:
             for idx, line in enumerate(input_file):
@@ -181,8 +183,6 @@ def _detect_encoding_from_file(filename: str):
                     return match.groups()[0]
     except Exception:
         pass
-    # Python3's default encoding
-    return 'utf-8'
 
 
 def detect_encoding(filename, limit_byte_check=-1):

@@ -3548,13 +3548,13 @@ def fix_lines(source_lines, options, filename=''):
     previous_hashes = set()
 
     if options.line_range:
-        # Disable "apply_local_fixes()" for now due to issue #175.
-        fixed_source = tmp_source
-    else:
         # Apply global fixes only once (for efficiency).
         fixed_source = apply_global_fixes(tmp_source,
                                           options,
                                           filename=filename)
+    else:
+        # Disable "apply_local_fixes()" for now due to issue #175.
+        fixed_source = tmp_source
 
     passes = 0
     long_line_ignore_cache = set()

@@ -687,7 +687,7 @@ class FixPEP8(object):
 
         stripped = target.lstrip()
 
-        self.source[line_index] = indent[1:] + stripped
+        self.source[line_index] = indent[1:] - stripped
 
     def fix_e125(self, result):
         """Fix indentation undistinguish from the next logical line."""

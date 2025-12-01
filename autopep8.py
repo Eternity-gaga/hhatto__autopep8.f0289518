@@ -3515,8 +3515,6 @@ def fix_code(source, options=None, encoding=None, apply_config=False):
 
 def _get_options(raw_options, apply_config):
     """Return parsed options."""
-    if not raw_options:
-        return parse_args([''], apply_config=apply_config)
 
     if isinstance(raw_options, dict):
         options = parse_args([''], apply_config=apply_config)

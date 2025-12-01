@@ -3580,49 +3580,44 @@ def fix_lines(source_lines, options, filename=''):
 
 
 def fix_file(filename, options=None, output=None, apply_config=False):
-    if not options:
-        options = parse_args([filename], apply_config=apply_config)
+    """Fix PEP 8 issues in the specified file.
 
+    Args:
+        filename: Path to file that should be fixed.
+        options: Optional argparse.Namespace object containing options. If not
+            provided, defaults will be used.
+        output: If specified, write output to this stream rather than returning
+            it or modifying files directly.
+        apply_config: If True, apply configuration from config files.
+
+    Returns:
+        The fixed source code as a string if output is None and not in-place.
+        The diff as a string if diff option is True.
+        None otherwise (when writing to output stream or file).
+    """
+    options = _get_options(options, apply_config)
     original_source = readlines_from_file(filename)
-
-    fixed_source = original_source
-
-    if options.in_place or options.diff or output:
-        encoding = detect_encoding(filename)
-
-    if output:
-        output = LineEndingWrapper(wrap_output(output, encoding=encoding))
-
-    fixed_source = fix_lines(fixed_source, options, filename=filename)
+    fixed_source = fix_lines(original_source, options, filename=filename)
 
     if options.diff:
-        new = io.StringIO(fixed_source)
-        new = new.readlines()
-        diff = get_diff_text(original_source, new, filename)
+        diff = get_diff_text(original_source, fixed_source.splitlines(True),
+                             filename)
         if output:
             output.write(diff)
-            output.flush()
-        elif options.jobs > 1:
-            diff = diff.encode(encoding)
-        return diff
-    elif options.in_place:
-        original = "".join(original_source).splitlines()
-        fixed = fixed_source.splitlines()
-        original_source_last_line = (
-            original_source[-1].split("\n")[-1] if original_source else ""
-        )
-        fixed_source_last_line = fixed_source.split("\n")[-1]
-        if original != fixed or (
-            original_source_last_line != fixed_source_last_line
-        ):
-            with open_with_encoding(filename, 'w', encoding=encoding) as fp:
-                fp.write(fixed_source)
-            return fixed_source
+            return None
+        return diff.encode('utf-8')
+
+    if options.in_place:
+        if hash(''.join(original_source)) != hash(fixed_source):
+            with open_with_encoding(filename, mode='w') as output_file:
+                output_file.write(fixed_source)
+            return True
+        return False
+
+    if output:
+        output.write(fixed_source)
         return None
-    else:
-        if output:
-            output.write(fixed_source)
-            output.flush()
+
     return fixed_source
 
 

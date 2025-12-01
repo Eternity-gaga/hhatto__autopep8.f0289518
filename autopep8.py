@@ -871,11 +871,6 @@ class FixPEP8(object):
                                offset=offset,
                                replacement=' ')
 
-        if fixed == target:
-            return []
-        else:
-            self.source[line_index] = fixed
-
     def fix_e301(self, result):
         """Add missing blank line."""
         cr = '\n'

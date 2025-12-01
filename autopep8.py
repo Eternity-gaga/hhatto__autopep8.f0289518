@@ -850,16 +850,33 @@ class FixPEP8(object):
 
     def fix_e266(self, result):
         """Fix too many block comment hashes."""
-        target = self.source[result['line'] - 1]
-
-        # Leave stylistic outlined blocks alone.
-        if target.strip().endswith('#'):
-            return
-
-        indentation = _get_indentation(target)
-        fixed = indentation + '# ' + target.lstrip('# \t')
-
-        self.source[result['line'] - 1] = fixed
+        line_index = result['line'] - 1
+        target = self.source[line_index]
+    
+        # Find the comment portion of the line
+        comment_start = target.find('#')
+        if comment_start == -1:
+            return []  # Not actually a comment line
+    
+        # Get the indentation and comment text
+        indent = target[:comment_start]
+        comment = target[comment_start:]
+    
+        # Count leading #s
+        hash_count = 0
+        for char in comment:
+            if char == '#':
+                hash_count += 1
+            else:
+                break
+            
+        if hash_count <= 2:
+            return []  # Doesn't need fixing
+        
+        # Replace with standard two #s
+        fixed = indent + '#' * 2 + comment[hash_count:]
+        self.source[line_index] = fixed
+        return [line_index + 1]  # Return modified line number
 
     def fix_e271(self, result):
         """Fix extraneous whitespace around keywords."""

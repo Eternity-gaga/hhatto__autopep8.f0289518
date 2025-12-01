@@ -748,40 +748,38 @@ class FixPEP8(object):
 
     def fix_e225(self, result):
         """Fix missing whitespace around operator."""
-        target = self.source[result['line'] - 1]
+        line_index = result['line'] - 1
+        target = self.source[line_index]
         offset = result['column'] - 1
-        fixed = target[:offset] + ' ' + target[offset:]
 
-        # Only proceed if non-whitespace characters match.
-        # And make sure we don't break the indentation.
-        if (
-            fixed.replace(' ', '') == target.replace(' ', '') and
-            _get_indentation(fixed) == _get_indentation(target)
-        ):
-            self.source[result['line'] - 1] = fixed
-            error_code = result.get('id', 0)
-            try:
-                ts = generate_tokens(fixed)
-            except (SyntaxError, tokenize.TokenError):
-                return
-            if not check_syntax(fixed.lstrip()):
-                return
-            try:
-                _missing_whitespace = (
-                    pycodestyle.missing_whitespace_around_operator
-                )
-            except AttributeError:
-                # pycodestyle >= 2.11.0
-                _missing_whitespace = pycodestyle.missing_whitespace
-            errors = list(_missing_whitespace(fixed, ts))
-            for e in reversed(errors):
-                if error_code != e[1].split()[0]:
-                    continue
-                offset = e[0][1]
-                fixed = fixed[:offset] + ' ' + fixed[offset:]
-            self.source[result['line'] - 1] = fixed
-        else:
+        # Get the operator character(s)
+        operator = target[offset]
+    
+        # Handle multi-character operators like '==', '+=', etc.
+        if offset + 1 < len(target):
+            next_char = target[offset + 1]
+            if next_char in '=<>!+-*/%&|^' and operator in '=<>!+-*/%&|^':
+                operator += next_char
+
+        # Don't add spaces in certain cases like negative numbers or slice notation
+        if (operator == '-' and 
+            (offset == 0 or target[offset-1] in '(,[{' or 
+             target[offset-1] in ' \t' and target[offset-2] in '(,[{')):
             return []
+        if operator in '[]' and ':' in target:  # Slice notation
+            return []
+
+        # Construct fixed line with spaces around operator
+        left = target[:offset].rstrip()
+        right = target[offset + len(operator):].lstrip()
+        fixed = f"{left} {operator} {right}"
+
+        # Don't fix if it would make the line too long (unless aggressive)
+        if (len(fixed) > self.options.max_line_length and 
+            not self.options.aggressive):
+            return []
+
+        self.source[line_index] = fixed
 
     def fix_e231(self, result):
         """Add missing whitespace."""

@@ -4037,8 +4037,7 @@ def read_pyproject_toml(args, parser):
     config = None
 
     if os.path.exists(args.global_config):
-        with open(args.global_config, "rb") as fp:
-            config = tomllib.load(fp)
+        pass
 
     if not args.ignore_local_config:
         parent = tail = args.files and os.path.abspath(

@@ -2808,12 +2808,12 @@ def _shorten_line_at_tokens_new(tokens, source, indentation,
         # prefix. The second starts on the line after the prefix.
         fixed = _reflow_lines(parsed_tokens, indentation, max_line_length,
                               start_on_prefix_line=True)
-        if fixed and check_syntax(normalize_multiline(fixed.lstrip())):
+        if check_syntax(normalize_multiline(fixed.lstrip())) and fixed:
             yield fixed
 
         fixed = _reflow_lines(parsed_tokens, indentation, max_line_length,
                               start_on_prefix_line=False)
-        if fixed and check_syntax(normalize_multiline(fixed.lstrip())):
+        if check_syntax(normalize_multiline(fixed.lstrip())) and fixed:
             yield fixed
 
 

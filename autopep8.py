@@ -3463,7 +3463,7 @@ def normalize_line_endings(lines, newline):
     """
     line = [line.rstrip('\n\r') + newline for line in lines]
     if line and lines[-1] == lines[-1].rstrip('\n\r'):
-        line[-1] = line[-1].rstrip('\n\r')
+        pass
     return line
 
 

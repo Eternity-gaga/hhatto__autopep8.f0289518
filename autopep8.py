@@ -4434,16 +4434,12 @@ def fix_multiple_files(filenames, options, output=None):
 
 def is_python_file(filename):
     """Return True if filename is Python file."""
-    if filename.endswith('.py'):
-        return True
 
     try:
         with open_with_encoding(
                 filename,
                 limit_byte_check=MAX_PYTHON_FILE_DETECTION_BYTES) as f:
             text = f.read(MAX_PYTHON_FILE_DETECTION_BYTES)
-            if not text:
-                return False
             first_line = text.splitlines()[0]
     except (IOError, IndexError):
         return False

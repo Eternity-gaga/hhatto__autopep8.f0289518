@@ -2014,12 +2014,12 @@ class ReformattedLines(object):
         def __init__(self, indent_amt):
             self._indent_amt = indent_amt
 
-        def emit(self):
-            return ' ' * self._indent_amt
-
         @property
         def size(self):
             return self._indent_amt
+
+        def emit(self):
+            return ' ' * self._indent_amt
 
     class _Space(object):
 
@@ -2043,6 +2043,42 @@ class ReformattedLines(object):
         def size(self):
             return 0
 
+    def _add_container(self, container, indent_amt, break_after_open_bracket):
+        actual_indent = indent_amt + 1
+
+        if (
+            str(self._prev_item) != '=' and
+            not self.line_empty() and
+            not self.fits_on_current_line(
+                container.size + self._bracket_depth + 2)
+        ):
+
+            if str(container)[0] == '(' and self._prev_item.is_name:
+                # Don't split before the opening bracket of a call.
+                break_after_open_bracket = True
+                actual_indent = indent_amt + 4
+            elif (
+                break_after_open_bracket or
+                str(self._prev_item) not in '([{'
+            ):
+                # If the container doesn't fit on the current line and the
+                # current line isn't empty, place the container on the next
+                # line.
+                self._lines.append(self._LineBreak())
+                self._lines.append(self._Indent(indent_amt))
+                break_after_open_bracket = False
+        else:
+            actual_indent = self.current_size() + 1
+            break_after_open_bracket = False
+
+        if isinstance(container, (ListComprehension, IfExpression)):
+            actual_indent = indent_amt
+
+        # Increase the continued indentation only if recursing on a
+        # container.
+        container.reflow(self, ' ' * actual_indent,
+                         break_after_open_bracket=break_after_open_bracket)
+
     def __init__(self, max_line_length):
         self._max_line_length = max_line_length
         self._lines = []
@@ -2050,112 +2086,6 @@ class ReformattedLines(object):
         self._prev_item = None
         self._prev_prev_item = None
         self._in_fstring = False
-
-    def __repr__(self):
-        return self.emit()
-
-    ###########################################################################
-    # Public Methods
-
-    def add(self, obj, indent_amt, break_after_open_bracket):
-        if isinstance(obj, Atom):
-            self._add_item(obj, indent_amt)
-            return
-
-        self._add_container(obj, indent_amt, break_after_open_bracket)
-
-    def add_comment(self, item):
-        num_spaces = 2
-        if len(self._lines) > 1:
-            if isinstance(self._lines[-1], self._Space):
-                num_spaces -= 1
-            if len(self._lines) > 2:
-                if isinstance(self._lines[-2], self._Space):
-                    num_spaces -= 1
-
-        while num_spaces > 0:
-            self._lines.append(self._Space())
-            num_spaces -= 1
-        self._lines.append(item)
-
-    def add_indent(self, indent_amt):
-        self._lines.append(self._Indent(indent_amt))
-
-    def add_line_break(self, indent):
-        self._lines.append(self._LineBreak())
-        self.add_indent(len(indent))
-
-    def add_line_break_at(self, index, indent_amt):
-        self._lines.insert(index, self._LineBreak())
-        self._lines.insert(index + 1, self._Indent(indent_amt))
-
-    def add_space_if_needed(self, curr_text, equal=False):
-        if (
-            not self._lines or isinstance(
-                self._lines[-1], (self._LineBreak, self._Indent, self._Space))
-        ):
-            return
-
-        prev_text = str(self._prev_item)
-        prev_prev_text = (
-            str(self._prev_prev_item) if self._prev_prev_item else '')
-
-        if (
-            # The previous item was a keyword or identifier and the current
-            # item isn't an operator that doesn't require a space.
-            ((self._prev_item.is_keyword or self._prev_item.is_string or
-              self._prev_item.is_name or self._prev_item.is_number) and
-             (curr_text[0] not in '([{.,:}])' or
-              (curr_text[0] == '=' and equal))) or
-
-            # Don't place spaces around a '.', unless it's in an 'import'
-            # statement.
-            ((prev_prev_text != 'from' and prev_text[-1] != '.' and
-              curr_text != 'import') and
-
-             # Don't place a space before a colon.
-             curr_text[0] != ':' and
-
-             # Don't split up ending brackets by spaces.
-             ((prev_text[-1] in '}])' and curr_text[0] not in '.,}])') or
-
-              # Put a space after a colon or comma.
-              prev_text[-1] in ':,' or
-
-              # Put space around '=' if asked to.
-              (equal and prev_text == '=') or
-
-              # Put spaces around non-unary arithmetic operators.
-              ((self._prev_prev_item and
-                (prev_text not in '+-' and
-                 (self._prev_prev_item.is_name or
-                  self._prev_prev_item.is_number or
-                  self._prev_prev_item.is_string)) and
-                prev_text in ('+', '-', '%', '*', '/', '//', '**', 'in')))))
-        ):
-            self._lines.append(self._Space())
-
-    def previous_item(self):
-        """Return the previous non-whitespace item."""
-        return self._prev_item
-
-    def fits_on_current_line(self, item_extent):
-        return self.current_size() + item_extent <= self._max_line_length
-
-    def current_size(self):
-        """The size of the current line minus the indentation."""
-        size = 0
-        for item in reversed(self._lines):
-            size += item.size
-            if isinstance(item, self._LineBreak):
-                break
-
-        return size
-
-    def line_empty(self):
-        return (self._lines and
-                isinstance(self._lines[-1],
-                           (self._LineBreak, self._Indent)))
 
     def emit(self):
         string = ''
@@ -2165,6 +2095,51 @@ class ReformattedLines(object):
             string += item.emit()
 
         return string.rstrip() + '\n'
+
+    def __repr__(self):
+        return self.emit()
+
+    def _delete_whitespace(self):
+        """Delete all whitespace from the end of the line."""
+        while isinstance(self._lines[-1], (self._Space, self._LineBreak,
+                                           self._Indent)):
+            del self._lines[-1]
+
+    def previous_item(self):
+        """Return the previous non-whitespace item."""
+        return self._prev_item
+
+    def _split_after_delimiter(self, item, indent_amt):
+        """Split the line only after a delimiter."""
+        self._delete_whitespace()
+
+        if self.fits_on_current_line(item.size):
+            return
+
+        last_space = None
+        for current_item in reversed(self._lines):
+            if (
+                last_space and
+                (not isinstance(current_item, Atom) or
+                 not current_item.is_colon)
+            ):
+                break
+            else:
+                last_space = None
+            if isinstance(current_item, self._Space):
+                last_space = current_item
+            if isinstance(current_item, (self._LineBreak, self._Indent)):
+                return
+
+        if not last_space:
+            return
+
+        self.add_line_break_at(self._lines.index(last_space), indent_amt)
+
+    def line_empty(self):
+        return (self._lines and
+                isinstance(self._lines[-1],
+                           (self._LineBreak, self._Indent)))
 
     ###########################################################################
     # Private Methods
@@ -2215,41 +2190,111 @@ class ReformattedLines(object):
             self._bracket_depth -= 1
             assert self._bracket_depth >= 0
 
-    def _add_container(self, container, indent_amt, break_after_open_bracket):
-        actual_indent = indent_amt + 1
+    def fits_on_current_line(self, item_extent):
+        return self.current_size() + item_extent <= self._max_line_length
+
+    def add_comment(self, item):
+        num_spaces = 2
+        if len(self._lines) > 1:
+            if isinstance(self._lines[-1], self._Space):
+                num_spaces -= 1
+            if len(self._lines) > 2:
+                if isinstance(self._lines[-2], self._Space):
+                    num_spaces -= 1
+
+        while num_spaces > 0:
+            self._lines.append(self._Space())
+            num_spaces -= 1
+        self._lines.append(item)
+
+    def add_space_if_needed(self, curr_text, equal=False):
+        if (
+            not self._lines or isinstance(
+                self._lines[-1], (self._LineBreak, self._Indent, self._Space))
+        ):
+            return
+
+        prev_text = str(self._prev_item)
+        prev_prev_text = (
+            str(self._prev_prev_item) if self._prev_prev_item else '')
 
         if (
-            str(self._prev_item) != '=' and
-            not self.line_empty() and
-            not self.fits_on_current_line(
-                container.size + self._bracket_depth + 2)
+            # The previous item was a keyword or identifier and the current
+            # item isn't an operator that doesn't require a space.
+            ((self._prev_item.is_keyword or self._prev_item.is_string or
+              self._prev_item.is_name or self._prev_item.is_number) and
+             (curr_text[0] not in '([{.,:}])' or
+              (curr_text[0] == '=' and equal))) or
+
+            # Don't place spaces around a '.', unless it's in an 'import'
+            # statement.
+            ((prev_prev_text != 'from' and prev_text[-1] != '.' and
+              curr_text != 'import') and
+
+             # Don't place a space before a colon.
+             curr_text[0] != ':' and
+
+             # Don't split up ending brackets by spaces.
+             ((prev_text[-1] in '}])' and curr_text[0] not in '.,}])') or
+
+              # Put a space after a colon or comma.
+              prev_text[-1] in ':,' or
+
+              # Put space around '=' if asked to.
+              (equal and prev_text == '=') or
+
+              # Put spaces around non-unary arithmetic operators.
+              ((self._prev_prev_item and
+                (prev_text not in '+-' and
+                 (self._prev_prev_item.is_name or
+                  self._prev_prev_item.is_number or
+                  self._prev_prev_item.is_string)) and
+                prev_text in ('+', '-', '%', '*', '/', '//', '**', 'in')))))
         ):
+            self._lines.append(self._Space())
 
-            if str(container)[0] == '(' and self._prev_item.is_name:
-                # Don't split before the opening bracket of a call.
-                break_after_open_bracket = True
-                actual_indent = indent_amt + 4
-            elif (
-                break_after_open_bracket or
-                str(self._prev_item) not in '([{'
-            ):
-                # If the container doesn't fit on the current line and the
-                # current line isn't empty, place the container on the next
-                # line.
-                self._lines.append(self._LineBreak())
-                self._lines.append(self._Indent(indent_amt))
-                break_after_open_bracket = False
-        else:
-            actual_indent = self.current_size() + 1
-            break_after_open_bracket = False
+    def add_line_break(self, indent):
+        self._lines.append(self._LineBreak())
+        self.add_indent(len(indent))
 
-        if isinstance(container, (ListComprehension, IfExpression)):
-            actual_indent = indent_amt
+    def _enforce_space(self, item):
+        """Enforce a space in certain situations.
 
-        # Increase the continued indentation only if recursing on a
-        # container.
-        container.reflow(self, ' ' * actual_indent,
-                         break_after_open_bracket=break_after_open_bracket)
+        There are cases where we will want a space where normally we
+        wouldn't put one. This just enforces the addition of a space.
+
+        """
+        if isinstance(self._lines[-1],
+                      (self._Space, self._LineBreak, self._Indent)):
+            return
+
+        if not self._prev_item:
+            return
+
+        item_text = str(item)
+        prev_text = str(self._prev_item)
+
+        # Prefer a space around a '.' in an import statement, and between the
+        # 'import' and '('.
+        if (
+            (item_text == '.' and prev_text == 'from') or
+            (item_text == 'import' and prev_text == '.') or
+            (item_text == '(' and prev_text == 'import')
+        ):
+            self._lines.append(self._Space())
+
+    def current_size(self):
+        """The size of the current line minus the indentation."""
+        size = 0
+        for item in reversed(self._lines):
+            size += item.size
+            if isinstance(item, self._LineBreak):
+                break
+
+        return size
+
+    def add_indent(self, indent_amt):
+        self._lines.append(self._Indent(indent_amt))
 
     def _prevent_default_initializer_splitting(self, item, indent_amt):
         """Prevent splitting between a default initializer.
@@ -2290,64 +2335,19 @@ class ReformattedLines(object):
         self.add_line_break_at(self._lines.index(self._prev_prev_item),
                                indent_amt)
 
-    def _split_after_delimiter(self, item, indent_amt):
-        """Split the line only after a delimiter."""
-        self._delete_whitespace()
+    ###########################################################################
+    # Public Methods
 
-        if self.fits_on_current_line(item.size):
+    def add(self, obj, indent_amt, break_after_open_bracket):
+        if isinstance(obj, Atom):
+            self._add_item(obj, indent_amt)
             return
 
-        last_space = None
-        for current_item in reversed(self._lines):
-            if (
-                last_space and
-                (not isinstance(current_item, Atom) or
-                 not current_item.is_colon)
-            ):
-                break
-            else:
-                last_space = None
-            if isinstance(current_item, self._Space):
-                last_space = current_item
-            if isinstance(current_item, (self._LineBreak, self._Indent)):
-                return
+        self._add_container(obj, indent_amt, break_after_open_bracket)
 
-        if not last_space:
-            return
-
-        self.add_line_break_at(self._lines.index(last_space), indent_amt)
-
-    def _enforce_space(self, item):
-        """Enforce a space in certain situations.
-
-        There are cases where we will want a space where normally we
-        wouldn't put one. This just enforces the addition of a space.
-
-        """
-        if isinstance(self._lines[-1],
-                      (self._Space, self._LineBreak, self._Indent)):
-            return
-
-        if not self._prev_item:
-            return
-
-        item_text = str(item)
-        prev_text = str(self._prev_item)
-
-        # Prefer a space around a '.' in an import statement, and between the
-        # 'import' and '('.
-        if (
-            (item_text == '.' and prev_text == 'from') or
-            (item_text == 'import' and prev_text == '.') or
-            (item_text == '(' and prev_text == 'import')
-        ):
-            self._lines.append(self._Space())
-
-    def _delete_whitespace(self):
-        """Delete all whitespace from the end of the line."""
-        while isinstance(self._lines[-1], (self._Space, self._LineBreak,
-                                           self._Indent)):
-            del self._lines[-1]
+    def add_line_break_at(self, index, indent_amt):
+        self._lines.insert(index, self._LineBreak())
+        self._lines.insert(index + 1, self._Indent(indent_amt))
 
 
 class Atom(object):

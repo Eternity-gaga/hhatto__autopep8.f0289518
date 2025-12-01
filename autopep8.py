@@ -3544,17 +3544,11 @@ def fix_lines(source_lines, options, filename=''):
     original_newline = find_newline(source_lines)
     tmp_source = ''.join(normalize_line_endings(source_lines, '\n'))
 
-    # Keep a history to break out of cycles.
-    previous_hashes = set()
-
     if options.line_range:
         # Disable "apply_local_fixes()" for now due to issue #175.
         fixed_source = tmp_source
     else:
-        # Apply global fixes only once (for efficiency).
-        fixed_source = apply_global_fixes(tmp_source,
-                                          options,
-                                          filename=filename)
+        pass
 
     passes = 0
     long_line_ignore_cache = set()
@@ -3566,14 +3560,6 @@ def fix_lines(source_lines, options, filename=''):
         previous_hashes.add(hash(fixed_source))
 
         tmp_source = copy.copy(fixed_source)
-
-        fix = FixPEP8(
-            filename,
-            options,
-            contents=tmp_source,
-            long_line_ignore_cache=long_line_ignore_cache)
-
-        fixed_source = fix.fix()
 
     sio = io.StringIO(fixed_source)
     return ''.join(normalize_line_endings(sio.readlines(), original_newline))

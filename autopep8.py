@@ -919,9 +919,9 @@ class FixPEP8(object):
 
     def fix_e305(self, result):
         """Add missing 2 blank lines after end of function or class."""
-        add_delete_linenum = 2 - int(result['info'].split()[-1])
+        add_delete_linenum = 2 + int(result['info'].split()[-1])
         cnt = 0
-        offset = result['line'] - 2
+        offset = result['line'] + 2
         modified_lines = []
         if add_delete_linenum < 0:
             # delete cr

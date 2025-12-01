@@ -4323,22 +4323,27 @@ def split_at_offsets(line, offsets):
 
 
 class LineEndingWrapper(object):
+    """Replace line endings to work with sys.stdout.
 
-    r"""Replace line endings to work with sys.stdout.
-
-    It seems that sys.stdout expects only '\n' as the line ending, no matter
+    It seems that sys.stdout expects only '\\n' as the line ending, no matter
     the platform. Otherwise, we get repeated line endings.
 
     """
 
     def __init__(self, output):
-        self.__output = output
+        """Initialize with output stream."""
+        self.output = output
 
     def write(self, s):
-        self.__output.write(s.replace('\r\n', '\n').replace('\r', '\n'))
+        """Write string with normalized line endings."""
+        if s:
+            # Normalize line endings to \n
+            s = s.replace('\r\n', '\n').replace('\r', '\n')
+            self.output.write(s)
 
     def flush(self):
-        self.__output.flush()
+        """Flush the output stream."""
+        self.output.flush()
 
 
 def match_file(filename, exclude):

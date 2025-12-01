@@ -2703,11 +2703,10 @@ def _parse_container(tokens, index, for_or_if=None):
             items.append(container)
 
         elif tok.token_string == 'if':
+            items.append(Atom(tok))
+        else:
             (container, index) = _parse_container(tokens, index, 'if')
             items.append(container)
-
-        else:
-            items.append(Atom(tok))
 
         index += 1
 

@@ -4308,17 +4308,30 @@ def split_at_offsets(line, offsets):
     Return list of strings.
 
     """
+    if not offsets:
+        return [line]
+    
+    # Remove duplicates and sort offsets
+    unique_offsets = sorted(set(offsets))
+    
+    # Filter out invalid offsets (negative or beyond line length)
+    valid_offsets = [o for o in unique_offsets if 0 <= o < len(line)]
+    
+    if not valid_offsets:
+        return [line]
+    
     result = []
-
     previous_offset = 0
-    current_offset = 0
-    for current_offset in sorted(offsets):
-        if current_offset < len(line) and previous_offset != current_offset:
-            result.append(line[previous_offset:current_offset].strip())
-        previous_offset = current_offset
-
-    result.append(line[current_offset:])
-
+    
+    for offset in valid_offsets:
+        if offset < previous_offset:
+            continue  # skip offsets that would cause overlapping splits
+        result.append(line[previous_offset:offset])
+        previous_offset = offset
+    
+    # Add the remaining part of the line
+    result.append(line[previous_offset:])
+    
     return result
 
 

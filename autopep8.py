@@ -1826,21 +1826,25 @@ def _get_indentation(line):
 def get_diff_text(old, new, filename):
     """Return text of unified diff between old and new."""
     newline = '\n'
+    if old and not old[0].endswith('\n'):
+        newline = ''
+    
     diff = difflib.unified_diff(
-        old, new,
-        'original/' + filename,
-        'fixed/' + filename,
-        lineterm=newline)
-
-    text = ''
-    for line in diff:
-        text += line
-
-        # Work around missing newline (http://bugs.python.org/issue2142).
-        if text and not line.endswith(newline):
-            text += newline + r'\ No newline at end of file' + newline
-
-    return text
+        old,
+        new,
+        fromfile=filename,
+        tofile=filename,
+        lineterm=newline
+    )
+    
+    # Skip the header lines that don't contain any diff
+    try:
+        next(diff)
+        next(diff)
+    except StopIteration:
+        pass
+    
+    return ''.join(diff)
 
 
 def _priority_key(pep8_result):

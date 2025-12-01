@@ -59,34 +59,28 @@ def check(source):
 
 
 def main():
+    """Update example in readme."""
     readme_path = 'README.rst'
-    before_key = 'Before running autopep8.\n\n.. code-block:: python'
-    after_key = 'After running autopep8.\n\n.. code-block:: python'
-    options_key = 'Options::'
+    before_key = '.. code-block:: python\n'
+    after_key = '\n.. code-block:: bash\n'
+    options_key = '.. code-block:: bash\n'
+    end_key = '\n\n'
 
-    (top, before, bottom) = split_readme(readme_path,
-                                         before_key=before_key,
-                                         after_key=after_key,
-                                         options_key=options_key,
-                                         end_key='Features\n========')
+    top, before, bottom = split_readme(
+        readme_path, before_key, after_key, options_key, end_key)
 
-    input_code = textwrap.dedent(before)
+    formatted = autopep8.fix_code(before, options={'aggressive': 2})
+    check(formatted)
 
-    output_code = autopep8.fix_code(
-        input_code,
-        options={'aggressive': 2})
-
-    check(output_code)
-
-    new_readme = '\n\n'.join([
-        top,
-        before_key, before,
-        after_key, indent(output_code).rstrip(),
-        options_key, indent(help_message()),
-        bottom])
-
-    with open(readme_path, 'w') as output_file:
-        output_file.write(new_readme)
+    with open(readme_path, 'w') as readme_file:
+        readme_file.write('\n'.join([
+            top,
+            before_key,
+            indent(formatted),
+            after_key,
+            indent(help_message()),
+            bottom
+        ]))
 
 
 if __name__ == '__main__':

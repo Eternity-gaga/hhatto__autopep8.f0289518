@@ -1384,7 +1384,7 @@ class FixPEP8(object):
             # NOTE: try to parse code in 5 times
             if (line_index - i) < 0:
                 break
-            from_index = line_index - i - 1
+            from_index = line_index - 1
             if from_index < 0 or len(self.source) <= from_index:
                 break
             to_index = line_index + 1

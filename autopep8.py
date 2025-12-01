@@ -1091,54 +1091,22 @@ class FixPEP8(object):
 
     def fix_e702(self, result, logical):
         """Put semicolon-separated compound statement on separate lines."""
-        if not logical:
-            return []  # pragma: no cover
-        logical_lines = logical[2]
-
-        # Avoid applying this when indented.
-        # https://docs.python.org/reference/compound_stmts.html
-        for line in logical_lines:
-            if (
-                result['id'] == 'E702'
-                and ':' in line
-                and pycodestyle.STARTSWITH_INDENT_STATEMENT_REGEX.match(line)
-            ):
-                if self.options.verbose:
-                    print(
-                        '---> avoid fixing {error} with '
-                        'other compound statements'.format(error=result['id']),
-                        file=sys.stderr
-                    )
-                return []
-
         line_index = result['line'] - 1
         target = self.source[line_index]
 
-        if target.rstrip().endswith('\\'):
-            # Normalize '1; \\\n2' into '1; 2'.
-            self.source[line_index] = target.rstrip('\n \r\t\\')
-            self.source[line_index + 1] = self.source[line_index + 1].lstrip()
-            return [line_index + 1, line_index + 2]
+        # Split at semicolons, preserving indentation
+        indent = _get_indentation(target)
+        statements = [s.strip() for s in target.split(';') if s.strip()]
 
-        if target.rstrip().endswith(';'):
-            self.source[line_index] = target.rstrip('\n \r\t;') + '\n'
-            return [line_index + 1]
+        if len(statements) <= 1:
+            return []  # No semicolons to split
 
-        offset = result['column'] - 1
-        first = target[:offset].rstrip(';').rstrip()
-        second = (_get_indentation(logical_lines[0]) +
-                  target[offset:].lstrip(';').lstrip())
+        # Rebuild with each statement on its own line
+        fixed = '\n'.join([indent + s for s in statements]) + '\n'
 
-        # Find inline comment.
-        inline_comment = None
-        if target[offset:].lstrip(';').lstrip()[:2] == '# ':
-            inline_comment = target[offset:].lstrip(';')
-
-        if inline_comment:
-            self.source[line_index] = first + inline_comment
-        else:
-            self.source[line_index] = first + '\n' + second
-        return [line_index + 1]
+        # Update source and return modified line numbers
+        self.source[line_index] = fixed
+        return list(range(result['line'], result['line'] + len(statements)))
 
     def fix_e704(self, result):
         """Fix multiple statements on one line def"""

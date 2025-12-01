@@ -680,14 +680,13 @@ class FixPEP8(object):
         """Fix over-indented."""
         line_index = result['line'] - 1
         target = self.source[line_index]
-
-        indent = _get_indentation(target)
-        if indent == '\t':
-            return []
-
+    
+        # Get the expected indentation level from the error message
+        num_indent_spaces = int(result['info'].split()[1])
+    
+        # Remove excess indentation while preserving the content
         stripped = target.lstrip()
-
-        self.source[line_index] = indent[1:] + stripped
+        self.source[line_index] = ' ' * num_indent_spaces + stripped
 
     def fix_e125(self, result):
         """Fix indentation undistinguish from the next logical line."""

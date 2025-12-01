@@ -3957,23 +3957,35 @@ def parse_args(arguments, apply_config=False):
 
 
 def _get_normalize_options(args, config, section, option_list):
-    for (k, v) in config.items(section):
-        norm_opt = k.lstrip('-').replace('-', '_')
-        if not option_list.get(norm_opt):
+    """Normalize options from config file sections into consistent format.
+    
+    Args:
+        args: The command line arguments
+        config: ConfigParser object containing the config file
+        section: The section name in the config file
+        option_list: Dictionary mapping option names to their types
+        
+    Yields:
+        Tuples of (normalized_option_name, original_option_name, value)
+    """
+    for opt in config.options(section):
+        if opt == 'ignore' or opt == 'select':
+            # These options are handled specially
             continue
-        opt_type = option_list[norm_opt]
-        if opt_type is int:
-            if v.strip() == "auto":
-                # skip to special case
-                if args.verbose:
-                    print(f"ignore config: {k}={v}")
-                continue
-            value = config.getint(section, k)
-        elif opt_type is bool:
-            value = config.getboolean(section, k)
-        else:
-            value = config.get(section, k)
-        yield norm_opt, k, value
+
+        norm_opt = opt.replace('-', '_')
+        if norm_opt not in option_list:
+            continue
+
+        value = config.get(section, opt)
+        if option_list[norm_opt] == bool:
+            value = config.getboolean(section, opt)
+        elif option_list[norm_opt] == int:
+            value = config.getint(section, opt)
+        elif option_list[norm_opt] == list:
+            value = [item.strip() for item in value.split(',')]
+
+        yield (norm_opt, opt, value)
 
 
 def read_config(args, parser):

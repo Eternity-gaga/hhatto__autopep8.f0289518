@@ -3444,14 +3444,6 @@ def shorten_comment(line, max_line_length, last_comment=False):
     ):
         # Trim comments that end with things like ---------
         return line[:max_line_length] + '\n'
-    elif last_comment and re.match(r'\s*#+\s*\w+', line):
-        split_lines = textwrap.wrap(line.lstrip(' \t#'),
-                                    initial_indent=indentation,
-                                    subsequent_indent=indentation,
-                                    width=max_line_length,
-                                    break_long_words=False,
-                                    break_on_hyphens=False)
-        return '\n'.join(split_lines) + '\n'
 
     return line + '\n'
 

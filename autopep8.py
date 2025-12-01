@@ -2354,14 +2354,34 @@ class Atom(object):
 
     """The smallest unbreakable unit that can be reflowed."""
 
+    @property
+    def is_colon(self):
+        return self._atom.token_string == ':'
+
+    @property
+    def is_name(self):
+        return self._atom.token_type == tokenize.NAME
+
     def __init__(self, atom):
         self._atom = atom
 
-    def __repr__(self):
-        return self._atom.token_string
+    @property
+    def is_string(self):
+        return self._atom.token_type == tokenize.STRING
 
-    def __len__(self):
-        return self.size
+    @property
+    def is_comma(self):
+        return self._atom.token_string == ','
+
+    @property
+    def size(self):
+        return len(self._atom.token_string)
+
+    @property
+    def is_fstring_start(self):
+        if not IS_SUPPORT_TOKEN_FSTRING:
+            return False
+        return self._atom.token_type == tokenize.FSTRING_START
 
     def reflow(
         self, reflowed_lines, continued_indent, extent,
@@ -2399,23 +2419,6 @@ class Atom(object):
         reflowed_lines.add(self, len(continued_indent),
                            break_after_open_bracket)
 
-    def emit(self):
-        return self.__repr__()
-
-    @property
-    def is_keyword(self):
-        return keyword.iskeyword(self._atom.token_string)
-
-    @property
-    def is_string(self):
-        return self._atom.token_type == tokenize.STRING
-
-    @property
-    def is_fstring_start(self):
-        if not IS_SUPPORT_TOKEN_FSTRING:
-            return False
-        return self._atom.token_type == tokenize.FSTRING_START
-
     @property
     def is_fstring_end(self):
         if not IS_SUPPORT_TOKEN_FSTRING:
@@ -2423,24 +2426,21 @@ class Atom(object):
         return self._atom.token_type == tokenize.FSTRING_END
 
     @property
-    def is_name(self):
-        return self._atom.token_type == tokenize.NAME
+    def is_keyword(self):
+        return keyword.iskeyword(self._atom.token_string)
+
+    def emit(self):
+        return self.__repr__()
+
+    def __len__(self):
+        return self.size
 
     @property
     def is_number(self):
         return self._atom.token_type == tokenize.NUMBER
 
-    @property
-    def is_comma(self):
-        return self._atom.token_string == ','
-
-    @property
-    def is_colon(self):
-        return self._atom.token_string == ':'
-
-    @property
-    def size(self):
-        return len(self._atom.token_string)
+    def __repr__(self):
+        return self._atom.token_string
 
 
 class Container(object):

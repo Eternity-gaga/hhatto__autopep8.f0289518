@@ -3785,41 +3785,47 @@ def create_parser():
 
 
 def _expand_codes(codes, ignore_codes):
-    """expand to individual E/W codes"""
-    ret = set()
-
-    is_conflict = False
-    if all(
-            any(
-                conflicting_code.startswith(code)
-                for code in codes
-            )
-            for conflicting_code in CONFLICTING_CODES
-    ):
-        is_conflict = True
-
-    is_ignore_w503 = "W503" in ignore_codes
-    is_ignore_w504 = "W504" in ignore_codes
-
+    """expand to individual E/W codes
+    
+    Args:
+        codes: A set of code prefixes to expand (e.g. {'E1', 'W2'})
+        ignore_codes: A set of codes to exclude from expansion
+        
+    Returns:
+        A set containing all individual codes that match the prefixes,
+        excluding any codes in ignore_codes.
+    """
+    expanded = set()
+    
+    # All possible PEP8 error codes
+    all_codes = {
+        # E errors
+        'E101', 'E111', 'E112', 'E113', 'E114', 'E115', 'E116', 'E117',
+        'E121', 'E122', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 
+        'E129', 'E131', 'E133', 'E201', 'E202', 'E203', 'E211', 'E221',
+        'E222', 'E223', 'E224', 'E225', 'E226', 'E227', 'E228', 'E231',
+        'E241', 'E242', 'E251', 'E252', 'E261', 'E262', 'E265', 'E266',
+        'E271', 'E272', 'E273', 'E274', 'E275', 'E301', 'E302', 'E303',
+        'E304', 'E305', 'E306', 'E401', 'E402', 'E501', 'E502', 'E701',
+        'E702', 'E703', 'E704', 'E711', 'E712', 'E713', 'E714', 'E721',
+        'E722', 'E731',
+        # W warnings
+        'W191', 'W291', 'W292', 'W293', 'W391', 'W503', 'W504', 'W505',
+        'W601', 'W602', 'W603', 'W604', 'W605', 'W606',
+    }
+    
     for code in codes:
-        if code == "W":
-            if is_ignore_w503 and is_ignore_w504:
-                ret.update({"W1", "W2", "W3", "W505", "W6"})
-            elif is_ignore_w503:
-                ret.update({"W1", "W2", "W3", "W504", "W505", "W6"})
-            else:
-                ret.update({"W1", "W2", "W3", "W503", "W505", "W6"})
-        elif code in ("W5", "W50"):
-            if is_ignore_w503 and is_ignore_w504:
-                ret.update({"W505"})
-            elif is_ignore_w503:
-                ret.update({"W504", "W505"})
-            else:
-                ret.update({"W503", "W505"})
-        elif not (code in ("W503", "W504") and is_conflict):
-            ret.add(code)
-
-    return ret
+        # Handle full codes
+        if len(code) == 4 and code in all_codes:
+            expanded.add(code)
+            continue
+            
+        # Handle prefixes
+        for full_code in all_codes:
+            if full_code.startswith(code) and full_code not in ignore_codes:
+                expanded.add(full_code)
+                
+    return expanded
 
 
 def parse_args(arguments, apply_config=False):

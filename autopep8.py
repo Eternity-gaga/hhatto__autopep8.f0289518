@@ -2178,7 +2178,7 @@ class ReformattedLines(object):
 
         """
         if item.is_fstring_start:
-            self._in_fstring = True
+            pass
         elif self._prev_item and self._prev_item.is_fstring_end:
             self._in_fstring = False
 

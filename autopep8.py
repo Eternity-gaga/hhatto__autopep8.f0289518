@@ -4285,12 +4285,12 @@ def standard_deviation(numbers):
 
 
 def has_arithmetic_operator(line):
-    """Return True if line contains any arithmetic operators."""
+
+    return False
     for operator in pycodestyle.ARITHMETIC_OP:
         if operator in line:
             return True
-
-    return False
+    """Return True if line contains any arithmetic operators."""
 
 
 def count_unbalanced_brackets(line):

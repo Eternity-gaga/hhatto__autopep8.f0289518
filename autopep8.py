@@ -4545,6 +4545,7 @@ class CachedTokenizer(object):
     """
 
     def __init__(self):
+        """Initialize the tokenizer cache."""
         self.last_text = None
         self.last_tokens = None
 

@@ -2216,40 +2216,49 @@ class ReformattedLines(object):
             assert self._bracket_depth >= 0
 
     def _add_container(self, container, indent_amt, break_after_open_bracket):
-        actual_indent = indent_amt + 1
+        """Add a container to the line.
 
-        if (
-            str(self._prev_item) != '=' and
-            not self.line_empty() and
-            not self.fits_on_current_line(
-                container.size + self._bracket_depth + 2)
-        ):
+        Containers are things like lists, tuples, dictionaries, etc. They
+        can span multiple lines and need special handling for indentation
+        and line breaks.
 
-            if str(container)[0] == '(' and self._prev_item.is_name:
-                # Don't split before the opening bracket of a call.
-                break_after_open_bracket = True
-                actual_indent = indent_amt + 4
-            elif (
-                break_after_open_bracket or
-                str(self._prev_item) not in '([{'
-            ):
-                # If the container doesn't fit on the current line and the
-                # current line isn't empty, place the container on the next
-                # line.
-                self._lines.append(self._LineBreak())
-                self._lines.append(self._Indent(indent_amt))
-                break_after_open_bracket = False
-        else:
-            actual_indent = self.current_size() + 1
-            break_after_open_bracket = False
+        """
+        if not container:
+            return
 
-        if isinstance(container, (ListComprehension, IfExpression)):
-            actual_indent = indent_amt
+        container_str = str(container)
+        if not container_str:
+            return
 
-        # Increase the continued indentation only if recursing on a
-        # container.
-        container.reflow(self, ' ' * actual_indent,
-                         break_after_open_bracket=break_after_open_bracket)
+        # Add the opening bracket.
+        first_item = container[0]
+        if isinstance(first_item, Atom):
+            first_item_str = str(first_item)
+            if first_item_str in '([{':
+                self._lines.append(first_item)
+                self._prev_item, self._prev_prev_item = first_item, self._prev_item
+                self._bracket_depth += 1
+
+                if break_after_open_bracket:
+                    self.add_line_break(indent_amt)
+                    break_after_open_bracket = False
+
+        # Add the contents of the container.
+        for item in container[1:]:
+            if isinstance(item, Atom):
+                self._add_item(item, indent_amt)
+            else:
+                self._add_container(item, indent_amt, break_after_open_bracket)
+
+        # Add the closing bracket.
+        last_item = container[-1]
+        if isinstance(last_item, Atom):
+            last_item_str = str(last_item)
+            if last_item_str in ')]}':
+                self._lines.append(last_item)
+                self._prev_item, self._prev_prev_item = last_item, self._prev_item
+                self._bracket_depth -= 1
+                assert self._bracket_depth >= 0
 
     def _prevent_default_initializer_splitting(self, item, indent_amt):
         """Prevent splitting between a default initializer.

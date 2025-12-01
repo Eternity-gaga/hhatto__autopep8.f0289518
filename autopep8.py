@@ -1219,8 +1219,6 @@ class FixPEP8(object):
         # to convert once 'not in' -> 'in'
         before_target = target[:offset]
         target = target[offset:]
-        match_notin = COMPARE_NEGATIVE_REGEX_THROUGH.search(target)
-        notin_pos_start, notin_pos_end = 0, 0
         if match_notin:
             notin_pos_start = match_notin.start(1)
             notin_pos_end = match_notin.end()
@@ -1239,8 +1237,6 @@ class FixPEP8(object):
                     # revert 'in' -> 'not in'
                     pos_start = notin_pos_start + offset
                     pos_end = notin_pos_end + offset - 4     # len('not ')
-                    new_target = '{}{} {}'.format(
-                        new_target[:pos_start], 'not in', new_target[pos_end:])
                 self.source[line_index] = new_target
 
     def fix_e714(self, result):
